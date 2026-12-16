@@ -1,0 +1,423 @@
+{
+  "multiple": [
+    {
+      "id": "mc-3",
+      "type": "multiple",
+      "sourceNumber": 3,
+      "question": "Động vật là sinh vật dị dưỡng vì chúng",
+      "options": [
+        "có thể tự tổng hợp chất dinh dưỡng nhờ năng lượng ánh sáng.",
+        "có thể tự tổng hợp chất dinh dưỡng nhờ năng lượng hóa học.",
+        "phải lấy chất dinh dưỡng từ môi trường ngoài dưới dạng thức ăn.",
+        "phải lấy chất dinh dưỡng từ việc hấp thu CO2, H2O và chất khoáng."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-4",
+      "type": "multiple",
+      "sourceNumber": 4,
+      "question": "Dinh dưỡng ở động vật là quá trình",
+      "options": [
+        "tự tổng hợp ra các chất dinh dưỡng cho cơ thể.",
+        "thu nhận, biến đổi và sử dụng dinh dưỡng.",
+        "phân giải chất dinh dưỡng thành năng lượng.",
+        "phân loại chất dinh dưỡng cho cơ thể."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-8",
+      "type": "multiple",
+      "sourceNumber": 8,
+      "question": "Thức ăn khi vào dạ dày của người sẽ được biến đổi về mặt …..(1)…..",
+      "options": [
+        "Cơ học",
+        "Hóa học",
+        "Cơ học và hóa học",
+        "Không biến đổi mà di chuyển thẳng xuống ruột"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-9",
+      "type": "multiple",
+      "sourceNumber": 9,
+      "question": "Trong cơ thể người, chất dinh dưỡng sẽ được hấp thụ vào ……(1)……",
+      "options": [
+        "Huyết tương",
+        "Hồng cầu",
+        "Lông ruột",
+        "Máu và mạch bạch huyết"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-12",
+      "type": "multiple",
+      "sourceNumber": 12,
+      "question": "Ở động vật, sau giai đoạn tiêu hóa và hấp thụ, chất dinh dưỡng được chuyển đến từng tế bào nhờ ……(1)…….",
+      "options": [
+        "Hệ tuần hoàn",
+        "Hệ mạch",
+        "Hệ thần kinh",
+        "Hệ tiêu hóa"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-29",
+      "type": "multiple",
+      "sourceNumber": 29,
+      "question": "Các hạt thức ăn trong thủy tức sẽ được tiêu hóa trong …..(1)…..",
+      "options": [
+        "Không bào",
+        "Ti thể",
+        "Bọc thức ăn",
+        "Nhân"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-30",
+      "type": "multiple",
+      "sourceNumber": 30,
+      "question": "Cân bằng dinh dưỡng là chế độ dinh dưỡng ……..(1)……",
+      "options": [
+        "Đủ đạm, chất béo và tinh bột",
+        "Tương đương nhu cầu cơ thể",
+        "Có bổ sung vitamin và khoáng chất",
+        "Đủ để cơ thể không bị mệt"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-31",
+      "type": "multiple",
+      "sourceNumber": 31,
+      "question": "Tiêu chảy thường do một loại vi-rút hoặc đôi khi do thực phẩm nhiễm bẩn gây ra. Trong trường hợp ít gặp hơn, đây có thể là dấu hiệu của một tình trạng rối loạn khác, chẳng hạn như bệnh viêm ruột hoặc hội chứng ruột kích thích. Các triệu chứng bao gồm thường xuyên đi ngoài phân lỏng, có nước và đau bụng. Nguyên nhân gây ra bệnh tiêu chảy không phải là ……..(1)……",
+      "options": [
+        "Ô nhiễm thực phẩm",
+        "Nhịn đại tiện",
+        "Ô nhiễm nguồn nước",
+        "Sử dụng thuốc kháng sinh sai chỉ dẫn"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-32",
+      "type": "multiple",
+      "sourceNumber": 32,
+      "question": "Táo bón là triệu chứng thường gặp, dù ở bất kỳ đối tượng hay độ tuổi nào. Đặc biệt trong xã hội hiện nay, tình trạng này đang có xu hướng gia tăng do sự thiếu cân bằng ở chế độ sinh hoạt và thực đơn dinh dưỡng của mỗi người. Nguyên nhân gây táo bón có thể do …..(1)….",
+      "options": [
+        "Ăn ít chất xơ",
+        "Uống đủ nước",
+        "Siêng năng vận động",
+        "Không nhịn đại tiện"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-33",
+      "type": "multiple",
+      "sourceNumber": 33,
+      "question": "Ở động vật chưa có cơ quan tiêu hóa, hình thức tiêu hóa là",
+      "options": [
+        "tiêu hóa nội bào + ngoại bào",
+        "tiêu hóa ngoại bào.",
+        "tiêu hóa nội bào.",
+        "tiêu ngoại bào + nội bào."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-34",
+      "type": "multiple",
+      "sourceNumber": 34,
+      "question": "Loài động vật nào dưới đây chưa có cơ quan tiêu hóa?",
+      "options": [
+        "Thủy tức.",
+        "Giun đất.",
+        "Trùng amip.",
+        "Cào cào."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-35",
+      "type": "multiple",
+      "sourceNumber": 35,
+      "question": "Động vật chưa có cơ quan tiêu hóa lấy thức ăn bằng cách",
+      "options": [
+        "thực bào.",
+        "xuất bào.",
+        "ăn hút.",
+        "ăn lọc"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-36",
+      "type": "multiple",
+      "sourceNumber": 36,
+      "question": "Động vật là sinh vật dị dưỡng, sử dụng ….(1)..… làm thức ăn để cung cấp chất dinh dưỡng và năng lượng cần thiết cho các hoạt động sống của cơ thể.",
+      "options": [
+        "Thực vật",
+        "Sinh vật khác",
+        "Năng lượng mặt trời",
+        "Động vật không có xương sống"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-37",
+      "type": "multiple",
+      "sourceNumber": 37,
+      "question": "Quá trình dinh dưỡng gồm 5 giai đoạn: lấy thức ăn, …..(1)..…, hấp thụ chất dinh dưỡng, tổng hợp và thải các chất cặn bã.",
+      "options": [
+        "Tiêu hóa thức ăn",
+        "Nghiền nát thức ăn",
+        "Nhào trộn thức ăn",
+        "Đào thải thức ăn"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-38",
+      "type": "multiple",
+      "sourceNumber": 38,
+      "question": "Ở động vật, sau giai đoạn tiêu hóa và …….(1)……, chất dinh dưỡng được vận chuyển đến từng tế bào nhờ …….(2)……",
+      "options": [
+        "Nghiền nát – hệ tuần hoàn",
+        "Hấp thụ - hệ tuần hoàn",
+        "Nghiền nát – hệ mạch",
+        "Hấp thụ - hệ mạch"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-39",
+      "type": "multiple",
+      "sourceNumber": 39,
+      "question": "Ở sinh vật ……(1)……, do chưa có ……(2)……., thức ăn được tiêu hóa bằng hình thức tiêu hóa nội bào.",
+      "options": [
+        "Đa bào – cơ quan tiêu hóa",
+        "Đơn bào – cơ quan tiêu hóa",
+        "Đa bào – cơ quan hấp thụ",
+        "Đơn bào – cơ quan hấp thụ"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-40",
+      "type": "multiple",
+      "sourceNumber": 40,
+      "question": "Ở một số động vật đa bào ……(1)……, có sự kết hợp cả hai hình thức tiêu hóa ……(2)…… và tiêu hóa ngoại bào.",
+      "options": [
+        "Bậc cao – nội bào",
+        "Bậc trung bình – nội bào",
+        "Bậc thấp – nội bào",
+        "Bậc chưa tiến hóa – nội bào"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-42",
+      "type": "multiple",
+      "sourceNumber": 42,
+      "question": "Các nhóm năng lượng đưa vào cơ thể với lượng vừa đủ và đúng tỉ lệ protein chiếm 13 đến 20%, ……(1)..…. chiếm 15-20% và carbohydrate chiếm 60-65% so với tổng nhu cầu năng lượng.",
+      "options": [
+        "Vi thể",
+        "Chất khoáng",
+        "Chất đạm",
+        "Lipid"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-48",
+      "type": "multiple",
+      "sourceNumber": 48,
+      "question": "Khi ăn, gà thường hay nuốt những viên sỏi nhỏ vào dạ dày cơ (mề). Tác dụng của nó là …….(1)……..",
+      "options": [
+        "cung cấp calcium cho gà.",
+        "làm tăng hiệu quả tiêu hoá hoá học.",
+        "làm tăng hiệu quả tiêu hoá cơ học.",
+        "làm tăng thể tích dạ dày cơ của gà."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-49",
+      "type": "multiple",
+      "sourceNumber": 49,
+      "question": "Trong quá trình tiêu hóa ở khoang miệng của người, tinh bột được biến đổi thành đường maltose nhờ tác dụng của enzyme nào trong nước bọt?",
+      "options": [
+        "amylase.",
+        "maltase.",
+        "protease.",
+        "Lipase."
+      ],
+      "answer": 0
+    }
+  ],
+  "truefalse": [
+    {
+      "id": "tf-1",
+      "type": "truefalse",
+      "sourceNumber": 1,
+      "question": "Xét các nhận định sau về sự tiêu hóa thức ăn trong các bộ phận của ống tiêu hóa ở người, hãy cho biết nhận định sau đây Đúng hay Sai?",
+      "statements": [
+        {
+          "text": "Ở dạ dày có tiêu hóa cơ học và tiêu hóa hóa học.",
+          "answer": true
+        },
+        {
+          "text": "Ở miệng có tiêu hóa cơ học và tiêu hóa hóa học",
+          "answer": true
+        },
+        {
+          "text": "Ở ruột già có tiêu hóa cơ học và tiêu hóa hóa học",
+          "answer": false
+        },
+        {
+          "text": "Ở ruột non có tiêu hóa cơ học và tiêu hóa hóa học",
+          "answer": true
+        }
+      ]
+    },
+    {
+      "id": "tf-2",
+      "type": "truefalse",
+      "sourceNumber": 2,
+      "question": "Xét các nhận định sau về sự dinh dưỡng và tiêu hóa ở động vật, hãy cho biết nhận định sau đây Đúng hay Sai?",
+      "statements": [
+        {
+          "text": "Bệnh giun sán có thể đến từ nguyên nhân do vệ sinh cá nhân không sạch sẽ hoặc vệ sinh môi trường không tốt",
+          "answer": true
+        },
+        {
+          "text": "Ống tiêu hóa không có nhiều ưu điểm hơn so với túi tiêu hóa",
+          "answer": false
+        },
+        {
+          "text": "Hình thức tiêu hóa kết hợp nội bào và ngoại bào thường xảy ra ở động vật đơn bào",
+          "answer": false
+        },
+        {
+          "text": "Sử dụng kháng sinh đúng liều là nguyên nhân tiêu chảy hàng đầu",
+          "answer": false
+        }
+      ]
+    },
+    {
+      "id": "tf-3",
+      "type": "truefalse",
+      "sourceNumber": 3,
+      "question": "Xét các nhận định sau về sự dinh dưỡng và tiêu hóa ở động vật, hãy cho biết nhận định sau đây Đúng hay Sai?",
+      "statements": [
+        {
+          "text": "Thủy tức chỉ có một hình thức tiêu hóa duy nhất",
+          "answer": false
+        },
+        {
+          "text": "Tế bào cổ trụ của thủy tức là nơi tiết enzyme tiêu hóa thức ăn thành những phần tử nhỏ",
+          "answer": false
+        },
+        {
+          "text": "Ống tiêu hóa của con người không bao gồm hậu môn",
+          "answer": false
+        },
+        {
+          "text": "Phần trăm lipid được khuyến cáo trong khẩu phần ăn hằng ngày là 15-20%",
+          "answer": true
+        }
+      ]
+    },
+    {
+      "id": "tf-12",
+      "type": "truefalse",
+      "sourceNumber": 12,
+      "question": "Dưới đây là hình ảnh về răng, xương sọ và dạng ống tiêu hóa của 3 loài thú.",
+      "statements": [
+        {
+          "text": "Loài 1 là chó sói.",
+          "answer": true
+        },
+        {
+          "text": "Loài 2 là thỏ.",
+          "answer": false
+        },
+        {
+          "text": "Loài 3 là trâu rừng.",
+          "answer": false
+        },
+        {
+          "text": "Cấu trúc bộ xương của loài động vật phù hợp với tập tính kiếm ăn và sinh sống của mỗi loài.",
+          "answer": true
+        }
+      ],
+      "images": [
+        "/assessment/digestion-tf-12-1.png"
+      ]
+    }
+  ],
+  "short": [
+    {
+      "id": "short-1",
+      "type": "short",
+      "sourceNumber": 1,
+      "question": "Có bao nhiêu nhận định đúng về một trong những giai đoạn của quá trình dinh dưỡng ở người?\n1. Nghiền nát thức ăn\n2. Tiêu hóa thức ăn\n3. Hấp thụ chất dinh dưỡng\n4. Thải chất cặn bã",
+      "answer": "3"
+    },
+    {
+      "id": "short-3",
+      "type": "short",
+      "sourceNumber": 3,
+      "question": "Trong các loài sau đây, có bao nhiêu loài không có ống tiêu hóa?\n1.Ruột khoang\n2.Giun dẹp\n3.Trùng biến hình\n4.Động vật có xương sống\n5. Trùng đế giày\n6. Bồ câu",
+      "answer": "4"
+    },
+    {
+      "id": "short-5",
+      "type": "short",
+      "sourceNumber": 5,
+      "question": "Có bao nhiêu nhận định đúng khi nói về tiêu hóa ở động vật?\n(1) Bệnh tiêu chảy có thể do dùng kháng sinh bừa bãi gây ra\n(2) Táo bón có thể do nhịn đi vệ sinh lâu ngày\n(3) Ống tiêu hóa là sự tiến hóa của túi tiêu hóa\n(4) Ăn uống kém vệ sinh không gây ra bệnh tiêu hóa\n(5) Nên tích cực xổ giun định kỳ để phòng bệnh giun sán\n(6) Sử dụng thuốc táo bón thường xuyên tốt cho sức khỏe",
+      "answer": "4"
+    },
+    {
+      "id": "short-7",
+      "type": "short",
+      "sourceNumber": 7,
+      "question": "Có bao nhiêu nhận định đúng khi nói về tiêu hóa và dinh dưỡng ở động vật?\n(1) Tiêu hóa là một phần của quá trình dinh dưỡng\n(2) Quá trình dinh dưỡng gồm có 3 giai đoạn chính\n(3) Thủy tức là sinh vật vừa tiêu hóa nội bào vừa tiêu hóa ngoại bào\n(4) Trùng biến hình dùng chân giả để bắt mồi, sau đó giải phóng enzyme để phân hủy thức ăn",
+      "answer": "3"
+    },
+    {
+      "id": "short-8",
+      "type": "short",
+      "sourceNumber": 8,
+      "question": "Có bao nhiêu nhận định đúng khi nói về tiêu hóa và dinh dưỡng ở động vật?\n(1) Ở người, chất dinh dưỡng sẽ được hấp thụ vào máu và mạch bạch huyết\n(2) Người là sinh vật tiêu hóa nội bào\n(3) Xúc tua của thủy tức có chức năng tiết ra enzyme tiêu hóa\n(4) Carbohydrate hằng ngày trong khẩu phần ăn chỉ cần chiếm 20%",
+      "answer": "1"
+    },
+    {
+      "id": "short-9",
+      "type": "short",
+      "sourceNumber": 9,
+      "question": "Có bao nhiêu nhận định sai khi nói dinh dưỡng và tiêu hóa ở động vật?\n(1) Protein trong khẩu phần ăn hằng ngày nên chiếm từ 50%\n(2) Chế độ ăn ngoài đủ các nhóm chất dinh dưỡng chính không cần phải bổ sung gì thêm\n(3) Vận động nhiều sẽ dẫn đến nguy cơ táo bón cao\n(4) Có hai hình thức tiêu hóa ở động vật là tiêu hóa nội bào và ngoại bào, đôi khi chúng kết hợp cả hai ở động vật đa bào bậc thấp",
+      "answer": "3"
+    },
+    {
+      "id": "short-12",
+      "type": "short",
+      "sourceNumber": 12,
+      "question": "Có bao nhiêu nhóm động vật nào sau đây chưa có cơ quan tiêu hoá?\n1. Động vật đơn bào.\n2. Động vật thuộc ngành Thân lỗ\n3. Động vật thuộc ngành Ruột khoang, Giun dẹp\n4. Động vật có xương sống",
+      "answer": "2"
+    },
+    {
+      "id": "short-14",
+      "type": "short",
+      "sourceNumber": 14,
+      "question": "Khi nói về ưu điểm của ống tiêu hóa so với túi tiêu hóa, có bao nhiêu phát biểu sau đây đúng\n1. Trong ống tiêu hóa, dịch tiêu hóa bị hòa loãng nên enzyme hoạt động hiệu quả hơn\n2. Trong ống tiêu hóa, thức ăn theo 1 chiều và không bị trộn lẫn với chất thải và phân.\n3. Ống tiêu hóa có nhiều bộ phận chuyên hóa với chức năng khác nhau ⭢ hiệu quả tiêu hóa cao hơn\n4. Trong ống tiêu hóa, thức ăn được tiêu hóa cơ học và hóa học ⭢ hiệu quả tiêu hóa cao hơn",
+      "answer": "3"
+    }
+  ]
+}

@@ -1,0 +1,430 @@
+{
+  "multiple": [
+    {
+      "id": "mc-1",
+      "type": "multiple",
+      "sourceNumber": 1,
+      "question": "Bài tiết là quá trình:",
+      "options": [
+        "thải chất dư thừa, chất độc sinh ra do quá trình trao đổi chất của các tế bào mô, cơ quan trong cơ thể.",
+        "thải chất có hại và hấp thu chất có lợi vào cơ thể.",
+        "duy trì cân bằng áp suất thẩm thấu của máu.",
+        "duy trì cân bằng nhiệt độ của cơ thể."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-2",
+      "type": "multiple",
+      "sourceNumber": 2,
+      "question": "Các cơ quan sau đây tham gia bài tiết, ngoại trừ:",
+      "options": [
+        "phổi.",
+        "da.",
+        "gan.",
+        "tim."
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-3",
+      "type": "multiple",
+      "sourceNumber": 3,
+      "question": "Bài tiết giúp:",
+      "options": [
+        "tái hấp thụ nước và giải độc cho cơ thể.",
+        "thải độc cho cơ thể và điều tiết lượng máu.",
+        "điều tiết lượng nước tiểu và duy trì cân bằng nội môi.",
+        "giải độc cho cơ thể và duy trì cân bằng nội môi."
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-7",
+      "type": "multiple",
+      "sourceNumber": 7,
+      "question": "Thận là nơi diễn ra quá trình ………(1)……, giúp ………(2)…….. Các cụm từ còn thiếu điền và chỗ trống là:",
+      "options": [
+        "(1) hình thành nước tiểu, (2) chuyển hóa các chất độc hại thành các chất có lợi cho cơ thể.",
+        "(1) tái hấp thụ nước, (2) chuyển hóa các chất độc hại thành các chất có lợi cho cơ thể.",
+        "(1) hình thành nước tiểu, (2) đào thải chất thừa, chất độc khỏi cơ thể.",
+        "(1) tái hấp thụ nước, (2) đào thải chất thừa, chất độc khỏi cơ thể."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-10",
+      "type": "multiple",
+      "sourceNumber": 10,
+      "question": "Quá trình hình thành nước tiểu diễn ra ở:",
+      "options": [
+        "cầu thận..",
+        "ống thận.",
+        "nephron thận.",
+        "khoang Bowman."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-11",
+      "type": "multiple",
+      "sourceNumber": 11,
+      "question": "Một quả thận có khoảng bao nhiêu nephron?",
+      "options": [
+        "1 triệu.",
+        "10 triệu.",
+        "2 triệu",
+        "1,5 triệu."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-12",
+      "type": "multiple",
+      "sourceNumber": 12,
+      "question": "Quá trình hình thành nước tiểu gồm các giai đoạn:",
+      "options": [
+        "lọc ở nephron, tái hấp thụ và tiết ở ống dẫn nước tiểu",
+        "lọc ở cầu thận, tái hấp thụ và tiết ở ống thận.",
+        "lọc ở cầu thận, tái hấp thụ và tiết ở ống dẫn nước tiểu.",
+        "lọc ở nephron, tái hấp thụ và tiết ở ống thận."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-13",
+      "type": "multiple",
+      "sourceNumber": 13,
+      "question": "Đâu là nhận định đúng về quá trình lọc ở cầu thận?",
+      "options": [
+        "Quá trình lọc ở cầu thận là quá trình nước và các chất hòa tan từ máu, qua lỗ lọc của mao mạch cầu thận ra nephron, hình thành nước tiểu đầu.",
+        "Quá trình lọc ở cầu thận là quá trình nước và các chất hòa tan từ máu, qua lỗ lọc của mao mạch cầu thận ra khoang Bowman, hình thành nước tiểu chính thức.",
+        "Quá trình lọc ở cầu thận là quá trình nước và các chất hòa tan từ máu, qua lỗ lọc của mao mạch cầu thận ra nephron, hình thành nước tiểu chính thức.",
+        "Quá trình lọc ở cầu thận là quá trình nước và các chất hòa tan từ máu, qua lỗ lọc của mao mạch cầu thận ra khoang Bowman, hình thành nước tiểu đầu."
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-14",
+      "type": "multiple",
+      "sourceNumber": 14,
+      "question": "Thành phần của nước tiểu đầu khác gì so với thành phần của máu?",
+      "options": [
+        "Thành phần trong nước tiểu đầu có nhiều urea hơn thành phần của máu.",
+        "Thành phần nước tiểu đầu không có tế bào máu và các chất có kích thước phân tử lớn hơn 70 - 80Å.",
+        "Thành phần trong nước tiểu đầu có ít creatine hơn thành phần của máu.",
+        "Thành phần của nước tiểu đầu khác hoàn toàn so với thành phần của máu."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-15",
+      "type": "multiple",
+      "sourceNumber": 15,
+      "question": "Trung bình mỗi ngày có khoảng bao nhiêu lít nước tiểu đầu được tạo ra?",
+      "options": [
+        "170 - 180 lít.",
+        "100 - 200 lít.",
+        "170 - 300 lít.",
+        "180 - 300 lít"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-16",
+      "type": "multiple",
+      "sourceNumber": 16,
+      "question": "Ống thận là nơi diễn ra quá trình bài tiết các chất thải sau đây ngoại trừ:",
+      "options": [
+        "chất khoáng.",
+        "urea.",
+        "K+.",
+        "NH3."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-17",
+      "type": "multiple",
+      "sourceNumber": 17,
+      "question": "Sản phẩm bài tiết chính của hệ tiêu hóa là:",
+      "options": [
+        "nước tiểu.",
+        "bilirubin.",
+        "mồ hôi.",
+        "creatinin."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-18",
+      "type": "multiple",
+      "sourceNumber": 18,
+      "question": "Ống thận gồm:",
+      "options": [
+        "ống lượn gần, ống lượn xa, ống góp, ống dẫn nước tiểu.",
+        "ống lượn gần, ống lượn xa, ống dẫn nước tiểu.",
+        "ống lượn gần, ống lượn xa, ống góp, quai Henle.",
+        "ống góp, quai Henle, ống dẫn nước tiểu."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-19",
+      "type": "multiple",
+      "sourceNumber": 19,
+      "question": "Trong các nhận định sau, có bao nhiêu nhận định đúng? (1) Ống thận là nơi diễn ra quá trình bài tiết một số chất thải như: urea, NH3, K+,... (2) Trung bình mỗi ngày có khoảng 1 - 2 lít nước tiểu chính thức được hình thành. (3) Nước tiểu chính thức được chứa trong khang Bowman và thải ra ngoài qua ống đái. (4) Quá trình hình thành nước tiểu diễn ra ở các nephron thận.",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-20",
+      "type": "multiple",
+      "sourceNumber": 20,
+      "question": "Thận duy trì cân bằng nội môi của cơ thể thông qua việc tham gia vào điều hòa các yếu tố sau đây, ngoại trừ:",
+      "options": [
+        "huyết áp",
+        "thể tích máu.",
+        "pH.",
+        "lượng chất thải dư thừa, chất độc trong nước tiểu."
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-21",
+      "type": "multiple",
+      "sourceNumber": 21,
+      "question": "Huyết áp giảm hoặc thể tích máu giảm sẽ kích thích thận tăng tiết:",
+      "options": [
+        "angiotensin.",
+        "renin.",
+        "aldosterone.",
+        "ADH."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-22",
+      "type": "multiple",
+      "sourceNumber": 22,
+      "question": "Angiotensin kích thích co động mạch tới thận, giúp:",
+      "options": [
+        "giảm lượng nước tiểu tạo thành.",
+        "thận tăng tiết renin.",
+        "tăng tái hấp thụ Na+, và nước.",
+        "giảm áp suất thẩm thấu của máu."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-23",
+      "type": "multiple",
+      "sourceNumber": 23,
+      "question": "Các trường hợp sau đây làm tăng áp suất thẩm thấu máu, ngoại trừ:",
+      "options": [
+        "khi ăn mặn.",
+        "khi tăng glucose máu.",
+        "khi cơ thể bị mất nước.",
+        "khi cơ thể mệt mỏi."
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-24",
+      "type": "multiple",
+      "sourceNumber": 24,
+      "question": "Hormone aldosterone giúp:",
+      "options": [
+        "giảm áp suất thẩm thấu của máu.",
+        "kích thích thận tăng tiết renin.",
+        "kích thích tăng tái hấp thụ Na+ và nước, làm giảm lượng nước tiểu.",
+        "giảm lượng chất thải dư thừa, chất độc trong nước tiểu."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-25",
+      "type": "multiple",
+      "sourceNumber": 25,
+      "question": "Áp suất thẩm thấu tăng sẽ kích thích:",
+      "options": [
+        "giảm lượng nước tiểu tạo thành.",
+        "thận tăng tiết renin.",
+        "tăng tái hấp thụ Na+, và nước.",
+        "tiết hormone ADH."
+      ],
+      "answer": 3
+    }
+  ],
+  "truefalse": [
+    {
+      "id": "tf-1",
+      "type": "truefalse",
+      "sourceNumber": 1,
+      "question": "Mỗi nhận định sau là đúng hay sai khi nói về vai trò của hệ bài tiết?",
+      "statements": [
+        {
+          "text": "Tránh sự chuyển hóa các chất dư thừa trong cơ thể thành các chất độc hại.",
+          "answer": true
+        },
+        {
+          "text": "Giúp cơ thể tiếp nhận và tích lũy các chất cần thiết từ môi trường ngoài.",
+          "answer": false
+        },
+        {
+          "text": "Duy trì nồng độ các chất trong cơ thể ở mức ổn định.",
+          "answer": true
+        },
+        {
+          "text": "Đào thải các chất độc ra khỏi cơ thể.",
+          "answer": true
+        }
+      ],
+      "images": []
+    },
+    {
+      "id": "tf-4",
+      "type": "truefalse",
+      "sourceNumber": 4,
+      "question": "Hình sau đây mô tả quá trình điều hòa áp suất thẩm thấu máu của thận, khi nói về quá trình này phát biểu nào đúng, phát biểu nào sai?",
+      "statements": [
+        {
+          "text": "[B] là hormone ADH được tiết bởi tuyến tụy [A].",
+          "answer": false
+        },
+        {
+          "text": "[C] là sự tăng thải nước ở ống thận và ống góp.",
+          "answer": false
+        },
+        {
+          "text": "Thận tham gia điều hòa áp suất thẩm thấu bằng cách tăng thải hoặc hấp thụ nước.",
+          "answer": true
+        },
+        {
+          "text": "Khi áp suất thẩm thấu máu tăng, trung khu điều hòa trao đổi nước gây cảm giác khác.",
+          "answer": true
+        }
+      ],
+      "images": [
+        "/assessment/balance-tf-4-1.png"
+      ]
+    },
+    {
+      "id": "tf-8",
+      "type": "truefalse",
+      "sourceNumber": 8,
+      "question": "Sơ đồ sau đây nói về cơ chế điều hòa lượng đường trong máu. Khi nói về sơ đồ này, có mỗi mệnh đề sau là đúng hay sai?",
+      "statements": [
+        {
+          "text": "Chất (1) là glucose, (2) là tinh bột.",
+          "answer": false
+        },
+        {
+          "text": "Cơ quan (3) là tuyến tụy nằm trong gan.",
+          "answer": false
+        },
+        {
+          "text": "Hormone (4) là insulin tiết vào gan và máu.",
+          "answer": true
+        },
+        {
+          "text": "Hormone (5) là glucagon tiết vào gan.",
+          "answer": true
+        }
+      ],
+      "images": [
+        "/assessment/balance-tf-8-1.png"
+      ]
+    },
+    {
+      "id": "tf-9",
+      "type": "truefalse",
+      "sourceNumber": 9,
+      "question": "Sơ đồ sau mô tả quá trình điều hòa lượng đường trong máu. Khi nói về sơ đồ này, phát biểu nào đúng, phát biểu nào sai?",
+      "statements": [
+        {
+          "text": "[A] là glucagon, [B] là insulin.",
+          "answer": false
+        },
+        {
+          "text": "[C] là tuyến yên nằm ở gan.",
+          "answer": false
+        },
+        {
+          "text": "Quá trình [D] chuyển glycogen  glucose.",
+          "answer": true
+        },
+        {
+          "text": "Quá trình [E] chuyển glucose  glycogen.",
+          "answer": true
+        }
+      ],
+      "images": [
+        "/assessment/balance-tf-9-1.png"
+      ]
+    }
+  ],
+  "short": [
+    {
+      "id": "short-1",
+      "type": "short",
+      "sourceNumber": 1,
+      "question": "Cho các cơ quan: da, gan, tim, thận và phổi. Có bao nhiêu cơ quan bài tiết chủ yếu ở người?",
+      "answer": "3"
+    },
+    {
+      "id": "short-2",
+      "type": "short",
+      "sourceNumber": 2,
+      "question": "Cho các bộ phận: quai henle, niệu quản, cầu thận, ống góp, ống thận, bể thận và mạch máu. Mỗi đơn vị chức năng của thận được cấu tạo từ bao nhiêu bộ phận kể trên?",
+      "answer": "2"
+    },
+    {
+      "id": "short-3",
+      "type": "short",
+      "sourceNumber": 3,
+      "question": "Cho các thành phần: dịch mô, dịch bạch huyết, mồ hôi, nước tiểu, chất nền ti thể và máu. Có bao nhiêu thành phần được xem là nội môi?",
+      "answer": "3"
+    },
+    {
+      "id": "short-4",
+      "type": "short",
+      "sourceNumber": 4,
+      "question": "Cho các cơ quan: da, gan, tim, thận và phổi. Có bao nhiêu cơ quan chủ yếu duy trì áp suất thẩm thấu của máu?",
+      "answer": "2"
+    },
+    {
+      "id": "short-5",
+      "type": "short",
+      "sourceNumber": 5,
+      "question": "Cho các trường hợp: ăn nhạt, say rượu, bị mất máu, giảm glucose máu, bị tiêu chảy và đổ nhiều mồ hôi. Có bao nhiêu trường hợp làm tăng áp suất thẩm thấu trong máu?",
+      "answer": "4"
+    },
+    {
+      "id": "short-6",
+      "type": "short",
+      "sourceNumber": 6,
+      "question": "Cho các trường hợp: áp suất thẩm thấu giảm, ăn mặn, huyết áp giảm, glucose máu tăng, cơ thể mất máu và cơ thể khát nước. Có bao nhiêu trường hợp làm cơ thể có cảm giác khát nước?",
+      "answer": "4"
+    },
+    {
+      "id": "short-7",
+      "type": "short",
+      "sourceNumber": 7,
+      "question": "Cho các hormone: ADH, thyroxine, estrogen, insulin, aldosterone, glucagon và progesterone. Có bao nhiêu loại hormone phối hợp điều hòa lượng đường trong máu?",
+      "answer": "2"
+    },
+    {
+      "id": "short-8",
+      "type": "short",
+      "sourceNumber": 8,
+      "question": "Cho các trường hợp: sau khi ăn, uống nước ngọt, uống nhiều nước, bệnh tiểu đường, khi đói. Có bao nhiêu trường hợp có lượng đường trong máu tăng cao?",
+      "answer": "3"
+    }
+  ]
+}
