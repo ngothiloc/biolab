@@ -6,7 +6,7 @@ W='{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 A='{http://schemas.openxmlformats.org/drawingml/2006/main}'
 R='{http://schemas.openxmlformats.org/officeDocument/2006/relationships}'
 REL='{http://schemas.openxmlformats.org/package/2006/relationships}'
-root=next(Path('test').glob('BÀI TIẾT*'))
+root=next(Path('data/test').glob('BÀI TIẾT*'))
 
 def doc(fragment):
  path=next(root.rglob(f'*{fragment}*.docx'))

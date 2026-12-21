@@ -1,0 +1,420 @@
+{
+  "multiple": [
+    {
+      "id": "mc-2",
+      "type": "multiple",
+      "sourceNumber": 2,
+      "question": "Hô hấp ở động vật gồm:",
+      "options": [
+        "Trao đổi khí và hô hấp tế bào.",
+        "Trao đổi khí và thải khí độc.",
+        "Hô hấp ngoài và thải khí độc.",
+        "Trao đổi khí và hô hấp nội bào."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-3",
+      "type": "multiple",
+      "sourceNumber": 3,
+      "question": "Điều nào sau đây đúng với hiệu quả trao đổi khí ở động vật?",
+      "options": [
+        "Có sự lưu thông tạo ra sự cân bằng về nồng độ O2 và CO2 để các khí đó khuếch tán qua bề mặt trao đổi khí.",
+        "Có sự lưu thông tạo ra sự chênh lệch về nồng độ O2 và CO2 để các khí đó khuếch tán qua bề mặt trao đổi khí.",
+        "Không có sự lưu thông khí, O2 và CO2 tự động khuếch tán qua bề mặt trao đổi khí.",
+        "Không có sự lưu thông khí, O2 và CO2 được vận chuyển chủ động qua bề mặt trao đổi khí."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-4",
+      "type": "multiple",
+      "sourceNumber": 4,
+      "question": "Trao đổi khí là quá trình cơ thể động vật lấy …. từ môi trường vào cơ thể và thải ….. từ cơ thể ra môi trường. Điền từ còn thiếu vào chỗ trống:",
+      "options": [
+        "CO2 và O2",
+        "O2 và SO2",
+        "O2 và CO2",
+        "CO2 và O2"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-9",
+      "type": "multiple",
+      "sourceNumber": 9,
+      "question": "Phát biểu nào đúng khi nói về quá trình trao đổi khí với môi trường ở động vật?",
+      "options": [
+        "Được thực hiện qua bề mặt trao đổi khí.",
+        "O2 được vận chuyển chủ động từ môi trường ngoài vào.",
+        "Năng lượng hóa học có trong chất hữu cơ được chuyển đổi thành năng lượng ATP.",
+        "CO2 được thẩm thấu từ tế bào ra môi trường."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-12",
+      "type": "multiple",
+      "sourceNumber": 12,
+      "question": "Phát biểu nào sao đây không đúng về quá trình hô hấp tế bào?",
+      "options": [
+        "Năng lượng hóa học có trong chất hữu cơ được chuyển đổi thành năng lượng ATP.",
+        "Quá trình này cần O2 và sản sinh ra CO2.",
+        "O2 được khuếch tán từ môi trường ngoài vào.",
+        "CO2 sinh ra được vận chuyển đến bề mặt trao đổi khí."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-13",
+      "type": "multiple",
+      "sourceNumber": 13,
+      "question": "Ý nào sau đây về nồng độ O2 và CO2 là không đúng?",
+      "options": [
+        "Nồng độ O2 tế bào thấp hơn ở ngoài cơ thể.",
+        "Trong tế bào, nồng độ CO2 cao so với ở ngoài cơ thể.",
+        "Nồng độ O2 và CO2 trong tế bào cao hơn ở ngoài cơ thể.",
+        "Trong tế bào, nồng độ O2 thấp còn CO2 cao hơn so với ở ngoài cơ thể."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-14",
+      "type": "multiple",
+      "sourceNumber": 14,
+      "question": "Số ý đúng khi nói về đặc điểm của bề mặt trao đổi khí? 1. Diện tích bề mặt lớn.2. Mỏng và luôn ẩm ướt. 3. Có nhiều mao mạch.4. Có sự lưu thông khí.",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-15",
+      "type": "multiple",
+      "sourceNumber": 15,
+      "question": "Trong các đặc điểm sau về bề mặt trao đổi khí, hiệu quả trao đổi khí liên quan đến những đặc điểm nào? 1. Diện tích bề mặt lớn 2. Mỏng và luôn ẩm ướt 3. Có rất nhiều mao mạch 4. Có sắc tố hô hấp 5. Dày và luôn ẩm ướt",
+      "options": [
+        "(1), (2), (3), (4)",
+        "(1), (2), (3)",
+        "(1), (4), (5)",
+        "(1), (3), (5)"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-18",
+      "type": "multiple",
+      "sourceNumber": 18,
+      "question": "Vai trò không đúng khi nói về hô hấp ở động vật là: 1. Cung cấp năng lượng cho toàn bộ hoạt động cơ thể 2. Cung cấp O2 cho tế bào tạo năng lượng. 3. Mang CO2 từ tế bào đến cơ quan hô hấp 4. Cung cấp các sản phẩm trung gian cho quá trình đồng hóa các chất.",
+      "options": [
+        "(2), (3)",
+        "(3), (4)",
+        "(3)",
+        "(4)"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-19",
+      "type": "multiple",
+      "sourceNumber": 19,
+      "question": "Nồng độ O2 khi thở ra thấp hơn so với hít vào phổi là do",
+      "options": [
+        "một lượng O2 còn lưu giữ trong phế nang.",
+        "một lượng O2 còn lưu giữ trong phế quản.",
+        "một lượng O2 đã oxi hoá các chất trong cơ thể.",
+        "một lượng O2 đã khuếch tán vào máu trước khi ra khỏi phổi."
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-20",
+      "type": "multiple",
+      "sourceNumber": 20,
+      "question": "Nồng độ CO2 thở ra cao hơn so với hít vào là do",
+      "options": [
+        "một lượng CO2 khuếch tán từ mao mạch phổi vào phế nang trước khi đi ra khỏi phổi.",
+        "một lượng CO2 được dồn về phổi từ các cơ quan khác trong cơ thể.",
+        "một lượng CO2 còn lưu trữ trong phế nang.",
+        "một lượng CO2 thải ra trong hô hấp tế bào của phổi."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-22",
+      "type": "multiple",
+      "sourceNumber": 22,
+      "question": "Động tác thở của côn trùng được thực hiện nhờ:",
+      "options": [
+        "Sự nhu động của hệ tiêu hoá.",
+        "Sự di chuyển của cơ thể.",
+        "Sự co dãn của thành bụng.",
+        "Không cần thực hiện động tác thở, không khí vẫn tự lưu thông."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-23",
+      "type": "multiple",
+      "sourceNumber": 23,
+      "question": "Các loại thân mềm và chân khớp sống trong nước có hình thức hô hấp là",
+      "options": [
+        "hô hấp bằng phổi.",
+        "hô hấp bằng hệ thống ống khí.",
+        "hô hấp qua bề mặt cơ thể.",
+        "hô hấp bằng mang."
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-26",
+      "type": "multiple",
+      "sourceNumber": 26,
+      "question": "Mang cá có nhiều cung mang và mỗi cung mang gồm nhiều phiến mang mỏng là để",
+      "options": [
+        "Để tăng số lượng mang.",
+        "Để giảm tác động quá mạnh của dòng nước.",
+        "Để tăng kích thước cho mang.",
+        "Để tăng diện tích trao đổi khí cho mang."
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-27",
+      "type": "multiple",
+      "sourceNumber": 27,
+      "question": "Khi cá thở ra, diễn biến nào sau đây đúng?",
+      "options": [
+        "Cửa miệng đóng, thềm miệng nâng lên, nắp mang mở.",
+        "Cửa miệng đóng, thềm miệng nâng lên, nắp mang đóng.",
+        "Cửa miệng đóng, thềm miệng hạ xuống, nắp mang mở.",
+        "Cửa miệng đóng, thềm miệng nâng lên, nắp mang đóng."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-29",
+      "type": "multiple",
+      "sourceNumber": 29,
+      "question": "Đặc điểm phổi của chim có cấu tạo khác với phổi của thú là",
+      "options": [
+        "phế quản phân nhánh nhiều.",
+        "khí quản dài.",
+        "có nhiều phế nang.",
+        "có nhiều túi khí."
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-30",
+      "type": "multiple",
+      "sourceNumber": 30,
+      "question": "Đặc điểm phổi của thú có cấu tạo khác với phổi của chim là",
+      "options": [
+        "có bề mặt trao đổi khí rộng.",
+        "có nhiều phế nang.",
+        "có các ống khí.",
+        "có nhiều mao mạch."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-32",
+      "type": "multiple",
+      "sourceNumber": 32,
+      "question": "Cá lên cạn sẽ bị chết trong thời gian ngắn là do",
+      "options": [
+        "diện tích trao đổi khí còn rất nhỏ và mang bị khô nên cá không hô hấp được.",
+        "độ ẩm trên cạn thấp.",
+        "không hấp thu được O2 của không khí.",
+        "nhiệt độ trên cạn cao."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-33",
+      "type": "multiple",
+      "sourceNumber": 33,
+      "question": "Cá xương có thể lấy được hơn 80% lượng O2 của nước đi qua mang là do",
+      "options": [
+        "dòng nước chảy một chiều qua mang và dòng máu chảy trong mao mạch song song với dòng nước.",
+        "dòng nước chảy một chiều qua mang và dòng máu chảy trong mao mạch song song và cùng chiều với dòng nước.",
+        "dòng nước chảy một chiều qua mang và dòng máu chảy trong mao mạch xuyên ngang với dòng nước.",
+        "dòng nước chảy một chiều qua mang và dòng máu chảy trong mao mạch song song và ngược chiều với dòng nước."
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-34",
+      "type": "multiple",
+      "sourceNumber": 34,
+      "question": "Sự thông khí ở phổi của bò sát, chim và thú chủ yếu nhờ",
+      "options": [
+        "sự nâng lên và hạ xuống của thềm miệng",
+        "các cơ hô hấp làm thay đổi thể tích lồng ngực hoặc khoang bụng.",
+        "sự vận động của các chi.",
+        "sự vận động của toàn bộ hệ cơ."
+      ],
+      "answer": 1
+    }
+  ],
+  "truefalse": [
+    {
+      "id": "tf-1",
+      "type": "truefalse",
+      "sourceNumber": 1,
+      "question": "Mỗi nhận định sau là đúng hay sai khi nói về quá trình trao đổi khí với môi trường ở động vật?",
+      "statements": [
+        {
+          "text": "Được thực hiện qua bề mặt trao đổi khí.",
+          "answer": true
+        },
+        {
+          "text": "CO2 được thẩm thấu từ tế bào ra môi trường.",
+          "answer": false
+        },
+        {
+          "text": "O2 được vận chuyển chủ động từ môi trường ngoài vào.",
+          "answer": false
+        },
+        {
+          "text": "Năng lượng hóa học có trong chất hữu cơ được chuyển đổi thành năng lượng ATP.",
+          "answer": false
+        }
+      ]
+    },
+    {
+      "id": "tf-2",
+      "type": "truefalse",
+      "sourceNumber": 2,
+      "question": "Mỗi nhận định sau là đúng hay sai khi nói về vai trò của hô hấp ở động vật?",
+      "statements": [
+        {
+          "text": "Cung cấp các sản phẩm trung gian cho quá trình đồng hóa các chất.",
+          "answer": true
+        },
+        {
+          "text": "Cung cấp năng lượng cho toàn bộ hoạt động cơ thể.",
+          "answer": true
+        },
+        {
+          "text": "Mang CO2 từ tế bào đến cơ quan hô hấp.",
+          "answer": false
+        },
+        {
+          "text": "Cung cấp O2 cho tế bào tạo năng lượng.",
+          "answer": true
+        }
+      ]
+    },
+    {
+      "id": "tf-3",
+      "type": "truefalse",
+      "sourceNumber": 3,
+      "question": "Khi nói về nguyên tắc phòng các bệnh hô hấp, mỗi mệnh đề sau là đúng hay sai?",
+      "statements": [
+        {
+          "text": "Tăng cường sức đề kháng.",
+          "answer": true
+        },
+        {
+          "text": "Hạn chế khả năng xâm nhập của mầm bệnh.",
+          "answer": true
+        },
+        {
+          "text": "Giảm sự lây lan của nguồn bệnh.",
+          "answer": true
+        },
+        {
+          "text": "Ức chế sự phát triển của mầm bệnh.",
+          "answer": false
+        }
+      ]
+    },
+    {
+      "id": "tf-4",
+      "type": "truefalse",
+      "sourceNumber": 4,
+      "question": "Khi nói về nguyên tắc giảm sự lây lan của nguồn lây bệnh, mỗi mệnh đề sau là đúng hay sai?",
+      "statements": [
+        {
+          "text": "Đeo khẩu trang đúng cách.",
+          "answer": true
+        },
+        {
+          "text": "Giữ vệ sinh môi trường sống, trồng cây xanh.",
+          "answer": false
+        },
+        {
+          "text": "Che miệng và mũi khí hắt hơi.",
+          "answer": true
+        },
+        {
+          "text": "Hạn chế tập trung đông người.",
+          "answer": true
+        }
+      ]
+    }
+  ],
+  "short": [
+    {
+      "id": "short-1",
+      "type": "short",
+      "sourceNumber": 1,
+      "question": "Cho các loài động vật: tôm, rùa, cua, lươn, chim, cá sấu và chai. Có bao nhiêu loài động vật có quá trình trao đổi khí giữa cơ thể với môi trường diễn ra ở mang?",
+      "answer": "4"
+    },
+    {
+      "id": "short-2",
+      "type": "short",
+      "sourceNumber": 2,
+      "question": "Cho các loài động vật: ruột khoang, ruồi, giun tròn, lưỡng cư và cá. Có bao nhiêu loài động vật trao đổi khí qua bề mặt cơ thể?",
+      "answer": "3"
+    },
+    {
+      "id": "short-3",
+      "type": "short",
+      "sourceNumber": 3,
+      "question": "Cho các loài động vật: ruột khoang, ruồi, bọ ngựa, mèo, tôm, mối và bươm bướm. Có bao nhiêu loài động vật trao đổi khí qua ống khí?",
+      "answer": "4"
+    },
+    {
+      "id": "short-4",
+      "type": "short",
+      "sourceNumber": 4,
+      "question": "Cho các loài động vật: ếch, ong, ốc, giun đất, chó, kiến và rươi. Có bao nhiêu loài động vật trao đổi khí qua phổi?",
+      "answer": "2"
+    },
+    {
+      "id": "short-5",
+      "type": "short",
+      "sourceNumber": 5,
+      "question": "Cho các thành phần: sợi mang, cung mang, phiến mang và khoang mang. Mang của cá xương được cấu tạo từ mấy thành phần kể trên?",
+      "answer": "3"
+    },
+    {
+      "id": "short-6",
+      "type": "short",
+      "sourceNumber": 6,
+      "question": "Cho các loài động vật: tôm, ếch đồng, cá xương và chim bồ câu. Có bao nhiêu loài động vật có chiều máu chảy trong các mao mạch máu song song và ngược chiều với dòng không khí lưu thông trong các mao mạch khí?",
+      "answer": "2"
+    },
+    {
+      "id": "short-7",
+      "type": "short",
+      "sourceNumber": 7,
+      "question": "Cho các bệnh: viêm mũi, viêm phổi, viêm xoang và ung thư khí quản. Có bao nhiêu bệnh là bệnh hô hấp của đường dẫn khí?",
+      "answer": "3"
+    },
+    {
+      "id": "short-8",
+      "type": "short",
+      "sourceNumber": 8,
+      "question": "Cho các tác nhân sau: virus, vi khuẩn, nicotin, bụi, nấm mốc và các khí độc hại. Trong không khí bị ô nhiễm chứa bao nhiêu tác nhân gây bệnh nêu trên?",
+      "answer": "5"
+    }
+  ]
+}

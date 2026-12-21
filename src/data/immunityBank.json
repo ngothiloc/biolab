@@ -1,0 +1,420 @@
+{
+  "multiple": [
+    {
+      "id": "mc-17",
+      "type": "multiple",
+      "sourceNumber": 17,
+      "question": "Bệnh là sự ……… của bất kỳ bộ phận cơ quan hệ thống nào của cơ thể. Cụm từ còn thiếu điền vào chỗ trống là:",
+      "options": [
+        "sai lệch hoặc tổn thương về cấu trúc và chức năng",
+        "thay đổi cấu trúc và chức năng",
+        "biến đổi về cấu trúc và hình dạng",
+        "suy yếu"
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-18",
+      "type": "multiple",
+      "sourceNumber": 18,
+      "question": "Hai nguyên tử kháng thể IgG đặc hiệu với cùng một quyết định kháng nguyên, lấy từ hai cơ thể khác gene cùng loại giống nhau về:",
+      "options": [
+        "cấu trúc chuỗi nhẹ.",
+        "cấu trúc phân tử.",
+        "tính kháng nguyên.",
+        "vị trí gắn kháng nguyên."
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-19",
+      "type": "multiple",
+      "sourceNumber": 19,
+      "question": "Bệnh được chia thành:",
+      "options": [
+        "bệnh di truyền và bệnh không di truyền.",
+        "bệnh truyền nhiễm và bệnh không truyền nhiễm.",
+        "bệnh được gây ra bởi các nguyên nhân bên trong và bệnh được gây ra bởi các nguyên nhân bên ngoài.",
+        "bệnh có triệu chứng và bệnh không có triệu chứng."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-25",
+      "type": "multiple",
+      "sourceNumber": 25,
+      "question": "Đâu không phải là tác nhân bên ngoài gây ra bệnh cho người và động vật?",
+      "options": [
+        "Tác nhân sinh học.",
+        "Tác nhân hóa học.",
+        "Chế độ dinh dưỡng.",
+        "Tác nhân vật lý."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-27",
+      "type": "multiple",
+      "sourceNumber": 27,
+      "question": "Cơ thể chỉ bị bệnh khi tác nhân gây bệnh hội tụ đủ:",
+      "options": [
+        "3 yếu tố: có khả năng gây bệnh, có con đường xâm nhiễm phù hợp và số lượng đủ lớn.",
+        "2 yếu tố: có con đường xâm nhiễm phù hợp và có khả năng thích nghi cao.",
+        "3 yếu tố: có con đường xâm nhiễm phù hợp, có khả năng thích nghi cao và số lượng đủ lớn",
+        "2 yếu tố: có khả năng gây bệnh và có số lượng đủ lớn."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-28",
+      "type": "multiple",
+      "sourceNumber": 28,
+      "question": "Trong thực tế, nguyên nhân nào làm cho xác suất xâm nhiễm và gây bệnh của các tác nhân gây bệnh tồn tại trong môi trường tự nhiên trên người và động vật là rất nhỏ?",
+      "options": [
+        "Do các tác nhân gây bệnh trong môi trường tự nhiên không có khả năng thích nghi cao.",
+        "Do các tác nhân gây bệnh trong môi trường tự nhiên không đủ số lượng (chưa đạt ngưỡng vượt tầm kiểm soát của cơ thể).",
+        "Do cơ thể người và động vật không phù hợp với con đường gây bệnh của các tác nhân gây bệnh trong môi trường tự nhiên.",
+        "Do cơ thể người và động vật có khả năng miễn dịch chống lại sự xâm nhiễm và gây bệnh của các tác nhân gây bệnh."
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-29",
+      "type": "multiple",
+      "sourceNumber": 29,
+      "question": "Cơ chế miễn dịch chống lại các tác nhân gây bệnh được thực hiện bởi:",
+      "options": [
+        "hệ miễn dịch.",
+        "miễn dịch không đặc hiệu.",
+        "miễn dịch dịch thể.",
+        "miễn dịch tế bào."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-31",
+      "type": "multiple",
+      "sourceNumber": 31,
+      "question": "Bệnh nào sau đây có thể gây ra do yếu tố di truyền?",
+      "options": [
+        "Thoái hóa mô thần kinh.",
+        "Mù màu.",
+        "Viêm khớp.",
+        "Béo phì."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-33",
+      "type": "multiple",
+      "sourceNumber": 33,
+      "question": "Hai phòng tuyến bảo vệ cơ thể do hệ miễn dịch tạo thành là:",
+      "options": [
+        "miễn dịch không đặc hiệu và miễn dịch đặc hiệu.",
+        "miễn dịch dịch thể và miễn dịch tế bào.",
+        "hàng rào bề mặt cơ thể và hàng rào bên trong cơ thể.",
+        "hàng rào bảo vệ vật lý, hóa học và các đáp ứng không đặc hiệu."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-34",
+      "type": "multiple",
+      "sourceNumber": 34,
+      "question": "Miễn dịch không đặc hiệu còn được gọi là:",
+      "options": [
+        "miễn dịch bẩm sinh.",
+        "miễn dịch thích ứng.",
+        "miễn dịch thu được.",
+        "miễn dịch tế bào."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-35",
+      "type": "multiple",
+      "sourceNumber": 35,
+      "question": "Miễn dịch đặc hiệu còn được gọi là:",
+      "options": [
+        "miễn dịch bẩm sinh.",
+        "miễn dịch thích ứng.",
+        "miễn dịch tự nhiên.",
+        "miễn dịch tế bào."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-36",
+      "type": "multiple",
+      "sourceNumber": 36,
+      "question": "Đâu là phát biểu đúng khi nói về miễn dịch không đặc hiệu?",
+      "options": [
+        "Miễn dịch không đặc hiệu thể hiện đáp ứng khác nhau chống lại các tác nhân gây bệnh giống nhau, nghĩa là không đặc hiệu đối với các tác nhân gây bệnh.",
+        "Miễn dịch không đặc hiệu thể hiện đáp ứng giống nhau chống lại các tác nhân gây bệnh giống nhau, nghĩa là không đặc hiệu đối với các tác nhân gây bệnh.",
+        "Miễn dịch không đặc hiệu thể hiện đáp ứng giống nhau chống lại các tác nhân gây bệnh khác nhau, nghĩa là không đặc hiệu đối với các tác nhân gây bệnh.",
+        "Miễn dịch không đặc hiệu thể hiện đáp ứng khác nhau chống lại các tác nhân gây bệnh khác nhau, nghĩa là không đặc hiệu đối với các tác nhân gây bệnh."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-37",
+      "type": "multiple",
+      "sourceNumber": 37,
+      "question": "Đâu là phát biểu biểu sai khi nói về miễn dịch không đặc hiệu?",
+      "options": [
+        "Miễn dịch không đặc hiệu bao gồm: hàng rào bảo vệ vật lý, hóa học và các đáp ứng không đặc hiệu.",
+        "Miễn dịch không đặc hiệu bao gồm: hàng rào bề mặt cơ thể và hàng rào bên trong cơ thể.",
+        "Miễn dịch không đặc hiệu còn được gọi là miễn dịch tự nhiên.",
+        "Miễn dịch không đặc hiệu có thể tạo ra đáp ứng miễn dịch nguyên phát và đáp ứng miễn dịch thứ phát."
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-38",
+      "type": "multiple",
+      "sourceNumber": 38,
+      "question": "Đâu không phải là các đáp ứng không đặc hiệu?",
+      "options": [
+        "Thực bào.",
+        "Kháng nguyên.",
+        "Viêm.",
+        "Protein chống lại mầm bệnh."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-39",
+      "type": "multiple",
+      "sourceNumber": 39,
+      "question": "Trong các nhận định dưới đây, có bao nhiêu nhận định đúng? (1) Miễn dịch đặc hiệu còn được gọi là miễn dịch thu được. (2) Các đáp ứng không đặc hiệu gồm: tế bào trình diện kháng nguyên và tế bào T độc. (3) Hàng rào bảo vệ vật lý và hóa học gồm: da, niêm mạc, lông, chất nhầy; dịch của cơ thể như nước mắt, nước tiểu,... (4) Một trong những hàng rào bảo vệ vật lý và hóa học của hệ hô hấp là lớp dịch nhầy trong khí quản, phế quản.",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-40",
+      "type": "multiple",
+      "sourceNumber": 40,
+      "question": "Đâu là hàng rào bảo vệ vật lý và hóa học của hệ tiêu hóa?",
+      "options": [
+        "pH thấp trong nước tiểu.",
+        "Lysozyme trong nước bọt.",
+        "Vi khuẩn vô hại trên bề mặt da.",
+        "Lớp sừng và lớp tế bào biểu bì ép chặt với nhau."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-41",
+      "type": "multiple",
+      "sourceNumber": 41,
+      "question": "Trong các phát biểu dưới đây, có bao nhiêu phát biểu đúng với thực bào? (1) Đại thực bào, bạch cầu trung tính nhận biết và thực bào mầm bệnh xâm nhập vào cơ thể. (2) Trong máu còn có các tế bào giết tự nhiên phá hủy tế bào nhiễm virus và các tế bào khối u. (3) Bạch cầu ưa acid tiết ra độc tố tiêu diệt giun kí sinh. (4) Cơ quan tạo ra các loại bạch cầu là tủy xương, tuyến ức, lá lách và các hạch bạch huyết.",
+      "options": [
+        "1",
+        "2",
+        "3",
+        "4"
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-42",
+      "type": "multiple",
+      "sourceNumber": 42,
+      "question": "Các cơ quan sau đây đều tạo ra các loại bạch cầu, ngoại trừ:",
+      "options": [
+        "tủy xương.",
+        "thành mạch.",
+        "tuyến ức.",
+        "lá lách."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-43",
+      "type": "multiple",
+      "sourceNumber": 43,
+      "question": "Viêm là phản ứng:",
+      "options": [
+        "xảy ra nhằm phá hủy tế bào nhiễm vi khuẩn.",
+        "xảy ra khi các tế bào bị tổn thương.",
+        "xảy ra khi một vùng nào đó của cơ thể bị tổn thương và bắt đầu nhiễm trùng.",
+        "xảy ra nhằm giúp các tế bào bị nhiễm virus tiết ra interferon."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-44",
+      "type": "multiple",
+      "sourceNumber": 44,
+      "question": "Khi xảy ra phản ứng viêm thì:",
+      "options": [
+        "các tế bào bị tổn thương tiết ra chất hóa học kích thích dưỡng bào và bạch cầu ưa kiềm giải phóng histamin.",
+        "các tế bào bị nhiễm virus tiết ra interferon.",
+        "các tế bào bình thường bên cạnh sản sinh ra các protein ức chế sự sinh sản của virus.",
+        "cơ thể sẽ tiết peptide và protein chống lại mầm bệnh."
+      ],
+      "answer": 0
+    }
+  ],
+  "truefalse": [
+    {
+      "id": "tf-1",
+      "type": "truefalse",
+      "sourceNumber": 1,
+      "question": "Mỗi nhận định sau là đúng hay sai khi nói về nguyên nhân làm cho xác suất xâm nhiễm và gây bệnh của các tác nhân gây bệnh tồn tại trong môi trường tự nhiên trên người và động vật là rất nhỏ?",
+      "statements": [
+        {
+          "text": "Do các tác nhân gây bệnh trong môi trường tự nhiên không có khả năng thích nghi cao.",
+          "answer": false
+        },
+        {
+          "text": "Do cơ thể người và động vật có khả năng miễn dịch chống lại sự xâm nhiễm và gây bệnh của các tác nhân gây bệnh.",
+          "answer": true
+        },
+        {
+          "text": "Do cơ thể người và động vật không phù hợp với con đường gây bệnh của các tác nhân gây bệnh trong môi trường tự nhiên.",
+          "answer": false
+        },
+        {
+          "text": "Do các tác nhân gây bệnh trong môi trường tự nhiên không đủ số lượng (chưa đạt ngưỡng vượt tầm kiểm soát của cơ thể).",
+          "answer": false
+        }
+      ]
+    },
+    {
+      "id": "tf-2",
+      "type": "truefalse",
+      "sourceNumber": 2,
+      "question": "Mỗi nhận định sau là đúng hay sai khi nói về miễn dịch?",
+      "statements": [
+        {
+          "text": "Miễn dịch là khả năng bảo vệ cơ thể chống lại các tác nhân gây bệnh, đảm bảo cho cơ thể khỏe mạnh không mắc bệnh.",
+          "answer": true
+        },
+        {
+          "text": "Miễn dịch có chức năng ngăn chặn, nhận biết và loại bỏ những thành phần bị hư hỏng hoặc các tác nhân gây bệnh.",
+          "answer": true
+        },
+        {
+          "text": "Cơ chế miễn dịch chống lại các tác nhân gây bệnh được thực hiện bởi hệ miễn dịch.",
+          "answer": true
+        },
+        {
+          "text": "Miễn dịch là cơ chế bảo vệ đặc biệt của cơ thể.",
+          "answer": true
+        }
+      ]
+    },
+    {
+      "id": "tf-3",
+      "type": "truefalse",
+      "sourceNumber": 3,
+      "question": "Khi đề cập về bệnh ở người, mỗi mệnh đề sau là đúng hay sai?",
+      "statements": [
+        {
+          "text": "Bệnh truyền nhiễm thường do các nguyên nhân bên ngoài gây ra.",
+          "answer": true
+        },
+        {
+          "text": "Bệnh không truyền nhiễm thường do các nguyên nhân bên trong gây ra.",
+          "answer": false
+        },
+        {
+          "text": "Tác nhân sinh học là nguyên nhân gây bệnh cho người và động vật từ bên ngoài.",
+          "answer": true
+        },
+        {
+          "text": "Bệnh được chia thành hai loại: bệnh truyền nhiễm và bệnh không truyền nhiễm.",
+          "answer": true
+        }
+      ]
+    },
+    {
+      "id": "tf-4",
+      "type": "truefalse",
+      "sourceNumber": 4,
+      "question": "Khi nói về hệ miễn dịch, mỗi mệnh đề sau là đúng hay sai?",
+      "statements": [
+        {
+          "text": "Hệ miễn dịch bao gồm các cơ quan, tế bào trực tiếp hoặc gián tiến tham gia chống lại các tác nhân gây bệnh.",
+          "answer": true
+        },
+        {
+          "text": "Hệ miễn dịch bao gồm mô, cơ quan, tế bào bạch cầu và một số phân tử protein trong máu.",
+          "answer": true
+        },
+        {
+          "text": "Hai phòng tuyến bảo vệ cơ thể do hệ miễn dịch tạo thành là miễn dịch không đặc hiệu và miễn dịch đặc hiệu.",
+          "answer": true
+        },
+        {
+          "text": "Hệ miễn dịch có thể chống lại các tác nhân gây bệnh như: vi khuẩn, virus, nấm, ký sinh trùng.",
+          "answer": true
+        }
+      ]
+    }
+  ],
+  "short": [
+    {
+      "id": "short-1",
+      "type": "short",
+      "sourceNumber": 1,
+      "question": "Cho: virus, vi khuẩn, rối loạn di truyền, thoái hóa do tuổi già và nấm. Có bao nhiêu nguyên nhân bên trong gây bệnh cho người và động vật?",
+      "answer": "2"
+    },
+    {
+      "id": "short-2",
+      "type": "short",
+      "sourceNumber": 2,
+      "question": "Cho: tác nhân sinh học, tác nhân hóa học, tác nhân vật lí, rối loạn di truyền, thoái hóa do tuổi già, chế độ dinh dưỡng và ô nhiễm mỗi trường. Có bao nhiêu nguyên nhân bên ngoài gây bệnh cho người và động vật?",
+      "answer": "4"
+    },
+    {
+      "id": "short-3",
+      "type": "short",
+      "sourceNumber": 3,
+      "question": "Cho: tác nhân sinh học, tác nhân hóa học, tác nhân vật lí, rối loạn di truyền, thoái hóa do tuổi già, chế độ dinh dưỡng và ô nhiễm môi trường. Có bao nhiêu nguyên nhân bên trong gây bệnh cho người và động vật?",
+      "answer": "3"
+    },
+    {
+      "id": "short-4",
+      "type": "short",
+      "sourceNumber": 4,
+      "question": "Cơ thể chỉ bị bệnh khi tác nhân gây bệnh hội tụ bao nhiêu yếu tố?",
+      "answer": "3"
+    },
+    {
+      "id": "short-5",
+      "type": "short",
+      "sourceNumber": 5,
+      "question": "Cho các cơ quan: tuyến ức, tuyến yên, lá lách, tủy xương và thành mạch. Có bao nhiêu cơ quan tạo ra các loại bạch cầu?",
+      "answer": "3"
+    },
+    {
+      "id": "short-6",
+      "type": "short",
+      "sourceNumber": 6,
+      "question": "Cho các bệnh: bệnh cúm, bệnh bạch tạng, bệnh mù màu, bệnh trầm cảm, sốt rét và bệnh PKU. Có bao nhiêu bệnh gây ra do yếu tố di truyền?",
+      "answer": "3"
+    },
+    {
+      "id": "short-7",
+      "type": "short",
+      "sourceNumber": 7,
+      "question": "Cho các bệnh: bệnh cúm, bệnh lao, bệnh bạch tạng, bệnh dại, bệnh trầm cảm, sốt xuất huyết và ung thư. Có bao nhiêu bệnh là bệnh truyền nhiễm có thể lây lan?",
+      "answer": "4"
+    },
+    {
+      "id": "short-8",
+      "type": "short",
+      "sourceNumber": 8,
+      "question": "Cho các thành phần: nước bọt, da, tế bào T hỗ trợ, tế bào B nhớ, tế bào trình diện, niêm mạc, tương bào, đại thực bào và dịch nhầy. Có bao nhiêu thành phần thuộc hệ thống miễn dịch không đặc hiệu?",
+      "answer": "5"
+    }
+  ]
+}

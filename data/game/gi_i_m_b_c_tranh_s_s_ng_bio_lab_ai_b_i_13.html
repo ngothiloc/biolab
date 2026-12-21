@@ -1,0 +1,2480 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GIẢI MÃ BỨC TRANH SỰ SỐNG | BIO LAB AI – Sinh học 11 Bài 13</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tone.js for procedural sound effects -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: radial-gradient(circle at top right, #e6fffa 0%, #f8fafc 45%, #ecfdf5 100%);
+      min-height: 100vh;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    .lab-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(13, 148, 136, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(13, 148, 136, 0.06) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(20, 184, 166, 0.22);
+      box-shadow: 0 12px 32px -10px rgba(15, 118, 110, 0.14);
+    }
+
+    .btn-lab {
+      transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn-lab:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px -6px rgba(13, 148, 136, 0.35);
+    }
+    .btn-lab:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    /* Pixel reveal stage preserving 3:4 portrait ratio matching image_64d7c4.jpg without stretching */
+    .pixel-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      max-width: 420px;
+      margin: 0 auto;
+      border-radius: 1.25rem;
+      overflow: hidden;
+      background: radial-gradient(circle at center, #0369a1 0%, #082f49 65%, #020617 100%);
+      border: 3px solid #5eead4;
+      box-shadow: 0 16px 36px -10px rgba(13, 148, 136, 0.32);
+    }
+
+    .pixel-stage .visual-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pixel-stage .visual-layer img,
+    .pixel-stage .visual-layer svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    .pixel-stage canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+    }
+
+    /* Fireworks overlay canvas */
+    #fireworksCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.45); }
+      50% { box-shadow: 0 0 0 10px rgba(16, 185, 129, 0); }
+    }
+    .animate-glow { animation: pulseGlow 2.2s infinite; }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-enter { animation: fadeSlideUp 0.35s ease-out forwards; }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #f0fdfa; }
+    ::-webkit-scrollbar-thumb { background: #5eead4; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #14b8a6; }
+  </style>
+</head>
+<body class="lab-grid-bg antialiased selection:bg-teal-200 selection:text-teal-900">
+
+  <!-- Fireworks Canvas (Triggered on 100% completion) -->
+  <canvas id="fireworksCanvas" class="hidden"></canvas>
+
+  <!-- ==================== CONNECTION STATUS BANNER ==================== -->
+  <div id="connectionBanner" class="w-full bg-amber-50 border-b border-amber-200 text-amber-900 text-xs sm:text-sm py-2 px-4 flex flex-wrap items-center justify-center gap-2 text-center">
+    <span class="inline-flex items-center gap-1.5 font-semibold">
+      <span id="connDot" class="w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse"></span>
+      <span id="connText">CHƯA KẾT NỐI THỐNG KÊ TRỰC TUYẾN – Đang chạy thử cục bộ trong phiên (không giả lập xếp hạng nhiều thiết bị).</span>
+    </span>
+  </div>
+
+  <!-- ==================== TOP NAVIGATION HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-white/88 backdrop-blur-md border-b border-teal-100 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <button onclick="navigate('home')" class="flex items-center gap-2.5 text-left group focus:outline-none">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center shadow-md group-hover:scale-105 transition-transform">
+          <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" />
+          </svg>
+        </div>
+        <div>
+          <div class="text-sm sm:text-base font-extrabold tracking-tight text-teal-900 leading-tight">BIO LAB AI <span class="text-emerald-600">• BÀI 13</span></div>
+          <div class="text-[11px] sm:text-xs font-medium text-slate-500">Bài tiết và cân bằng nội môi</div>
+        </div>
+      </button>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden md:flex items-center gap-1.5">
+        <button onclick="navigate('home')" data-nav="home" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition">Trang chủ</button>
+        <button onclick="navigate('leaderboard')" data-nav="leaderboard" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition">Bảng xếp hạng</button>
+        <button onclick="navigate('dashboard')" data-nav="dashboard" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition">Đánh giá theo lớp</button>
+        <button onclick="navigate('guide')" data-nav="guide" class="nav-btn px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition">Hướng dẫn</button>
+      </nav>
+
+      <!-- Controls -->
+      <div class="flex items-center gap-2">
+        <button id="soundToggleBtn" onclick="toggleSound()" title="Bật / Tắt âm thanh" class="p-2.5 rounded-xl bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200 transition flex items-center gap-1.5 text-xs font-semibold">
+          <span id="soundIcon">🔊</span>
+          <span class="hidden sm:inline" id="soundLabel">Âm thanh</span>
+        </button>
+        <a href="https://biolablop11.vercel.app" target="_blank" rel="noopener noreferrer" class="px-3 py-2.5 rounded-xl bg-slate-900 text-white hover:bg-slate-800 text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 shadow-sm">
+          <span>BIO LAB AI</span>
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 6H5.25A2.25 2.25 0 003 8.25v10.5A2.25 2.25 0 005.25 21h10.5A2.25 2.25 0 0018 18.75V10.5m-10.5 6L21 3m0 0h-5.25M21 3v5.25" />
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
+
+    <!-- ==================== VIEW 1: HOME ==================== -->
+    <section id="view-home" class="view-section animate-enter space-y-8">
+      <div class="glass-card rounded-3xl p-6 sm:p-10 relative overflow-hidden">
+        <div class="absolute -right-16 -top-16 w-64 h-64 rounded-full bg-teal-200/35 blur-3xl pointer-events-none"></div>
+        <div class="absolute -left-16 -bottom-16 w-64 h-64 rounded-full bg-emerald-200/35 blur-3xl pointer-events-none"></div>
+
+        <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-xs sm:text-sm font-bold">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              Sinh học 11 • Kết nối tri thức với cuộc sống • Bài 13
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl font-black tracking-tight text-slate-900 leading-tight">
+              GIẢI MÃ <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-600 to-emerald-500">BỨC TRANH SỰ SỐNG</span>
+            </h1>
+
+            <p class="text-base sm:text-lg font-semibold text-teal-800">
+              Bài 13 – Bài tiết và cân bằng nội môi
+            </p>
+
+            <p class="text-sm sm:text-base text-slate-600 leading-relaxed max-w-2xl">
+              Chinh phục <strong>10 câu hỏi trắc nghiệm</strong> chuẩn hóa (Nhận biết, Thông hiểu, Vận dụng) để mở khóa từng nhóm lưới <strong>45×45 Pixel</strong> và khám phá bức tranh hệ bài tiết – thận, bàng quang và cơ chế điều hòa cân bằng nội môi.
+            </p>
+
+            <!-- Primary Buttons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+              <button onclick="openSetupModal('official')" class="btn-lab animate-glow py-4 px-6 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold text-base shadow-lg flex items-center justify-center gap-2.5">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.971l-11.54 6.347a1.125 1.125 0 01-1.667-.985V5.653z" /></svg>
+                Thi chính thức (10 câu)
+              </button>
+
+              <button onclick="openSetupModal('practice')" class="btn-lab py-4 px-6 rounded-2xl bg-white text-teal-800 border-2 border-teal-500 hover:bg-teal-50 font-bold text-base shadow-sm flex items-center justify-center gap-2.5">
+                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path stroke-linecap="round" stroke-linejoin="round" d="M4.26 10.147a60.436 60.436 0 00-.491 6.347A48.627 48.627 0 0112 20.904a48.627 48.627 0 018.232-4.41 60.46 60.46 0 00-.491-6.347m-15.482 0a50.57 50.57 0 00-2.658-.813A59.905 59.905 0 0112 3.493a59.902 59.902 0 0110.399 5.84c-.896.248-1.783.52-2.658.814m-15.482 0A50.697 50.697 0 0112 13.489a50.702 50.702 0 017.74-3.342" /></svg>
+                Luyện tập (Không xếp hạng)
+              </button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1">
+              <button onclick="navigate('leaderboard')" class="btn-lab py-3 px-3 rounded-xl bg-teal-50 hover:bg-teal-100 text-teal-900 font-semibold text-xs sm:text-sm border border-teal-200 flex items-center justify-center gap-1.5">
+                🏆 Bảng xếp hạng
+              </button>
+              <button onclick="navigate('dashboard')" class="btn-lab py-3 px-3 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 font-semibold text-xs sm:text-sm border border-emerald-200 flex items-center justify-center gap-1.5">
+                📊 Đánh giá lớp
+              </button>
+              <button onclick="navigate('guide')" class="btn-lab py-3 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-800 font-semibold text-xs sm:text-sm border border-slate-200 flex items-center justify-center gap-1.5">
+                📘 Hướng dẫn
+              </button>
+              <a href="https://biolablop11.vercel.app" target="_blank" rel="noopener noreferrer" class="btn-lab py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-1.5 text-center">
+                ↩ BIO LAB AI
+              </a>
+            </div>
+          </div>
+
+          <!-- Mystery Preview Card -->
+          <div class="lg:col-span-5">
+            <div class="bg-gradient-to-br from-teal-900 via-teal-800 to-emerald-900 rounded-3xl p-5 text-white shadow-xl border border-teal-500/30">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-bold uppercase tracking-wider text-teal-200">Bức tranh bí mật • Bài 13</span>
+                <span class="px-2.5 py-0.5 rounded-full bg-teal-700/80 text-teal-100 text-xs font-semibold">Lưới 45×45 • 10 nhóm</span>
+              </div>
+              <div class="relative rounded-2xl overflow-hidden aspect-[3/4] max-h-[340px] mx-auto bg-sky-950 border border-teal-400/40 flex items-center justify-center">
+                <div class="absolute inset-0 opacity-85" style="background-image: linear-gradient(90deg, rgba(20,184,166,0.22) 1px, transparent 1px), linear-gradient(rgba(20,184,166,0.22) 1px, transparent 1px); background-size: 16px 16px;"></div>
+                <div class="relative z-10 text-center p-6 space-y-3">
+                  <div class="w-16 h-16 mx-auto rounded-2xl bg-teal-500/25 border border-teal-300/50 flex items-center justify-center text-3xl shadow-inner">💧</div>
+                  <div class="font-extrabold text-lg text-white">Bài tiết & Cân bằng nội môi</div>
+                  <p class="text-xs text-teal-100/90 leading-relaxed">
+                    Mỗi câu trả lời đúng mở khóa 1 nhóm Pixel (~10% diện tích). Hoàn thành đủ 10 câu mở toàn bộ bức tranh kèm pháo hoa chúc mừng!
+                  </p>
+                </div>
+              </div>
+              <div class="mt-4 flex items-center justify-between text-xs text-teal-200/90">
+                <span>Tác giả: <strong>TS. Nguyễn Thị Hân</strong></span>
+                <span>THPT Lương Tài số 2</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Highlights -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="glass-card rounded-2xl p-5 space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-teal-100 text-teal-700 flex items-center justify-center text-xl">🧩</div>
+          <h3 class="font-bold text-slate-900">10 câu chuẩn • +10 điểm/câu</h3>
+          <p class="text-sm text-slate-600">Đảo ngẫu nhiên câu hỏi và 4 phương án. Đúng lần đầu +10 điểm (tối đa 100); sai hiện giải thích, cho thử lại để mở Pixel không cộng điểm.</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl">🔒</div>
+          <h3 class="font-bold text-slate-900">Bảo vệ quyền riêng tư</h3>
+          <p class="text-sm text-slate-600">Học sinh nhập họ tên đầy đủ và chọn lớp 11A3–11A6. Bảng xếp hạng công khai chỉ hiện biệt danh hoặc tên rút gọn; họ tên đầy đủ chỉ dành cho giáo viên.</p>
+        </div>
+        <div class="glass-card rounded-2xl p-5 space-y-2">
+          <div class="w-10 h-10 rounded-xl bg-cyan-100 text-cyan-700 flex items-center justify-center text-xl">📋</div>
+          <h3 class="font-bold text-slate-900">Đối chiếu danh sách & CSV</h3>
+          <p class="text-sm text-slate-600">Giáo viên có thể nhập danh sách lớp để đối chiếu, xử lý trùng tên, xác định học sinh chưa tham gia và xuất CSV UTF-8 BOM.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: GAMEPLAY ==================== -->
+    <section id="view-game" class="view-section hidden animate-enter space-y-5">
+      <div class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+          <span id="gameModeBadge" class="px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-teal-600 text-white">Thi chính thức</span>
+          <span id="gamePlayerInfo" class="text-sm font-bold text-slate-800"></span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+          <div class="flex items-center gap-1.5 text-sm font-bold text-teal-800 bg-teal-50 px-3 py-1.5 rounded-xl border border-teal-200">
+            <span>⏱</span>
+            <span id="gameTimer">00:00</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-sm font-bold text-emerald-800 bg-emerald-50 px-3 py-1.5 rounded-xl border border-emerald-200">
+            <span>⭐ Điểm:</span>
+            <span id="gameScore">0</span>
+          </div>
+          <div class="flex items-center gap-1.5 text-sm font-bold text-slate-700 bg-slate-100 px-3 py-1.5 rounded-xl">
+            <span>Câu:</span>
+            <span id="gameProgressText">1/10</span>
+          </div>
+          <button onclick="confirmExitGame()" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold border border-rose-200 transition">
+            Thoát
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Question Panel -->
+        <div class="lg:col-span-7 glass-card rounded-3xl p-5 sm:p-7 space-y-5">
+          <div class="flex items-center justify-between gap-2">
+            <span id="qLevelBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-800">Nhận biết</span>
+            <span id="qAttemptBadge" class="text-xs font-semibold text-slate-500">Lần trả lời đầu (+10 điểm nếu đúng)</span>
+          </div>
+
+          <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+            <div id="qProgressBar" class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 10%"></div>
+          </div>
+
+          <h2 id="qText" class="text-lg sm:text-xl font-extrabold text-slate-900 leading-snug">Đang tải câu hỏi...</h2>
+
+          <div id="qOptions" class="space-y-3"></div>
+
+          <div id="qFeedbackBox" class="hidden rounded-2xl p-4 border text-sm leading-relaxed space-y-2">
+            <div id="qFeedbackTitle" class="font-extrabold text-base"></div>
+            <p id="qFeedbackExplain" class="text-slate-700"></p>
+            <div class="pt-1 flex justify-end">
+              <button id="qNextBtn" onclick="nextQuestion()" class="hidden btn-lab px-5 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold text-sm shadow">
+                Câu tiếp theo →
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pixel Stage Panel -->
+        <div class="lg:col-span-5 glass-card rounded-3xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="font-extrabold text-slate-900 text-base">Bức tranh bí mật • Bài tiết & Nội môi</h3>
+              <p class="text-xs text-slate-500">Đã mở khóa: <strong id="pixelPercent" class="text-teal-700">0%</strong></p>
+            </div>
+            <span id="gridSizeLabel" class="px-2.5 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold">45×45</span>
+          </div>
+
+          <div id="pixelStage" class="pixel-stage">
+            <div id="secretVisualHost" class="visual-layer"></div>
+            <canvas id="pixelCanvas"></canvas>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 pt-1">
+            <span>Mỗi câu đúng mở 1 nhóm (~10%)</span>
+            <label class="cursor-pointer inline-flex items-center gap-1 text-teal-700 hover:text-teal-900 font-semibold underline decoration-dotted">
+              <span>📷 Dùng ảnh image_64d7c4.jpg từ máy</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleCustomImageUpload(event)" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: PERSONAL RESULT ==================== -->
+    <section id="view-result" class="view-section hidden animate-enter space-y-6">
+      <div class="glass-card rounded-3xl p-6 sm:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold uppercase">
+              🎆 Hoàn thành mở khóa 100% bức tranh bài tiết & cân bằng nội môi!
+            </div>
+
+            <div>
+              <h2 class="text-2xl sm:text-3xl font-black text-slate-900" id="resHeading">Kết quả bài làm</h2>
+              <p class="text-sm text-slate-600 mt-1" id="resPlayerMeta"></p>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white p-4 shadow-md">
+                <div class="text-xs font-semibold opacity-90">Điểm số</div>
+                <div class="text-3xl font-black mt-1" id="resScore">0</div>
+              </div>
+              <div class="rounded-2xl bg-teal-50 border border-teal-200 p-4">
+                <div class="text-xs font-semibold text-teal-700">Đúng lần đầu</div>
+                <div class="text-2xl font-black text-teal-900 mt-1" id="resFirstCorrect">0/10</div>
+              </div>
+              <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+                <div class="text-xs font-semibold text-emerald-700">Độ chính xác</div>
+                <div class="text-2xl font-black text-emerald-900 mt-1" id="resAccuracy">0%</div>
+              </div>
+              <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+                <div class="text-xs font-semibold text-slate-600">Thời gian</div>
+                <div class="text-2xl font-black text-slate-900 mt-1" id="resTime">00:00</div>
+              </div>
+            </div>
+
+            <div id="resTierBox" class="rounded-2xl p-4 border space-y-1.5">
+              <div class="font-extrabold text-base" id="resTierTitle"></div>
+              <p class="text-sm" id="resEncouragement"></p>
+              <p class="text-xs text-slate-500 italic pt-1">
+                * Lưu ý: Kết quả phục vụ luyện tập và tự đánh giá. Việc nhập họ tên không tự xác thực danh tính; cần đối chiếu danh sách và xác nhận của giáo viên trước khi dùng làm minh chứng chính thức.
+              </p>
+            </div>
+
+            <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-2.5">
+              <h3 class="font-bold text-sm text-slate-800">Kết quả theo mức độ nhận thức (Lần đầu)</h3>
+              <div id="resLevelBreakdown" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs"></div>
+            </div>
+
+            <div class="flex flex-wrap gap-3 pt-2">
+              <button onclick="navigate('leaderboard')" class="btn-lab px-5 py-3 rounded-xl bg-teal-600 text-white font-bold text-sm shadow">
+                🏆 Xem bảng xếp hạng
+              </button>
+              <button onclick="openSetupModal(state.mode)" class="btn-lab px-5 py-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-300 font-bold text-sm">
+                🔄 Làm lại
+              </button>
+              <a href="https://biolablop11.vercel.app" target="_blank" rel="noopener noreferrer" class="btn-lab px-5 py-3 rounded-xl bg-slate-800 text-white font-bold text-sm">
+                ↩ Quay về BIO LAB AI
+              </a>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-3">
+            <div class="text-center font-bold text-sm text-teal-800">Bức tranh hệ bài tiết & cân bằng nội môi (Đã mở 100%)</div>
+            <div class="pixel-stage">
+              <div id="resultVisualHost" class="visual-layer"></div>
+            </div>
+            <p class="text-xs text-center text-slate-500">Minh họa khoa học: Thận, niệu quản, bàng quang và vòng điều hòa cân bằng nước, ion, áp suất thẩm thấu và thân nhiệt.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wrong Questions & Revision -->
+      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-lg font-extrabold text-slate-900">📌 Các câu trả lời sai lần đầu & Kiến thức cần ôn</h3>
+          <span id="resWrongCountBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800"></span>
+        </div>
+        <div id="resWrongList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: LEADERBOARD ==================== -->
+    <section id="view-leaderboard" class="view-section hidden animate-enter space-y-6">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-2xl sm:text-3xl font-black text-slate-900">🏆 Bảng xếp hạng công khai</h2>
+            <p class="text-sm text-slate-600 mt-1">
+              Điểm giảm dần, sau đó thời gian tăng dần; bằng cả hai thì đồng hạng. Mỗi hồ sơ hiển thị kết quả tốt nhất.
+              <strong class="text-teal-800">Chỉ hiển thị biệt danh hoặc tên rút gọn để bảo vệ dữ liệu cá nhân.</strong>
+            </p>
+          </div>
+          <button onclick="openSetupModal('official')" class="btn-lab px-4 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold text-sm shadow">
+            + Thi ngay
+          </button>
+        </div>
+
+        <div class="flex flex-wrap gap-2 border-b border-teal-100 pb-3" id="lbTabs">
+          <button onclick="setLeaderboardTab('ALL4')" data-tab="ALL4" class="lb-tab px-4 py-2 rounded-xl text-sm font-bold transition">Tổng hợp 4 lớp</button>
+          <button onclick="setLeaderboardTab('11A3')" data-tab="11A3" class="lb-tab px-4 py-2 rounded-xl text-sm font-bold transition">11A3</button>
+          <button onclick="setLeaderboardTab('11A4')" data-tab="11A4" class="lb-tab px-4 py-2 rounded-xl text-sm font-bold transition">11A4</button>
+          <button onclick="setLeaderboardTab('11A5')" data-tab="11A5" class="lb-tab px-4 py-2 rounded-xl text-sm font-bold transition">11A5</button>
+          <button onclick="setLeaderboardTab('11A6')" data-tab="11A6" class="lb-tab px-4 py-2 rounded-xl text-sm font-bold transition">11A6</button>
+          <button onclick="setLeaderboardTab('FREE')" data-tab="FREE" class="lb-tab px-4 py-2 rounded-xl text-sm font-bold transition">Thí sinh tự do</button>
+        </div>
+
+        <div class="overflow-x-auto rounded-2xl border border-teal-100">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-teal-50/90 text-teal-900 text-xs uppercase tracking-wider">
+                <th class="py-3.5 px-4 font-extrabold">Hạng</th>
+                <th class="py-3.5 px-4 font-extrabold">Tên hiển thị (Rút gọn / Biệt danh)</th>
+                <th class="py-3.5 px-4 font-extrabold">Lớp</th>
+                <th class="py-3.5 px-4 font-extrabold text-right">Điểm</th>
+                <th class="py-3.5 px-4 font-extrabold text-right">Đúng lần đầu</th>
+                <th class="py-3.5 px-4 font-extrabold text-right">Thời gian</th>
+                <th class="py-3.5 px-4 font-extrabold text-right">Ngày</th>
+              </tr>
+            </thead>
+            <tbody id="lbTableBody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: TEACHER DASHBOARD ==================== -->
+    <section id="view-dashboard" class="view-section hidden animate-enter space-y-6">
+      <!-- Admin Auth Gate -->
+      <div id="adminGate" class="glass-card rounded-3xl p-6 sm:p-10 max-w-xl mx-auto text-center space-y-5">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-teal-100 text-teal-700 flex items-center justify-center text-2xl">🔐</div>
+        <div class="space-y-1.5">
+          <h2 class="text-2xl font-black text-slate-900">Xác thực Giáo viên</h2>
+          <p class="text-sm text-slate-600">
+            Họ tên đầy đủ của học sinh, lịch sử làm bài và công cụ đối chiếu danh sách lớp chỉ hiển thị cho giáo viên đã xác thực.
+            Không nhúng mật khẩu bí mật trong mã trình duyệt.
+          </p>
+        </div>
+
+        <div class="text-left space-y-3 bg-teal-50/70 p-4 rounded-2xl border border-teal-100">
+          <label class="block text-xs font-bold text-teal-900 uppercase">Tên giáo viên / Phiên quản trị</label>
+          <input id="adminNameInput" type="text" placeholder="VD: TS. Nguyễn Thị Hân" class="w-full px-4 py-3 rounded-xl border border-teal-200 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-500" />
+          <p class="text-[11px] text-slate-500">
+            * Khi gắn backend (Firebase Auth + Custom Claims + Firestore Rules), quyền đọc dữ liệu họ tên học sinh được kiểm soát phía máy chủ. Hiện đang ở chế độ thử nghiệm cục bộ.
+          </p>
+        </div>
+
+        <button onclick="unlockDashboard()" class="btn-lab w-full py-3.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold text-sm shadow-lg">
+          Mở Dashboard Giáo viên
+        </button>
+      </div>
+
+      <!-- Unlocked Teacher Dashboard -->
+      <div id="adminContent" class="hidden space-y-6">
+        <div class="glass-card rounded-3xl p-6 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-bold uppercase text-teal-700">Dashboard Giáo viên • Bài 13 • Chỉ thống kê 4 lớp (Loại trừ thí sinh tự do)</div>
+            <h2 class="text-2xl font-black text-slate-900 mt-0.5">Quản trị lớp, Đối chiếu họ tên & Đánh giá</h2>
+            <p class="text-xs text-slate-500 mt-1" id="adminSessionLabel"></p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <label class="btn-lab cursor-pointer px-4 py-2.5 rounded-xl bg-teal-50 text-teal-800 border border-teal-200 font-bold text-xs sm:text-sm flex items-center gap-1.5">
+              <span>🖼️ Nạp ảnh image_64d7c4.jpg</span>
+              <input type="file" accept="image/*" class="hidden" onchange="handleCustomImageUpload(event)" />
+            </label>
+            <button onclick="lockDashboard()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm">
+              Khóa Dashboard
+            </button>
+          </div>
+        </div>
+
+        <!-- Reference Class Sizes -->
+        <div class="glass-card rounded-3xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-extrabold text-slate-900">📋 Sĩ số tham chiếu 4 lớp (Có thể chỉnh sửa)</h3>
+            <span class="text-xs font-bold text-teal-700 bg-teal-50 px-3 py-1 rounded-full">Tổng sĩ số: <span id="dashTotalStudents">150</span></span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <span class="font-bold text-sm text-slate-700">11A3</span>
+              <input id="size-11A3" type="number" min="1" max="100" value="41" onchange="updateClassSizes()" class="w-16 text-right font-extrabold text-teal-800 bg-white border border-teal-200 rounded-lg px-2 py-1 text-sm" />
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <span class="font-bold text-sm text-slate-700">11A4</span>
+              <input id="size-11A4" type="number" min="1" max="100" value="38" onchange="updateClassSizes()" class="w-16 text-right font-extrabold text-teal-800 bg-white border border-teal-200 rounded-lg px-2 py-1 text-sm" />
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <span class="font-bold text-sm text-slate-700">11A5</span>
+              <input id="size-11A5" type="number" min="1" max="100" value="39" onchange="updateClassSizes()" class="w-16 text-right font-extrabold text-teal-800 bg-white border border-teal-200 rounded-lg px-2 py-1 text-sm" />
+            </div>
+            <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <span class="font-bold text-sm text-slate-700">11A6</span>
+              <input id="size-11A6" type="number" min="1" max="100" value="32" onchange="updateClassSizes()" class="w-16 text-right font-extrabold text-teal-800 bg-white border border-teal-200 rounded-lg px-2 py-1 text-sm" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Class Roster Import & Name Reconciliation Tool -->
+        <div class="glass-card rounded-3xl p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="font-extrabold text-slate-900">🗂️ Nhập danh sách họ tên từng lớp để đối chiếu</h3>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Dán danh sách họ tên (mỗi dòng 1 học sinh) để hệ thống tự chuẩn hóa khoảng trắng/chữ hoa-thường, phát hiện người trùng tên và liệt kê học sinh chưa tham gia.
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="rosterClassSelect" onchange="loadRosterTextarea()" class="px-3 py-2 rounded-xl border border-teal-200 bg-white text-sm font-bold text-teal-900">
+                <option value="11A3">Lớp 11A3</option>
+                <option value="11A4">Lớp 11A4</option>
+                <option value="11A5">Lớp 11A5</option>
+                <option value="11A6">Lớp 11A6</option>
+              </select>
+            </div>
+          </div>
+
+          <textarea id="rosterTextarea" rows="4" placeholder="Nhập hoặc dán danh sách họ tên lớp đã chọn (mỗi dòng 1 học sinh)...&#10;Ví dụ:&#10;Nguyễn Văn An&#10;Trần Thị Bình&#10;Lê Minh Châu" class="w-full p-3.5 rounded-2xl border border-slate-300 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none text-sm font-mono"></textarea>
+
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div id="rosterSummaryBadge" class="text-xs font-semibold text-slate-600">Chưa nhập danh sách lớp nào.</div>
+            <div class="flex gap-2">
+              <button onclick="clearCurrentRoster()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">Xóa danh sách lớp này</button>
+              <button onclick="saveCurrentRoster()" class="btn-lab px-5 py-2 rounded-xl bg-teal-600 text-white font-bold text-xs shadow">Lưu & Đối chiếu danh sách</button>
+            </div>
+          </div>
+
+          <!-- Reconciliation Output -->
+          <div id="rosterReconcileOutput" class="pt-2"></div>
+        </div>
+
+        <!-- Main Analytics Container -->
+        <div id="dashOverviewContainer" class="space-y-6"></div>
+
+        <!-- Full Student Records & History Table (Teacher Only) -->
+        <div id="dashFullRecordsContainer" class="glass-card rounded-3xl p-6 space-y-4"></div>
+
+        <!-- Export CSV UTF-8 BOM -->
+        <div class="glass-card rounded-3xl p-6 space-y-4">
+          <div>
+            <h3 class="font-extrabold text-slate-900">📥 Xuất báo cáo CSV UTF-8 BOM (Tương thích Excel)</h3>
+            <p class="text-xs text-slate-500 mt-0.5">Bao gồm họ tên đầy đủ, lớp, lịch sử tất cả lượt làm, kết quả lần đầu, kết quả tốt nhất và thống kê từng câu.</p>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+            <button onclick="exportCSV('all4_first')" class="btn-lab py-2.5 px-4 rounded-xl bg-teal-600 text-white font-bold text-xs sm:text-sm text-left flex items-center justify-between">
+              <span>Tổng hợp 4 lớp (Lần đầu)</span><span>⬇ CSV</span>
+            </button>
+            <button onclick="exportCSV('all4_best')" class="btn-lab py-2.5 px-4 rounded-xl bg-emerald-600 text-white font-bold text-xs sm:text-sm text-left flex items-center justify-between">
+              <span>Tổng hợp 4 lớp (Tốt nhất)</span><span>⬇ CSV</span>
+            </button>
+            <button onclick="exportCSV('all4_history')" class="btn-lab py-2.5 px-4 rounded-xl bg-cyan-700 text-white font-bold text-xs sm:text-sm text-left flex items-center justify-between">
+              <span>Lịch sử đầy đủ 4 lớp</span><span>⬇ CSV</span>
+            </button>
+            <button onclick="exportCSV('questions')" class="btn-lab py-2.5 px-4 rounded-xl bg-slate-800 text-white font-bold text-xs sm:text-sm text-left flex items-center justify-between">
+              <span>Thống kê từng câu (1–10)</span><span>⬇ CSV</span>
+            </button>
+            <button onclick="exportCSV('class_11A3')" class="btn-lab py-2.5 px-4 rounded-xl bg-white border border-teal-300 text-teal-900 font-bold text-xs sm:text-sm text-left flex items-center justify-between">
+              <span>Riêng lớp 11A3</span><span>⬇ CSV</span>
+            </button>
+            <button onclick="exportCSV('class_11A4')" class="btn-lab py-2.5 px-4 rounded-xl bg-white border border-teal-300 text-teal-900 font-bold text-xs sm:text-sm text-left flex items-center justify-between">
+              <span>Riêng lớp 11A4</span><span>⬇ CSV</span>
+            </button>
+            <button onclick="exportCSV('class_11A5')" class="btn-lab py-2.5 px-4 rounded-xl bg-white border border-teal-300 text-teal-900 font-bold text-xs sm:text-sm text-left flex items-center justify-between">
+              <span>Riêng lớp 11A5</span><span>⬇ CSV</span>
+            </button>
+            <button onclick="exportCSV('class_11A6')" class="btn-lab py-2.5 px-4 rounded-xl bg-white border border-teal-300 text-teal-900 font-bold text-xs sm:text-sm text-left flex items-center justify-between">
+              <span>Riêng lớp 11A6</span><span>⬇ CSV</span>
+            </button>
+            <button onclick="exportCSV('free')" class="btn-lab py-2.5 px-4 rounded-xl bg-amber-50 border border-amber-300 text-amber-900 font-bold text-xs sm:text-sm text-left flex items-center justify-between">
+              <span>Riêng Thí sinh tự do</span><span>⬇ CSV</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: GUIDE ==================== -->
+    <section id="view-guide" class="view-section hidden animate-enter space-y-6">
+      <div class="glass-card rounded-3xl p-6 sm:p-8 space-y-6 max-w-4xl mx-auto">
+        <div class="border-b border-teal-100 pb-4">
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900">📘 Hướng dẫn sử dụng</h2>
+          <p class="text-sm text-slate-600 mt-1">BIO LAB AI – Sinh học 11 – Bài 13: Bài tiết và cân bằng nội môi</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 text-sm text-slate-700 leading-relaxed">
+          <div class="p-4 rounded-2xl bg-teal-50/60 border border-teal-100 space-y-2">
+            <h3 class="font-extrabold text-teal-900 text-base">1. Nhập thông tin & Quyền riêng tư</h3>
+            <ul class="list-disc pl-5 space-y-1">
+              <li><strong>Học sinh 4 lớp (11A3–11A6):</strong> Bắt buộc nhập <strong>họ và tên đầy đủ</strong> và chọn đúng lớp. Không cần mã học sinh, email hay số điện thoại.</li>
+              <li><strong>Thí sinh tự do:</strong> Nhập tên hoặc biệt danh tùy ý, có bảng xếp hạng riêng.</li>
+              <li>Bảng xếp hạng công khai chỉ hiển thị biệt danh hoặc tên rút gọn (VD: <em>N. V. An</em>). Họ tên đầy đủ chỉ hiển thị trong Dashboard giáo viên.</li>
+            </ul>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-100 space-y-2">
+            <h3 class="font-extrabold text-emerald-900 text-base">2. Luật chơi & Mở khóa Pixel</h3>
+            <ul class="list-disc pl-5 space-y-1">
+              <li>Thi chính thức gồm <strong>10 câu hỏi</strong>, đảo câu và đảo phương án.</li>
+              <li>Trả lời đúng ngay lần đầu được <strong>+10 điểm</strong> (tối đa 100 điểm). Sai hiện giải thích và cho thử lại để mở Pixel nhưng không cộng điểm.</li>
+              <li>Lưới mặc định <strong>45×45</strong> chia thành 10 nhóm gần bằng nhau. Hoàn thành mở hết bức tranh kèm pháo hoa và âm thanh tùy chọn.</li>
+            </ul>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+            <h3 class="font-extrabold text-slate-900 text-base">3. Đối chiếu danh sách lớp</h3>
+            <ul class="list-disc pl-5 space-y-1">
+              <li>Việc nhập họ tên không tự xác thực danh tính học sinh.</li>
+              <li>Trong Dashboard, giáo viên có thể dán danh sách họ tên từng lớp để đối chiếu chuẩn hóa, phân biệt trường hợp trùng tên và xác định chính xác học sinh chưa tham gia.</li>
+            </ul>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-cyan-50/60 border border-cyan-100 space-y-2">
+            <h3 class="font-extrabold text-cyan-900 text-base">4. Thông tin học liệu</h3>
+            <p><strong>Tác giả:</strong> TS. Nguyễn Thị Hân – THPT Lương Tài số 2.</p>
+            <p><strong>Chương trình:</strong> Sinh học 11 – Kết nối tri thức với cuộc sống.</p>
+            <p><strong>Website:</strong> <a href="https://biolablop11.vercel.app" target="_blank" rel="noopener noreferrer" class="text-teal-700 font-bold underline">https://biolablop11.vercel.app</a></p>
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-center">
+          <button onclick="openSetupModal('official')" class="btn-lab px-7 py-3.5 rounded-2xl bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold shadow-lg">
+            Bắt đầu thi ngay →
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="mt-12 border-t border-teal-100 bg-white/70 py-6 text-center text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto px-4 space-y-1">
+      <div class="font-bold text-teal-900">GIẢI MÃ BỨC TRANH SỰ SỐNG • BIO LAB AI (Sinh học 11 – Bài 13)</div>
+      <div>Tác giả: TS. Nguyễn Thị Hân – THPT Lương Tài số 2 • Website: <a href="https://biolablop11.vercel.app" target="_blank" rel="noopener noreferrer" class="text-teal-700 hover:underline font-semibold">biolablop11.vercel.app</a></div>
+    </div>
+  </footer>
+
+  <!-- ==================== SETUP MODAL ==================== -->
+  <div id="setupModal" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl border border-teal-100 space-y-5 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div>
+          <span id="modalModeTag" class="text-xs font-extrabold uppercase tracking-wider text-teal-600">Thi chính thức (10 câu)</span>
+          <h3 class="text-xl font-black text-slate-900" id="modalTitle">Thông tin người chơi</h3>
+        </div>
+        <button onclick="closeSetupModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Player Type Switch -->
+      <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-2xl">
+        <button id="typeStudentBtn" onclick="setPlayerType('student')" class="py-2.5 rounded-xl text-sm font-bold transition bg-white text-teal-800 shadow-sm">
+          🎓 Học sinh 4 lớp
+        </button>
+        <button id="typeFreeBtn" onclick="setPlayerType('free')" class="py-2.5 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900">
+          🌟 Thí sinh tự do
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5" id="nameInputLabel">Họ và tên đầy đủ *</label>
+          <input id="playerFullNameInput" type="text" maxlength="60" placeholder="VD: Nguyễn Văn An" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none text-sm font-semibold" />
+          <p id="privacyHint" class="text-[11px] text-slate-500 mt-1">
+            Họ tên đầy đủ chỉ hiển thị cho giáo viên đối chiếu. Bảng xếp hạng công khai chỉ hiện biệt danh hoặc tên rút gọn.
+          </p>
+        </div>
+
+        <div id="classSelectorGroup">
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Chọn lớp *</label>
+          <div class="grid grid-cols-4 gap-2">
+            <button type="button" onclick="selectClass('11A3')" data-cls="11A3" class="cls-btn py-2.5 rounded-xl border-2 border-teal-500 bg-teal-50 text-teal-900 font-extrabold text-sm">11A3</button>
+            <button type="button" onclick="selectClass('11A4')" data-cls="11A4" class="cls-btn py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-sm hover:border-teal-300">11A4</button>
+            <button type="button" onclick="selectClass('11A5')" data-cls="11A5" class="cls-btn py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-sm hover:border-teal-300">11A5</button>
+            <button type="button" onclick="selectClass('11A6')" data-cls="11A6" class="cls-btn py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-sm hover:border-teal-300">11A6</button>
+          </div>
+        </div>
+
+        <div id="nicknameGroup">
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Biệt danh công khai (tùy chọn)</label>
+          <input id="playerNickInput" type="text" maxlength="24" placeholder="Để trống sẽ tự rút gọn tên (VD: N. V. An)" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-teal-500 focus:ring-2 focus:ring-teal-200 outline-none text-sm" />
+        </div>
+
+        <div id="practiceCountGroup" class="hidden">
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Số câu luyện tập (Không xếp hạng)</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="selectPracticeCount(5)" data-pcount="5" class="pcount-btn py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-sm">5 câu</button>
+            <button type="button" onclick="selectPracticeCount(10)" data-pcount="10" class="pcount-btn py-2.5 rounded-xl border-2 border-teal-500 bg-teal-50 text-teal-900 font-extrabold text-sm">10 câu</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 uppercase mb-1.5">Độ mịn lưới Pixel (Mặc định 45×45)</label>
+          <div class="grid grid-cols-5 gap-1.5">
+            <button type="button" onclick="selectGridSize(30)" data-grid="30" class="grid-btn py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs">30×30</button>
+            <button type="button" onclick="selectGridSize(45)" data-grid="45" class="grid-btn py-2 rounded-xl border-2 border-teal-500 bg-teal-50 text-teal-900 font-extrabold text-xs">45×45</button>
+            <button type="button" onclick="selectGridSize(60)" data-grid="60" class="grid-btn py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs">60×60</button>
+            <button type="button" onclick="selectGridSize(80)" data-grid="80" class="grid-btn py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs">80×80</button>
+            <button type="button" onclick="selectGridSize(100)" data-grid="100" class="grid-btn py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs">100×100</button>
+          </div>
+        </div>
+
+        <p id="setupErrorMsg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"></p>
+      </div>
+
+      <div class="flex gap-2.5 pt-2">
+        <button onclick="closeSetupModal()" class="w-1/3 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Hủy</button>
+        <button onclick="startGameFromModal()" class="btn-lab w-2/3 py-3 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 text-white font-bold text-sm shadow-lg">
+          Bắt đầu ngay 🚀
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CUSTOM DIALOG (NO alert/confirm) ==================== -->
+  <div id="customDialog" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-teal-100 space-y-4">
+      <h3 id="dialogTitle" class="text-lg font-extrabold text-slate-900">Thông báo</h3>
+      <p id="dialogMessage" class="text-sm text-slate-600 leading-relaxed"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeDialog()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm">Hủy</button>
+        <button id="dialogConfirmBtn" class="px-5 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-slate-900 text-white text-sm font-semibold px-4 py-3 rounded-2xl shadow-xl border border-teal-500/40"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, collection, addDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* =========================================================================
+       1. NGÂN HÀNG ĐÚNG 10 CÂU HỎI TỪ Bai13_Cau_hoi.docx (KHÔNG SỬA ĐÁP ÁN)
+       ========================================================================= */
+    const QUESTION_BANK = [
+      // Nhận biết (Câu 1-4)
+      {
+        id: 1, level: "Nhận biết", topic: "Cơ quan bài tiết nước tiểu",
+        question: "Cơ quan chính tạo nước tiểu ở người là gì?",
+        options: ["Thận", "Gan", "Phổi", "Tim"],
+        correctIndex: 0,
+        explanation: "Thận lọc máu và tạo nước tiểu."
+      },
+      {
+        id: 2, level: "Nhận biết", topic: "Đơn vị cấu tạo và chức năng của thận",
+        question: "Đơn vị cấu tạo và chức năng của thận là gì?",
+        options: ["Phế nang", "Nephron", "Neuron", "Lông ruột"],
+        correctIndex: 1,
+        explanation: "Nephron thực hiện các quá trình tạo nước tiểu."
+      },
+      {
+        id: 3, level: "Nhận biết", topic: "Sản phẩm bài tiết nitrogen",
+        question: "Chất thải nitrogen chủ yếu trong nước tiểu người là gì?",
+        options: ["Tinh bột", "Cellulose", "Urea", "Glycogen"],
+        correctIndex: 2,
+        explanation: "Urea là sản phẩm chuyển hóa nitrogen chủ yếu."
+      },
+      {
+        id: 4, level: "Nhận biết", topic: "Hormone điều hòa giảm glucose máu",
+        question: "Hormone nào giúp giảm glucose máu?",
+        options: ["Adrenaline", "Glucagon", "Thyroxine", "Insulin"],
+        correctIndex: 3,
+        explanation: "Insulin thúc đẩy sử dụng và dự trữ glucose."
+      },
+
+      // Thông hiểu (Câu 5-8)
+      {
+        id: 5, level: "Thông hiểu", topic: "Ý nghĩa của cân bằng nội môi",
+        question: "Cân bằng nội môi có ý nghĩa gì?",
+        options: [
+          "Duy trì môi trường trong tương đối ổn định",
+          "Ngừng trao đổi chất",
+          "Loại bỏ toàn bộ nước",
+          "Giữ mọi chỉ số tuyệt đối không đổi"
+        ],
+        correctIndex: 0,
+        explanation: "Ổn định tương đối giúp tế bào hoạt động bình thường."
+      },
+      {
+        id: 6, level: "Thông hiểu", topic: "Vai trò của hormone ADH ở thận",
+        question: "ADH tăng có tác dụng gì ở thận?",
+        options: [
+          "Giảm tái hấp thụ nước",
+          "Tăng tái hấp thụ nước",
+          "Ngừng lọc máu hoàn toàn",
+          "Tăng thải glucose bắt buộc"
+        ],
+        correctIndex: 1,
+        explanation: "ADH tăng tính thấm nước ở ống góp."
+      },
+      {
+        id: 7, level: "Thông hiểu", topic: "Vai trò của glucagon khi glucose máu giảm",
+        question: "Khi glucose máu giảm, glucagon giúp điều chỉnh bằng cách nào?",
+        options: [
+          "Ngừng hoạt động gan",
+          "Tăng dự trữ glycogen",
+          "Thúc đẩy gan giải phóng glucose",
+          "Ngăn mọi chuyển hóa"
+        ],
+        correctIndex: 2,
+        explanation: "Glucagon hỗ trợ tăng glucose máu."
+      },
+      {
+        id: 8, level: "Thông hiểu", topic: "Cơ chế liên hệ ngược (phản hồi âm)",
+        question: "Vì sao phản hồi âm quan trọng với cân bằng nội môi?",
+        options: [
+          "Luôn làm sai lệch tăng",
+          "Không cần cơ quan điều hòa",
+          "Ngăn mọi biến động",
+          "Giúp chống lại sự thay đổi ban đầu"
+        ],
+        correctIndex: 3,
+        explanation: "Phản hồi âm đưa biến số về khoảng thích hợp."
+      },
+
+      // Vận dụng (Câu 9-10)
+      {
+        id: 9, level: "Vận dụng", topic: "Điều hòa cân bằng nước khi vận động",
+        question: "Sau vận động ra nhiều mồ hôi mà chưa uống nước, phản ứng nào thường xảy ra?",
+        options: [
+          "Tăng ADH và giảm lượng nước tiểu",
+          "Giảm ADH và tăng nước tiểu",
+          "Ngừng hoàn toàn bài tiết",
+          "Tăng thải nước bắt buộc"
+        ],
+        correctIndex: 0,
+        explanation: "Cơ thể tăng giữ nước khi thiếu nước."
+      },
+      {
+        id: 10, level: "Vận dụng", topic: "Điều hòa glucose máu sau bữa ăn",
+        question: "Sau bữa ăn giàu carbohydrate, phản ứng điều hòa thường gặp là gì?",
+        options: [
+          "Giảm tiết insulin",
+          "Tăng tiết insulin",
+          "Ngừng hấp thụ glucose",
+          "Tăng glucagon là đáp ứng chính"
+        ],
+        correctIndex: 1,
+        explanation: "Insulin giúp đưa glucose máu về khoảng thích hợp."
+      }
+    ];
+
+    /* =========================================================================
+       2. HÌNH MINH HỌA HỆ BÀI TIẾT & CÂN BẰNG NỘI MÔI 3D-SVG
+       Mô phỏng sát ảnh image_64d7c4.jpg (Tự động nạp ./image_64d7c4.jpg nếu có
+       khi triển khai Vercel, hoặc nạp trực tiếp từ máy)
+       ========================================================================= */
+    function getExcretorySVGMarkup() {
+      return `
+        <svg viewBox="0 0 480 640" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+          <defs>
+            <radialGradient id="exBg" cx="50%" cy="42%" r="68%">
+              <stop offset="0%" stop-color="#0ea5e9" />
+              <stop offset="52%" stop-color="#0369a1" />
+              <stop offset="100%" stop-color="#062244" />
+            </radialGradient>
+            <linearGradient id="torsoLine" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.75" />
+              <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.18" />
+              <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.75" />
+            </linearGradient>
+            <radialGradient id="kidneyOuter" cx="35%" cy="30%" r="72%">
+              <stop offset="0%" stop-color="#fca5a5" />
+              <stop offset="38%" stop-color="#dc2626" />
+              <stop offset="85%" stop-color="#991b1b" />
+              <stop offset="100%" stop-color="#450a0a" />
+            </radialGradient>
+            <radialGradient id="kidneyCortex" cx="45%" cy="45%" r="65%">
+              <stop offset="0%" stop-color="#f87171" />
+              <stop offset="70%" stop-color="#b91c1c" />
+              <stop offset="100%" stop-color="#7f1d1d" />
+            </radialGradient>
+            <linearGradient id="aortaGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#b91c1c" />
+              <stop offset="45%" stop-color="#f87171" />
+              <stop offset="100%" stop-color="#991b1b" />
+            </linearGradient>
+            <linearGradient id="venaGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#1d4ed8" />
+              <stop offset="45%" stop-color="#60a5fa" />
+              <stop offset="100%" stop-color="#1e3a8a" />
+            </linearGradient>
+            <linearGradient id="ureterGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#d97706" />
+              <stop offset="50%" stop-color="#fde68a" />
+              <stop offset="100%" stop-color="#b45309" />
+            </linearGradient>
+            <radialGradient id="bladderWall" cx="50%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#fecaca" />
+              <stop offset="65%" stop-color="#f87171" />
+              <stop offset="100%" stop-color="#991b1b" />
+            </radialGradient>
+            <linearGradient id="urineGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stop-color="#fde047" />
+              <stop offset="50%" stop-color="#f59e0b" />
+              <stop offset="100%" stop-color="#b45309" />
+            </linearGradient>
+            <radialGradient id="bubbleGlass" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.55" />
+              <stop offset="65%" stop-color="#0284c7" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.65" />
+            </radialGradient>
+            <filter id="drop3d" x="-20%" y="-20%" width="140%" height="140%">
+              <feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#020617" flood-opacity="0.48" />
+            </filter>
+          </defs>
+
+          <!-- Deep Blue X-ray Human Torso Background -->
+          <rect width="480" height="640" fill="url(#exBg)" />
+          <g stroke="url(#torsoLine)" fill="none" stroke-width="4" opacity="0.72">
+            <path d="M22,0 C14,85 52,165 56,240 C60,320 20,410 14,520 L10,640" />
+            <path d="M458,0 C466,85 428,165 424,240 C420,320 460,410 466,520 L470,640" />
+            <path d="M55,58 Q240,108 425,58" stroke-width="2.5" opacity="0.4" />
+            <path d="M62,108 Q240,152 418,108" stroke-width="2.5" opacity="0.35" />
+            <path d="M72,385 Q240,470 408,385" stroke-width="3" opacity="0.45" />
+          </g>
+
+          <!-- Homeostasis Glowing Circular Ring & Arrows -->
+          <circle cx="240" cy="242" r="196" fill="none" stroke="#7dd3fc" stroke-width="3" opacity="0.55" />
+          <!-- Top-right green arrow -->
+          <path d="M358,86 A196,196 0 0,0 315,61" fill="none" stroke="#86efac" stroke-width="6" stroke-linecap="round" />
+          <polygon points="304,56 324,52 318,70" fill="#86efac" />
+          <!-- Bottom-left green arrow -->
+          <path d="M84,350 A196,196 0 0,1 56,294" fill="none" stroke="#86efac" stroke-width="6" stroke-linecap="round" />
+          <polygon points="52,282 46,302 65,297" fill="#86efac" />
+          <!-- Bottom-right green arrow -->
+          <path d="M396,350 A196,196 0 0,0 424,294" fill="none" stroke="#86efac" stroke-width="6" stroke-linecap="round" />
+          <polygon points="428,282 415,297 434,302" fill="#86efac" />
+
+          <!-- Vena Cava (Blue) & Aorta (Red) -->
+          <g filter="url(#drop3d)">
+            <!-- Inferior Vena Cava -->
+            <path d="M214,68 L214,340 L185,405 M226,340 L254,405" fill="none" stroke="url(#venaGrad)" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Renal Veins -->
+            <path d="M214,175 Q182,190 156,198" fill="none" stroke="#3b82f6" stroke-width="9" stroke-linecap="round" />
+            <path d="M226,178 Q272,188 320,196" fill="none" stroke="#3b82f6" stroke-width="9" stroke-linecap="round" />
+
+            <!-- Abdominal Aorta -->
+            <path d="M254,68 L254,328 L296,405 M254,328 L230,405" fill="none" stroke="url(#aortaGrad)" stroke-width="20" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Renal Arteries -->
+            <path d="M250,160 Q206,178 164,184" fill="none" stroke="#ef4444" stroke-width="10" stroke-linecap="round" />
+            <path d="M258,162 Q296,176 322,184" fill="none" stroke="#ef4444" stroke-width="10" stroke-linecap="round" />
+          </g>
+
+          <!-- Left Kidney (Cross-section showing renal pyramids & pelvis) -->
+          <g filter="url(#drop3d)">
+            <path d="M162,155 C185,148 202,115 178,94 C146,68 92,88 74,142 C56,196 66,262 104,292 C138,318 182,300 184,264 C186,238 164,230 162,208 C160,188 152,160 162,155 Z" fill="url(#kidneyCortex)" stroke="#fecaca" stroke-width="3" />
+            <!-- Renal Pyramids (Tháp thận) -->
+            <g fill="#7f1d1d" stroke="#fca5a5" stroke-width="1.2">
+              <path d="M138,112 L162,132 L126,144 Z" />
+              <path d="M98,136 L128,160 L92,174 Z" />
+              <path d="M84,186 L122,194 L90,224 Z" />
+              <path d="M100,238 L132,226 L124,268 Z" />
+              <path d="M140,278 L154,242 L170,268 Z" />
+            </g>
+            <!-- Renal Pelvis (Bể thận màu vàng kem) -->
+            <path d="M130,170 C142,170 156,184 166,204 C174,220 188,228 194,250 C180,256 164,242 150,224 C138,210 124,212 126,194 C128,182 124,170 130,170 Z" fill="#fde68a" stroke="#d97706" stroke-width="2" />
+          </g>
+
+          <!-- Right Kidney (Intact 3D bean shape) -->
+          <g filter="url(#drop3d)">
+            <path d="M318,155 C295,148 278,115 302,94 C334,68 388,88 406,142 C424,196 414,262 376,292 C342,318 298,300 296,264 C294,238 316,230 318,208 C320,188 328,160 318,155 Z" fill="url(#kidneyOuter)" />
+            <ellipse cx="362" cy="144" rx="22" ry="44" transform="rotate(-18 362 144)" fill="#fecaca" opacity="0.24" />
+          </g>
+
+          <!-- Ureters (Hai ống niệu quản nối thận xuống bàng quang) -->
+          <g filter="url(#drop3d)" fill="none" stroke="url(#ureterGrad)" stroke-width="11" stroke-linecap="round">
+            <path d="M180,228 C206,250 184,316 170,368 C158,412 164,442 184,468" />
+            <path d="M300,228 C274,250 296,316 310,368 C322,412 316,442 296,468" />
+          </g>
+
+          <!-- Urinary Bladder (Bàng quang cắt ngang chứa nước tiểu vàng) -->
+          <g filter="url(#drop3d)">
+            <path d="M160,478 C160,432 204,418 240,418 C276,418 320,432 320,478 C320,516 286,542 254,552 L248,616 L232,616 L226,552 C194,542 160,516 160,478 Z" fill="url(#bladderWall)" stroke="#fecaca" stroke-width="3" />
+            <!-- Bladder inner cavity -->
+            <ellipse cx="240" cy="482" rx="64" ry="46" fill="#7f1d1d" />
+            <!-- Golden Urine pool inside -->
+            <path d="M178,486 Q240,502 302,486 C296,516 270,534 240,534 C210,534 184,516 178,486 Z" fill="url(#urineGrad)" />
+            <ellipse cx="240" cy="486" rx="61" ry="10" fill="#fef08a" opacity="0.82" />
+          </g>
+
+          <!-- Homeostasis Bubbles (Icons matching image_64d7c4.jpg) -->
+          <!-- Top: Water drop with ripple -->
+          <g transform="translate(240, 48)">
+            <ellipse cx="0" cy="24" rx="44" ry="12" fill="none" stroke="#7dd3fc" stroke-width="2" opacity="0.7" />
+            <ellipse cx="0" cy="24" rx="28" ry="7" fill="none" stroke="#bae6fd" stroke-width="1.5" opacity="0.85" />
+            <path d="M0,-28 C14,-6 18,4 18,12 A18,18 0 1,1 -18,12 C-18,4 -14,-6 0,-28 Z" fill="#38bdf8" stroke="#e0f2fe" stroke-width="2" />
+            <ellipse cx="-5" cy="10" rx="4" ry="8" fill="#ffffff" opacity="0.6" />
+          </g>
+
+          <!-- Left: Water balance bubble -->
+          <g transform="translate(42, 260)">
+            <circle r="32" fill="url(#bubbleGlass)" stroke="#bae6fd" stroke-width="2" />
+            <path d="M0,-16 C9,-2 12,4 12,9 A12,12 0 1,1 -12,9 C-12,4 -9,-2 0,-16 Z" fill="#0ea5e9" stroke="#e0f2fe" stroke-width="1.5" />
+          </g>
+
+          <!-- Bottom-left: Red blood cells bubble -->
+          <g transform="translate(108, 368)">
+            <circle r="32" fill="url(#bubbleGlass)" stroke="#bae6fd" stroke-width="2" />
+            <ellipse cx="-8" cy="-6" rx="11" ry="8" fill="#dc2626" stroke="#fca5a5" stroke-width="1.5" />
+            <ellipse cx="10" cy="-2" rx="11" ry="8" fill="#b91c1c" stroke="#fca5a5" stroke-width="1.5" />
+            <ellipse cx="2" cy="11" rx="11" ry="8" fill="#ef4444" stroke="#fca5a5" stroke-width="1.5" />
+          </g>
+
+          <!-- Bottom-right: Salt/mineral crystals bubble -->
+          <g transform="translate(372, 368)">
+            <circle r="32" fill="url(#bubbleGlass)" stroke="#bae6fd" stroke-width="2" />
+            <g fill="#e0f2fe" stroke="#93c5fd" stroke-width="1">
+              <polygon points="-14,10 -6,-2 4,8" />
+              <polygon points="-2,12 8,-6 18,10" />
+              <polygon points="-8,14 2,2 10,14" fill="#ffffff" />
+            </g>
+          </g>
+
+          <!-- Right: Thermometer bubble (Thermoregulation) -->
+          <g transform="translate(438, 260)">
+            <circle r="32" fill="url(#bubbleGlass)" stroke="#bae6fd" stroke-width="2" />
+            <rect x="-5" y="-17" width="10" height="24" rx="5" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.5" />
+            <circle cx="0" cy="11" r="8" fill="#ef4444" stroke="#fecaca" stroke-width="1.5" />
+            <rect x="-2.5" y="-6" width="5" height="16" fill="#ef4444" />
+          </g>
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+       3. NAME NORMALIZATION, PRIVACY MASKING & STATE
+       ========================================================================= */
+    function normalizeFullName(name) {
+      return String(name ?? '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .toLowerCase();
+    }
+
+    function formatProperName(name) {
+      return String(name ?? '')
+        .trim()
+        .replace(/\s+/g, ' ')
+        .split(' ')
+        .map((w) => w ? w.charAt(0).toUpperCase() + w.slice(1).toLowerCase() : '')
+        .join(' ');
+    }
+
+    // Public display name for leaderboard: nickname if provided, else abbreviated name (e.g. "Nguyễn Văn An" -> "N. V. An")
+    function getPublicDisplayName(fullName, nickname, playerType) {
+      if (nickname && nickname.trim()) return nickname.trim();
+      if (playerType === 'free') return fullName.trim();
+      const parts = formatProperName(fullName).split(' ').filter(Boolean);
+      if (parts.length <= 1) return parts[0] || 'Học sinh';
+      const last = parts[parts.length - 1];
+      const initials = parts.slice(0, -1).map((p) => p.charAt(0).toUpperCase() + '.').join(' ');
+      return `${initials} ${last}`;
+    }
+
+    const state = {
+      view: 'home',
+      soundEnabled: true,
+      dbConnected: false,
+      db: null,
+      auth: null,
+      user: null,
+      appId: typeof __app_id !== 'undefined' ? __app_id : 'bio-lab-ai-bai13',
+      customImageUrl: null,
+
+      setupMode: 'official',
+      setupPlayerType: 'student',
+      setupClass: '11A3',
+      setupPracticeCount: 10,
+      setupGridSize: 45,
+
+      mode: 'official',
+      player: null,
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      firstCorrectCount: 0,
+      hasWrongCurrent: false,
+      answersLog: [],
+      startTimeMs: 0,
+      elapsedSeconds: 0,
+      timerInterval: null,
+
+      gridSize: 45,
+      pixelGroups: [],
+      revealedGroupsCount: 0,
+      cellAlpha: null,
+
+      records: [],
+      lbTab: 'ALL4',
+
+      adminUnlocked: false,
+      adminName: '',
+      classSizes: { '11A3': 41, '11A4': 38, '11A5': 39, '11A6': 32 },
+      classRosters: { '11A3': [], '11A4': [], '11A5': [], '11A6': [] }
+    };
+
+    /* =========================================================================
+       4. SOUND ENGINE (TONE.JS) & FIREWORKS CELEBRATION CANVAS
+       ========================================================================= */
+    let synth = null;
+    function initAudio() {
+      if (!synth && typeof Tone !== 'undefined') {
+        synth = new Tone.PolySynth(Tone.Synth, {
+          oscillator: { type: 'triangle' },
+          envelope: { attack: 0.01, decay: 0.14, sustain: 0.1, release: 0.28 }
+        }).toDestination();
+        synth.volume.value = -8;
+      }
+    }
+
+    function playSound(type) {
+      if (!state.soundEnabled || typeof Tone === 'undefined') return;
+      try {
+        if (Tone.context.state !== 'running') Tone.start();
+        initAudio();
+        const now = Tone.now();
+        if (type === 'correct') {
+          synth.triggerAttackRelease(['C5', 'E5', 'G5'], '16n', now);
+          synth.triggerAttackRelease('C6', '8n', now + 0.09);
+        } else if (type === 'wrong') {
+          synth.triggerAttackRelease(['E3', 'D#3'], '8n', now);
+        } else if (type === 'victory') {
+          synth.triggerAttackRelease('C5', '8n', now);
+          synth.triggerAttackRelease('E5', '8n', now + 0.12);
+          synth.triggerAttackRelease('G5', '8n', now + 0.24);
+          synth.triggerAttackRelease(['C6', 'E6', 'G6'], '2n', now + 0.36);
+        } else if (type === 'click') {
+          synth.triggerAttackRelease('G5', '32n', now);
+        }
+      } catch (e) {}
+    }
+
+    window.toggleSound = function () {
+      state.soundEnabled = !state.soundEnabled;
+      document.getElementById('soundIcon').textContent = state.soundEnabled ? '🔊' : '🔇';
+      document.getElementById('soundLabel').textContent = state.soundEnabled ? 'Âm thanh' : 'Đã tắt';
+      if (state.soundEnabled) playSound('click');
+    };
+
+    function launchFireworks() {
+      const canvas = document.getElementById('fireworksCanvas');
+      if (!canvas) return;
+      canvas.classList.remove('hidden');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const particles = [];
+      const colors = ['#14b8a6', '#10b981', '#38bdf8', '#facc15', '#f472b6', '#a855f7'];
+      const bursts = 5;
+
+      for (let b = 0; b < bursts; b++) {
+        const cx = canvas.width * (0.18 + Math.random() * 0.64);
+        const cy = canvas.height * (0.18 + Math.random() * 0.42);
+        for (let i = 0; i < 42; i++) {
+          const angle = (Math.PI * 2 * i) / 42 + Math.random() * 0.15;
+          const speed = 2.2 + Math.random() * 5.2;
+          particles.push({
+            x: cx, y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            alpha: 1,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            size: 2.5 + Math.random() * 2.5,
+            delay: b * 14
+          });
+        }
+      }
+
+      let frame = 0;
+      function animateFw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let alive = false;
+        frame++;
+        for (const p of particles) {
+          if (frame < p.delay) { alive = true; continue; }
+          if (p.alpha <= 0.02) continue;
+          alive = true;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.085;
+          p.alpha *= 0.968;
+          ctx.globalAlpha = p.alpha;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+        if (alive && frame < 190) {
+          requestAnimationFrame(animateFw);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          canvas.classList.add('hidden');
+        }
+      }
+      requestAnimationFrame(animateFw);
+    }
+
+    /* =========================================================================
+       5. FIREBASE FIRESTORE CONNECTION (WITH LOCAL FALLBACK, NO FAKE DATA)
+       ========================================================================= */
+    async function initDatabase() {
+      const banner = document.getElementById('connectionBanner');
+      const dot = document.getElementById('connDot');
+      const text = document.getElementById('connText');
+
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          throw new Error('Missing __firebase_config');
+        }
+        const firebaseConfig = JSON.parse(__firebase_config);
+        if (!firebaseConfig || !firebaseConfig.apiKey) throw new Error('Invalid config');
+
+        const app = initializeApp(firebaseConfig);
+        state.auth = getAuth(app);
+        state.db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          const cred = await signInWithCustomToken(state.auth, __initial_auth_token);
+          state.user = cred.user;
+        } else {
+          const cred = await signInAnonymously(state.auth);
+          state.user = cred.user;
+        }
+        if (!state.user) return;
+
+        state.dbConnected = true;
+        banner.className = 'w-full bg-emerald-50 border-b border-emerald-200 text-emerald-900 text-xs sm:text-sm py-2 px-4 flex flex-wrap items-center justify-center gap-2 text-center';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+        text.textContent = 'ĐÃ KẾT NỐI THỐNG KÊ TRỰC TUYẾN – Dữ liệu đồng bộ thời gian thực.';
+
+        const colRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'bai13_results');
+        onSnapshot(
+          colRef,
+          (snap) => {
+            const list = [];
+            snap.forEach((docSnap) => list.push({ id: docSnap.id, ...docSnap.data() }));
+            state.records = list;
+            if (state.view === 'leaderboard') renderLeaderboard();
+            if (state.view === 'dashboard' && state.adminUnlocked) renderDashboard();
+          },
+          (err) => console.error('Firestore listener error:', err)
+        );
+      } catch (err) {
+        state.dbConnected = false;
+        banner.className = 'w-full bg-amber-50 border-b border-amber-200 text-amber-900 text-xs sm:text-sm py-2 px-4 flex flex-wrap items-center justify-center gap-2 text-center';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500 animate-pulse';
+        text.textContent = 'CHƯA KẾT NỐI THỐNG KÊ TRỰC TUYẾN – Đang chạy thử cục bộ trong phiên (không giả lập xếp hạng nhiều thiết bị).';
+      }
+    }
+
+    async function saveOfficialRecord(record) {
+      if (!state.dbConnected || !state.user || !state.db) {
+        state.records.push({ id: 'local_' + Date.now(), ...record });
+        return;
+      }
+      try {
+        const colRef = collection(state.db, 'artifacts', state.appId, 'public', 'data', 'bai13_results');
+        await addDoc(colRef, { ...record, uid: state.user.uid });
+      } catch (err) {
+        console.error('Save error:', err);
+        state.records.push({ id: 'local_' + Date.now(), ...record });
+        showToast('Không thể gửi lên máy chủ, đã lưu tạm trong phiên hiện tại.');
+      }
+    }
+
+    /* =========================================================================
+       6. VISUAL LOADER (AUTO-DETECT ./image_64d7c4.jpg, UPLOAD, OR 3D SVG)
+       ========================================================================= */
+    function renderSecretVisual(hostId) {
+      const host = document.getElementById(hostId);
+      if (!host) return;
+      if (state.customImageUrl) {
+        host.innerHTML = `<img src="${state.customImageUrl}" alt="Minh họa Bài tiết và cân bằng nội môi" />`;
+      } else {
+        host.innerHTML = getExcretorySVGMarkup();
+      }
+    }
+
+    function probeDeployedImage() {
+      const testImg = new Image();
+      testImg.onload = () => {
+        state.customImageUrl = './image_64d7c4.jpg';
+        renderSecretVisual('secretVisualHost');
+        renderSecretVisual('resultVisualHost');
+      };
+      testImg.onerror = () => {};
+      testImg.src = './image_64d7c4.jpg';
+    }
+
+    window.handleCustomImageUpload = function (event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      state.customImageUrl = URL.createObjectURL(file);
+      renderSecretVisual('secretVisualHost');
+      renderSecretVisual('resultVisualHost');
+      showToast('Đã nạp hình ảnh bức tranh bí mật!');
+    };
+
+    /* =========================================================================
+       7. NAVIGATION & SETUP MODAL
+       ========================================================================= */
+    window.navigate = function (viewName) {
+      if (state.view === 'game' && viewName !== 'game' && viewName !== 'result') {
+        confirmExitGame(() => switchView(viewName));
+        return;
+      }
+      switchView(viewName);
+    };
+
+    function switchView(viewName) {
+      state.view = viewName;
+      document.querySelectorAll('.view-section').forEach((el) => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach((btn) => {
+        const active = btn.dataset.nav === viewName;
+        btn.className = active
+          ? 'nav-btn px-3 py-2 rounded-xl text-sm font-bold bg-teal-50 text-teal-800 border border-teal-200 transition'
+          : 'nav-btn px-3 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-teal-50 hover:text-teal-700 transition';
+      });
+
+      if (viewName === 'leaderboard') renderLeaderboard();
+      if (viewName === 'dashboard' && state.adminUnlocked) renderDashboard();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.openSetupModal = function (mode) {
+      state.setupMode = mode;
+      document.getElementById('setupErrorMsg').classList.add('hidden');
+      document.getElementById('modalModeTag').textContent =
+        mode === 'official' ? 'Thi chính thức (10 câu • Tính xếp hạng)' : 'Luyện tập (Không tính xếp hạng)';
+      document.getElementById('modalTitle').textContent =
+        mode === 'official' ? 'Đăng ký vào phòng thi Bài 13' : 'Thiết lập bài luyện tập';
+      document.getElementById('practiceCountGroup').classList.toggle('hidden', mode !== 'practice');
+      document.getElementById('setupModal').classList.remove('hidden');
+      playSound('click');
+    };
+
+    window.closeSetupModal = function () {
+      document.getElementById('setupModal').classList.add('hidden');
+    };
+
+    window.setPlayerType = function (type) {
+      state.setupPlayerType = type;
+      const isStudent = type === 'student';
+      document.getElementById('typeStudentBtn').className = isStudent
+        ? 'py-2.5 rounded-xl text-sm font-bold transition bg-white text-teal-800 shadow-sm'
+        : 'py-2.5 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900';
+      document.getElementById('typeFreeBtn').className = !isStudent
+        ? 'py-2.5 rounded-xl text-sm font-bold transition bg-white text-teal-800 shadow-sm'
+        : 'py-2.5 rounded-xl text-sm font-bold transition text-slate-600 hover:text-slate-900';
+
+      document.getElementById('classSelectorGroup').classList.toggle('hidden', !isStudent);
+      document.getElementById('nicknameGroup').classList.toggle('hidden', !isStudent);
+      document.getElementById('privacyHint').classList.toggle('hidden', !isStudent);
+      document.getElementById('nameInputLabel').textContent = isStudent
+        ? 'Họ và tên đầy đủ *'
+        : 'Tên hoặc Biệt danh thí sinh tự do *';
+      document.getElementById('playerFullNameInput').placeholder = isStudent
+        ? 'VD: Nguyễn Văn An'
+        : 'VD: BioExplorer hoặc Minh Anh';
+    };
+
+    window.selectClass = function (cls) {
+      state.setupClass = cls;
+      document.querySelectorAll('.cls-btn').forEach((btn) => {
+        const active = btn.dataset.cls === cls;
+        btn.className = active
+          ? 'cls-btn py-2.5 rounded-xl border-2 border-teal-500 bg-teal-50 text-teal-900 font-extrabold text-sm'
+          : 'cls-btn py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-sm hover:border-teal-300';
+      });
+    };
+
+    window.selectPracticeCount = function (cnt) {
+      state.setupPracticeCount = cnt;
+      document.querySelectorAll('.pcount-btn').forEach((btn) => {
+        const active = Number(btn.dataset.pcount) === cnt;
+        btn.className = active
+          ? 'pcount-btn py-2.5 rounded-xl border-2 border-teal-500 bg-teal-50 text-teal-900 font-extrabold text-sm'
+          : 'pcount-btn py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-sm';
+      });
+    };
+
+    window.selectGridSize = function (size) {
+      state.setupGridSize = size;
+      document.querySelectorAll('.grid-btn').forEach((btn) => {
+        const active = Number(btn.dataset.grid) === size;
+        btn.className = active
+          ? 'grid-btn py-2 rounded-xl border-2 border-teal-500 bg-teal-50 text-teal-900 font-extrabold text-xs'
+          : 'grid-btn py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs';
+      });
+    };
+
+    /* =========================================================================
+       8. GAMEPLAY ENGINE & 45×45 PIXEL GRID (10 GROUPS)
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    window.startGameFromModal = function () {
+      const rawName = document.getElementById('playerFullNameInput').value.trim().replace(/\s+/g, ' ');
+      const rawNick = document.getElementById('playerNickInput').value.trim();
+      const errEl = document.getElementById('setupErrorMsg');
+
+      if (!rawName) {
+        errEl.textContent = state.setupPlayerType === 'student'
+          ? 'Vui lòng nhập họ và tên đầy đủ của bạn.'
+          : 'Vui lòng nhập tên hoặc biệt danh của bạn.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      if (state.setupPlayerType === 'student' && rawName.split(' ').length < 2) {
+        errEl.textContent = 'Vui lòng nhập đầy đủ cả họ và tên (ít nhất 2 từ) để đối chiếu danh sách lớp.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const properName = state.setupPlayerType === 'student' ? formatProperName(rawName) : rawName;
+      const normalizedKey = normalizeFullName(properName);
+      const publicName = getPublicDisplayName(properName, rawNick, state.setupPlayerType);
+
+      state.mode = state.setupMode;
+      state.gridSize = state.setupGridSize;
+      state.player = {
+        fullName: properName,
+        normalizedName: normalizedKey,
+        nickname: rawNick,
+        publicName: publicName,
+        type: state.setupPlayerType,
+        className: state.setupPlayerType === 'student' ? state.setupClass : 'Tự do'
+      };
+
+      const count = state.mode === 'official' ? 10 : state.setupPracticeCount;
+      const picked = shuffleArray(QUESTION_BANK).slice(0, count);
+      state.questions = picked.map((q) => {
+        const indexed = q.options.map((text, idx) => ({ text, isCorrect: idx === q.correctIndex }));
+        return {
+          ...q,
+          shuffledOptions: shuffleArray(indexed),
+          correctText: q.options[q.correctIndex]
+        };
+      });
+
+      state.currentIndex = 0;
+      state.score = 0;
+      state.firstCorrectCount = 0;
+      state.hasWrongCurrent = false;
+      state.answersLog = [];
+      state.revealedGroupsCount = 0;
+
+      initPixelGrid(state.gridSize, state.questions.length);
+
+      closeSetupModal();
+      switchView('game');
+
+      document.getElementById('gameModeBadge').textContent =
+        state.mode === 'official' ? 'Thi chính thức (10 câu)' : `Luyện tập (${count} câu)`;
+      document.getElementById('gameModeBadge').className =
+        state.mode === 'official'
+          ? 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-teal-600 text-white'
+          : 'px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wide bg-emerald-600 text-white';
+      document.getElementById('gamePlayerInfo').textContent = `${state.player.publicName} • ${state.player.className}`;
+      document.getElementById('gridSizeLabel').textContent = `${state.gridSize}×${state.gridSize}`;
+      document.getElementById('gameScore').textContent = '0';
+      document.getElementById('pixelPercent').textContent = '0%';
+
+      renderSecretVisual('secretVisualHost');
+      resizeAndDrawPixelCanvas();
+      renderCurrentQuestion();
+      startTimer();
+      playSound('click');
+    };
+
+    function initPixelGrid(gridSize, numGroups) {
+      const totalCells = gridSize * gridSize;
+      const shuffled = shuffleArray(Array.from({ length: totalCells }, (_, i) => i));
+      state.pixelGroups = Array.from({ length: numGroups }, () => []);
+      for (let i = 0; i < totalCells; i++) {
+        state.pixelGroups[i % numGroups].push(shuffled[i]);
+      }
+      state.cellAlpha = new Float32Array(totalCells);
+      state.cellAlpha.fill(1.0);
+    }
+
+    function revealNextPixelGroup() {
+      if (state.revealedGroupsCount >= state.pixelGroups.length) return;
+      const group = state.pixelGroups[state.revealedGroupsCount];
+      state.revealedGroupsCount++;
+
+      const startTime = performance.now();
+      const duration = 420;
+      function step(now) {
+        const t = Math.min(1, (now - startTime) / duration);
+        const alpha = 1 - t;
+        for (let i = 0; i < group.length; i++) state.cellAlpha[group[i]] = alpha;
+        drawPixelCanvas();
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          for (let i = 0; i < group.length; i++) state.cellAlpha[group[i]] = 0;
+          drawPixelCanvas();
+        }
+      }
+      requestAnimationFrame(step);
+
+      const pct = Math.round((state.revealedGroupsCount / state.pixelGroups.length) * 100);
+      document.getElementById('pixelPercent').textContent = `${pct}%`;
+    }
+
+    function resizeAndDrawPixelCanvas() {
+      const stage = document.getElementById('pixelStage');
+      const canvas = document.getElementById('pixelCanvas');
+      if (!stage || !canvas) return;
+      const rect = stage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.max(1, Math.floor(rect.width * dpr));
+      canvas.height = Math.max(1, Math.floor(rect.height * dpr));
+      drawPixelCanvas();
+    }
+
+    function drawPixelCanvas() {
+      const canvas = document.getElementById('pixelCanvas');
+      if (!canvas || !state.cellAlpha) return;
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width;
+      const h = canvas.height;
+      const n = state.gridSize;
+      const cellW = w / n;
+      const cellH = h / n;
+
+      ctx.clearRect(0, 0, w, h);
+      const palette = ['#0f766e', '#115e59', '#0d9488', '#134e4a', '#047857'];
+
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const alpha = state.cellAlpha[r * n + c];
+          if (alpha <= 0.01) continue;
+          ctx.fillStyle = palette[(r * 7 + c * 13) % 5];
+          ctx.globalAlpha = alpha;
+          ctx.fillRect(Math.floor(c * cellW), Math.floor(r * cellH), Math.ceil(cellW), Math.ceil(cellH));
+          if (cellW >= 5) {
+            ctx.strokeStyle = 'rgba(204, 251, 241, 0.16)';
+            ctx.lineWidth = 0.6;
+            ctx.strokeRect(c * cellW, r * cellH, cellW, cellH);
+          }
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    window.addEventListener('resize', () => {
+      if (state.view === 'game') resizeAndDrawPixelCanvas();
+    });
+
+    function startTimer() {
+      stopTimer();
+      state.startTimeMs = Date.now();
+      state.elapsedSeconds = 0;
+      document.getElementById('gameTimer').textContent = '00:00';
+      state.timerInterval = setInterval(() => {
+        state.elapsedSeconds = Math.floor((Date.now() - state.startTimeMs) / 1000);
+        document.getElementById('gameTimer').textContent = formatTime(state.elapsedSeconds);
+      }, 500);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, '0');
+      const s = String(sec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function renderCurrentQuestion() {
+      const q = state.questions[state.currentIndex];
+      state.hasWrongCurrent = false;
+
+      document.getElementById('gameProgressText').textContent = `${state.currentIndex + 1}/${state.questions.length}`;
+      document.getElementById('qProgressBar').style.width = `${Math.round(((state.currentIndex + 1) / state.questions.length) * 100)}%`;
+
+      const lvlBadge = document.getElementById('qLevelBadge');
+      lvlBadge.textContent = q.level;
+      lvlBadge.className =
+        q.level === 'Nhận biết'
+          ? 'px-3 py-1 rounded-full text-xs font-bold bg-teal-100 text-teal-800'
+          : q.level === 'Thông hiểu'
+          ? 'px-3 py-1 rounded-full text-xs font-bold bg-cyan-100 text-cyan-800'
+          : 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800';
+
+      document.getElementById('qAttemptBadge').textContent = 'Lần trả lời đầu (+10 điểm nếu đúng)';
+      document.getElementById('qText').textContent = `Câu ${state.currentIndex + 1}: ${q.question}`;
+
+      const letters = ['A', 'B', 'C', 'D'];
+      const host = document.getElementById('qOptions');
+      host.innerHTML = '';
+
+      q.shuffledOptions.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn w-full text-left p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-teal-400 hover:bg-teal-50/50 transition flex items-start gap-3 font-medium text-slate-800 text-sm sm:text-base';
+        btn.innerHTML = `
+          <span class="w-8 h-8 shrink-0 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 font-extrabold flex items-center justify-center text-sm">${letters[idx]}</span>
+          <span class="pt-1 leading-snug">${opt.text}</span>
+        `;
+        btn.onclick = () => handleOptionSelect(idx, btn);
+        host.appendChild(btn);
+      });
+
+      document.getElementById('qFeedbackBox').classList.add('hidden');
+      document.getElementById('qNextBtn').classList.add('hidden');
+    }
+
+    function handleOptionSelect(optIdx, btnEl) {
+      const q = state.questions[state.currentIndex];
+      const chosen = q.shuffledOptions[optIdx];
+      const fbBox = document.getElementById('qFeedbackBox');
+      const fbTitle = document.getElementById('qFeedbackTitle');
+      const fbExplain = document.getElementById('qFeedbackExplain');
+      const nextBtn = document.getElementById('qNextBtn');
+
+      if (chosen.isCorrect) {
+        playSound('correct');
+        document.querySelectorAll('.opt-btn').forEach((b) => {
+          b.disabled = true;
+          b.classList.add('opacity-70');
+        });
+        btnEl.classList.remove('opacity-70', 'border-slate-200', 'bg-white');
+        btnEl.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-950');
+
+        const firstTryCorrect = !state.hasWrongCurrent;
+        if (firstTryCorrect) {
+          state.score += 10;
+          state.firstCorrectCount += 1;
+          document.getElementById('gameScore').textContent = state.score;
+        }
+
+        state.answersLog.push({
+          qId: q.id,
+          level: q.level,
+          topic: q.topic,
+          firstCorrect: firstTryCorrect,
+          question: q.question,
+          correctText: q.correctText,
+          explanation: q.explanation
+        });
+
+        revealNextPixelGroup();
+
+        fbBox.className = 'rounded-2xl p-4 border border-emerald-300 bg-emerald-50 text-sm leading-relaxed space-y-2';
+        fbTitle.className = 'font-extrabold text-base text-emerald-800';
+        fbTitle.textContent = firstTryCorrect
+          ? '✅ Chính xác! (+10 điểm & Mở khóa 1 nhóm Pixel)'
+          : '✅ Đã trả lời đúng! (Mở khóa 1 nhóm Pixel – Không cộng điểm lần thử lại)';
+        fbExplain.textContent = `Giải thích: ${q.explanation}`;
+
+        nextBtn.textContent = state.currentIndex === state.questions.length - 1
+          ? 'Hoàn thành & Mở toàn bộ bức tranh 🎆'
+          : 'Câu tiếp theo →';
+        nextBtn.classList.remove('hidden');
+      } else {
+        playSound('wrong');
+        state.hasWrongCurrent = true;
+        btnEl.disabled = true;
+        btnEl.classList.remove('border-slate-200', 'bg-white', 'hover:border-teal-400');
+        btnEl.classList.add('border-rose-400', 'bg-rose-50', 'text-rose-900', 'opacity-80');
+
+        document.getElementById('qAttemptBadge').textContent = 'Thử lại để mở khóa Pixel (0 điểm)';
+        fbBox.className = 'rounded-2xl p-4 border border-rose-300 bg-rose-50 text-sm leading-relaxed space-y-2';
+        fbTitle.className = 'font-extrabold text-base text-rose-800';
+        fbTitle.textContent = '❌ Chưa chính xác – Hãy xem giải thích và chọn lại!';
+        fbExplain.textContent = `Kiến thức trọng tâm: ${q.explanation}`;
+        nextBtn.classList.add('hidden');
+      }
+    }
+
+    window.nextQuestion = function () {
+      playSound('click');
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex++;
+        renderCurrentQuestion();
+      } else {
+        finishGame();
+      }
+    };
+
+    async function finishGame() {
+      stopTimer();
+      state.elapsedSeconds = Math.max(1, Math.floor((Date.now() - state.startTimeMs) / 1000));
+      playSound('victory');
+      launchFireworks();
+
+      const totalQ = state.questions.length;
+      const accuracy = Math.round((state.firstCorrectCount / totalQ) * 100);
+      const nowIso = new Date().toISOString();
+
+      if (state.mode === 'official') {
+        const record = {
+          fullName: state.player.fullName,
+          normalizedName: state.player.normalizedName,
+          nickname: state.player.nickname,
+          publicName: state.player.publicName,
+          playerType: state.player.type,
+          className: state.player.className,
+          score: state.score,
+          firstCorrect: state.firstCorrectCount,
+          firstWrong: totalQ - state.firstCorrectCount,
+          timeSeconds: state.elapsedSeconds,
+          timestamp: nowIso,
+          details: state.answersLog.map((a) => ({
+            qId: a.qId,
+            level: a.level,
+            firstCorrect: a.firstCorrect
+          }))
+        };
+        await saveOfficialRecord(record);
+      }
+
+      renderResultView(totalQ, accuracy);
+      switchView('result');
+    }
+
+    function renderResultView(totalQ, accuracy) {
+      document.getElementById('resHeading').textContent =
+        state.mode === 'official' ? 'Kết quả Thi chính thức (Bài 13)' : `Kết quả Luyện tập (${totalQ} câu)`;
+      document.getElementById('resPlayerMeta').textContent =
+        `${state.player.publicName} • ${state.player.className}`;
+      document.getElementById('resScore').textContent = `${state.score}/${totalQ * 10}`;
+      document.getElementById('resFirstCorrect').textContent = `${state.firstCorrectCount}/${totalQ}`;
+      document.getElementById('resAccuracy').textContent = `${accuracy}%`;
+      document.getElementById('resTime').textContent = formatTime(state.elapsedSeconds);
+
+      const pctScore = Math.round((state.score / (totalQ * 10)) * 100);
+      const tierBox = document.getElementById('resTierBox');
+      const tierTitle = document.getElementById('resTierTitle');
+      const encouragement = document.getElementById('resEncouragement');
+
+      if (pctScore >= 90) {
+        tierBox.className = 'rounded-2xl p-4 border border-emerald-300 bg-emerald-50 space-y-1.5';
+        tierTitle.className = 'font-extrabold text-base text-emerald-800';
+        tierTitle.textContent = '🌟 Nhóm phản hồi: Xuất sắc (90 – 100 điểm)';
+        encouragement.textContent = 'Xuất sắc! Bạn nắm rất vững kiến thức về thận, nephron, điều hòa nước (ADH), đường huyết (insulin/glucagon) và cơ chế phản hồi âm.';
+      } else if (pctScore >= 70) {
+        tierBox.className = 'rounded-2xl p-4 border border-teal-300 bg-teal-50 space-y-1.5';
+        tierTitle.className = 'font-extrabold text-base text-teal-800';
+        tierTitle.textContent = '👍 Nhóm phản hồi: Tốt (70 đến dưới 90 điểm)';
+        encouragement.textContent = 'Rất tốt! Hãy xem lại một vài câu trả lời sai bên dưới để nắm chắc trọn vẹn kiến thức Bài 13 nhé!';
+      } else if (pctScore >= 50) {
+        tierBox.className = 'rounded-2xl p-4 border border-amber-300 bg-amber-50 space-y-1.5';
+        tierTitle.className = 'font-extrabold text-base text-amber-800';
+        tierTitle.textContent = '📘 Nhóm phản hồi: Đạt yêu cầu luyện tập (50 đến dưới 70 điểm)';
+        encouragement.textContent = 'Bạn đã nắm được phần cơ bản. Hãy ôn lại vai trò của ADH, insulin, glucagon và phản hồi âm trong cân bằng nội môi nhé!';
+      } else {
+        tierBox.className = 'rounded-2xl p-4 border border-rose-300 bg-rose-50 space-y-1.5';
+        tierTitle.className = 'font-extrabold text-base text-rose-800';
+        tierTitle.textContent = '💪 Nhóm phản hồi: Cần củng cố (Dưới 50 điểm)';
+        encouragement.textContent = 'Đừng nản lòng! Hãy đọc kỹ phần giải thích bên dưới và luyện tập lại để ghi nhớ vững kiến thức Bài tiết và cân bằng nội môi.';
+      }
+
+      const levels = ['Nhận biết', 'Thông hiểu', 'Vận dụng'];
+      document.getElementById('resLevelBreakdown').innerHTML = levels.map((lv) => {
+        const items = state.answersLog.filter((a) => a.level === lv);
+        const ok = items.filter((a) => a.firstCorrect).length;
+        const pct = items.length ? Math.round((ok / items.length) * 100) : 0;
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-700">${lv}</div>
+            <div class="text-lg font-black text-teal-800 mt-0.5">${ok}/${items.length} <span class="text-xs font-semibold text-slate-500">(${pct}%)</span></div>
+          </div>
+        `;
+      }).join('');
+
+      renderSecretVisual('resultVisualHost');
+
+      const wrongItems = state.answersLog.filter((a) => !a.firstCorrect);
+      document.getElementById('resWrongCountBadge').textContent =
+        wrongItems.length === 0 ? 'Không có câu sai lần đầu!' : `${wrongItems.length} câu cần ôn lại`;
+      const wrongHost = document.getElementById('resWrongList');
+
+      if (wrongItems.length === 0) {
+        wrongHost.innerHTML = `
+          <div class="p-5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 font-semibold text-sm text-center">
+            🎉 Bạn đã trả lời chính xác 100% ngay từ lần đầu tiên!
+          </div>
+        `;
+      } else {
+        wrongHost.innerHTML = wrongItems.map((w) => `
+          <div class="p-4 rounded-2xl bg-white border border-rose-200 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-800">Câu ${w.qId} • ${w.level}</span>
+              <span class="text-xs font-semibold text-slate-500">Chủ đề: ${w.topic}</span>
+            </div>
+            <div class="font-bold text-slate-900 text-sm">${w.question}</div>
+            <div class="text-sm text-emerald-800 font-semibold">✔ Đáp án đúng: ${w.correctText}</div>
+            <div class="text-xs text-slate-600">💡 Giải thích: ${w.explanation}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    window.confirmExitGame = function (onConfirm) {
+      openDialog(
+        'Thoát lượt chơi hiện tại?',
+        'Tiến độ mở khóa Pixel và thời gian của lượt này sẽ không được lưu. Bạn có chắc chắn muốn thoát?',
+        () => {
+          stopTimer();
+          if (typeof onConfirm === 'function') onConfirm();
+          else switchView('home');
+        }
+      );
+    };
+
+    /* =========================================================================
+       9. LEADERBOARD (PUBLIC MASKED NAMES, BEST SCORE, TIE RANKING)
+       ========================================================================= */
+    window.setLeaderboardTab = function (tab) {
+      state.lbTab = tab;
+      renderLeaderboard();
+    };
+
+    function getProfileKey(rec) {
+      return `${rec.playerType}__${rec.className}__${rec.normalizedName}`;
+    }
+
+    function getBestRecords(filtered) {
+      const map = new Map();
+      filtered.forEach((rec) => {
+        const key = getProfileKey(rec);
+        const existing = map.get(key);
+        if (!existing || rec.score > existing.score || (rec.score === existing.score && rec.timeSeconds < existing.timeSeconds)) {
+          map.set(key, rec);
+        }
+      });
+
+      const list = Array.from(map.values()).sort((a, b) => b.score - a.score || a.timeSeconds - b.timeSeconds);
+      let rank = 1;
+      return list.map((item, idx) => {
+        if (idx > 0) {
+          const prev = list[idx - 1];
+          if (item.score !== prev.score || item.timeSeconds !== prev.timeSeconds) rank = idx + 1;
+        }
+        return { ...item, rank };
+      });
+    }
+
+    function getFirstRecords(filtered) {
+      const sorted = [...filtered].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+      const map = new Map();
+      sorted.forEach((rec) => {
+        const key = getProfileKey(rec);
+        if (!map.has(key)) map.set(key, rec);
+      });
+      return Array.from(map.values());
+    }
+
+    function renderLeaderboard() {
+      document.querySelectorAll('.lb-tab').forEach((btn) => {
+        const active = btn.dataset.tab === state.lbTab;
+        btn.className = active
+          ? 'lb-tab px-4 py-2 rounded-xl text-sm font-extrabold bg-teal-600 text-white shadow-sm transition'
+          : 'lb-tab px-4 py-2 rounded-xl text-sm font-bold bg-teal-50 text-teal-800 hover:bg-teal-100 transition';
+      });
+
+      let filtered = [];
+      if (state.lbTab === 'ALL4') filtered = state.records.filter((r) => r.playerType === 'student');
+      else if (state.lbTab === 'FREE') filtered = state.records.filter((r) => r.playerType === 'free');
+      else filtered = state.records.filter((r) => r.playerType === 'student' && r.className === state.lbTab);
+
+      const ranked = getBestRecords(filtered);
+      const tbody = document.getElementById('lbTableBody');
+
+      if (ranked.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-12 text-center text-slate-500 text-sm">
+              <div class="text-2xl mb-2">📊</div>
+              Chưa có dữ liệu xếp hạng trong mục này. Hãy hoàn thành bài thi 10 câu để ghi danh!
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = ranked.map((r) => {
+        let rankHtml = `<span class="font-bold text-slate-600">#${r.rank}</span>`;
+        if (r.rank === 1) rankHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 font-black text-xs">🥇 1</span>`;
+        else if (r.rank === 2) rankHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-slate-200 text-slate-800 font-black text-xs">🥈 2</span>`;
+        else if (r.rank === 3) rankHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-orange-100 text-orange-800 font-black text-xs">🥉 3</span>`;
+
+        const dateStr = new Date(r.timestamp).toLocaleDateString('vi-VN');
+        // Public leaderboard NEVER exposes full name of class students; uses publicName
+        return `
+          <tr class="hover:bg-teal-50/40 transition">
+            <td class="py-3.5 px-4">${rankHtml}</td>
+            <td class="py-3.5 px-4 font-bold text-slate-900">${escapeHtml(r.publicName)}</td>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${r.playerType === 'free' ? 'bg-amber-50 text-amber-800' : 'bg-teal-50 text-teal-800'}">${escapeHtml(r.className)}</span>
+            </td>
+            <td class="py-3.5 px-4 text-right font-black text-teal-700 text-base">${r.score}</td>
+            <td class="py-3.5 px-4 text-right font-semibold text-slate-700">${r.firstCorrect}/10</td>
+            <td class="py-3.5 px-4 text-right font-mono text-slate-700">${formatTime(r.timeSeconds)}</td>
+            <td class="py-3.5 px-4 text-right text-xs text-slate-500">${dateStr}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    /* =========================================================================
+       10. TEACHER DASHBOARD, ROSTER RECONCILIATION & DUPLICATE NAME HANDLING
+       ========================================================================= */
+    window.unlockDashboard = function () {
+      const name = document.getElementById('adminNameInput').value.trim() || 'Giáo viên quản trị';
+      state.adminUnlocked = true;
+      state.adminName = name;
+      document.getElementById('adminGate').classList.add('hidden');
+      document.getElementById('adminContent').classList.remove('hidden');
+      document.getElementById('adminSessionLabel').textContent = `Phiên quản trị: ${name}`;
+      loadRosterTextarea();
+      renderDashboard();
+      playSound('click');
+    };
+
+    window.lockDashboard = function () {
+      state.adminUnlocked = false;
+      document.getElementById('adminContent').classList.add('hidden');
+      document.getElementById('adminGate').classList.remove('hidden');
+    };
+
+    window.updateClassSizes = function () {
+      ['11A3', '11A4', '11A5', '11A6'].forEach((c) => {
+        const val = parseInt(document.getElementById(`size-${c}`).value, 10);
+        state.classSizes[c] = isNaN(val) || val < 1 ? 1 : val;
+      });
+      const total = Object.values(state.classSizes).reduce((s, v) => s + v, 0);
+      document.getElementById('dashTotalStudents').textContent = total;
+      renderDashboard();
+    };
+
+    window.loadRosterTextarea = function () {
+      const cls = document.getElementById('rosterClassSelect').value;
+      document.getElementById('rosterTextarea').value = (state.classRosters[cls] || []).join('\n');
+      renderRosterReconciliation();
+    };
+
+    window.saveCurrentRoster = function () {
+      const cls = document.getElementById('rosterClassSelect').value;
+      const lines = document.getElementById('rosterTextarea').value
+        .split(/\r?\n/)
+        .map((l) => formatProperName(l))
+        .filter(Boolean);
+      state.classRosters[cls] = lines;
+      if (lines.length > 0) {
+        state.classSizes[cls] = lines.length;
+        document.getElementById(`size-${cls}`).value = lines.length;
+      }
+      showToast(`Đã lưu danh sách ${cls} (${lines.length} học sinh).`);
+      renderDashboard();
+    };
+
+    window.clearCurrentRoster = function () {
+      const cls = document.getElementById('rosterClassSelect').value;
+      state.classRosters[cls] = [];
+      document.getElementById('rosterTextarea').value = '';
+      showToast(`Đã xóa danh sách lớp ${cls}.`);
+      renderDashboard();
+    };
+
+    function renderRosterReconciliation() {
+      const cls = document.getElementById('rosterClassSelect').value;
+      const roster = state.classRosters[cls] || [];
+      const badge = document.getElementById('rosterSummaryBadge');
+      const out = document.getElementById('rosterReconcileOutput');
+
+      const totalLoaded = Object.values(state.classRosters).reduce((s, arr) => s + arr.length, 0);
+      badge.textContent = totalLoaded > 0
+        ? `Đã nạp danh sách: 11A3 (${state.classRosters['11A3'].length}), 11A4 (${state.classRosters['11A4'].length}), 11A5 (${state.classRosters['11A5'].length}), 11A6 (${state.classRosters['11A6'].length})`
+        : 'Chưa nhập danh sách lớp nào – Hệ thống chỉ thống kê số hồ sơ tham gia và tỷ lệ ước tính.';
+
+      if (roster.length === 0) {
+        out.innerHTML = `
+          <div class="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+            ⚠️ Lớp <strong>${cls}</strong> chưa có danh sách học sinh. Hệ thống chỉ báo số lượt/hồ sơ tham gia và tỷ lệ ước tính, <strong>không khẳng định danh tính hay danh sách học sinh chưa tham gia</strong>.
+          </div>
+        `;
+        return;
+      }
+
+      const rosterCounts = new Map();
+      roster.forEach((n) => {
+        const k = normalizeFullName(n);
+        rosterCounts.set(k, (rosterCounts.get(k) || 0) + 1);
+      });
+      const duplicateRosterNames = Array.from(rosterCounts.entries()).filter(([, c]) => c > 1).map(([k]) => k);
+
+      const clsRecords = state.records.filter((r) => r.playerType === 'student' && r.className === cls);
+      const submittedNormSet = new Set(clsRecords.map((r) => r.normalizedName));
+
+      const matched = [];
+      const notParticipated = [];
+      roster.forEach((name, idx) => {
+        const norm = normalizeFullName(name);
+        const isDup = duplicateRosterNames.includes(norm);
+        if (submittedNormSet.has(norm)) matched.push({ stt: idx + 1, name, isDup });
+        else notParticipated.push({ stt: idx + 1, name, isDup });
+      });
+
+      const rosterNormSet = new Set(roster.map((n) => normalizeFullName(n)));
+      const unmatchedSubmissions = Array.from(
+        new Set(clsRecords.filter((r) => !rosterNormSet.has(r.normalizedName)).map((r) => r.fullName))
+      );
+
+      out.innerHTML = `
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-3 text-xs">
+          <div class="flex flex-wrap gap-3 font-bold">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800">✔ Khớp danh sách ${cls}: ${matched.length}/${roster.length}</span>
+            <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-800">⏳ Chưa tham gia: ${notParticipated.length}</span>
+            ${duplicateRosterNames.length ? `<span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900">⚠️ Trùng tên trong danh sách: ${duplicateRosterNames.length} nhóm (cần giáo viên xác nhận)</span>` : ''}
+            ${unmatchedSubmissions.length ? `<span class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-900">❓ Ngoài danh sách: ${unmatchedSubmissions.length}</span>` : ''}
+          </div>
+
+          ${notParticipated.length > 0 ? `
+            <div>
+              <div class="font-bold text-slate-800 mb-1">Danh sách học sinh lớp ${cls} chưa tham gia (${notParticipated.length}):</div>
+              <div class="flex flex-wrap gap-1.5 max-h-32 overflow-y-auto">
+                ${notParticipated.map((s) => `<span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-700">${s.stt}. ${escapeHtml(s.name)}${s.isDup ? ' ⚠️' : ''}</span>`).join('')}
+              </div>
+            </div>
+          ` : `<div class="text-emerald-700 font-bold">🎉 100% học sinh trong danh sách lớp ${cls} đã có lượt đối chiếu!</div>`}
+
+          ${unmatchedSubmissions.length > 0 ? `
+            <div>
+              <div class="font-bold text-purple-900 mb-1">Hồ sơ gửi bài chưa khớp danh sách ${cls} (có thể gõ sai chính tả/nhầm lớp):</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${unmatchedSubmissions.map((n) => `<span class="px-2 py-0.5 rounded-md bg-purple-50 border border-purple-200 text-purple-900">${escapeHtml(n)}</span>`).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderDashboard() {
+      renderRosterReconciliation();
+
+      const host = document.getElementById('dashOverviewContainer');
+      const fullTableHost = document.getElementById('dashFullRecordsContainer');
+      const totalRefStudents = Object.values(state.classSizes).reduce((s, v) => s + v, 0);
+      document.getElementById('dashTotalStudents').textContent = totalRefStudents;
+
+      const studentRecords = state.records.filter((r) => r.playerType === 'student');
+      const firstAttempts = getFirstRecords(studentRecords);
+      const hasAnyRoster = Object.values(state.classRosters).some((arr) => arr.length > 0);
+
+      if (firstAttempts.length === 0) {
+        host.innerHTML = `
+          <div class="glass-card rounded-3xl p-10 text-center space-y-3">
+            <div class="text-4xl">📭</div>
+            <h3 class="text-xl font-extrabold text-slate-900">Chưa có dữ liệu</h3>
+            <p class="text-sm text-slate-600 max-w-md mx-auto">
+              Chưa có học sinh nào thuộc 4 lớp (11A3, 11A4, 11A5, 11A6) hoàn thành bài thi chính thức 10 câu.
+              Hệ thống không tạo dữ liệu giả.
+            </p>
+          </div>
+        `;
+        fullTableHost.innerHTML = `
+          <h3 class="font-extrabold text-slate-900">📑 Danh sách họ tên đầy đủ & Lịch sử làm bài (Chỉ giáo viên)</h3>
+          <p class="text-sm text-slate-500">Chưa có dữ liệu bài làm.</p>
+        `;
+        return;
+      }
+
+      const participants = firstAttempts.length;
+      const participationRate = ((participants / totalRefStudents) * 100).toFixed(1);
+      const totalCompletions = studentRecords.length;
+      const scores = firstAttempts.map((r) => r.score);
+      const avgScore = (scores.reduce((a, b) => a + b, 0) / participants).toFixed(1);
+      const maxScore = Math.max(...scores);
+      const minScore = Math.min(...scores);
+      const avgTime = Math.round(firstAttempts.reduce((a, b) => a + b.timeSeconds, 0) / participants);
+
+      const classes = ['11A3', '11A4', '11A5', '11A6'];
+      const classStats = classes.map((cls) => {
+        const clsFirst = firstAttempts.filter((r) => r.className === cls);
+        const clsAvg = clsFirst.length ? (clsFirst.reduce((a, b) => a + b.score, 0) / clsFirst.length).toFixed(1) : 0;
+        const rate = ((clsFirst.length / state.classSizes[cls]) * 100).toFixed(1);
+        return { cls, count: clsFirst.length, size: state.classSizes[cls], rate, avg: Number(clsAvg), hasRoster: state.classRosters[cls].length > 0 };
+      });
+
+      const dist = [
+        { label: 'Xuất sắc (90–100)', count: firstAttempts.filter((r) => r.score >= 90).length, color: 'bg-emerald-500' },
+        { label: 'Tốt (70–<90)', count: firstAttempts.filter((r) => r.score >= 70 && r.score < 90).length, color: 'bg-teal-500' },
+        { label: 'Đạt luyện tập (50–<70)', count: firstAttempts.filter((r) => r.score >= 50 && r.score < 70).length, color: 'bg-amber-500' },
+        { label: 'Cần củng cố (<50)', count: firstAttempts.filter((r) => r.score < 50).length, color: 'bg-rose-500' }
+      ];
+
+      const qStats = QUESTION_BANK.map((q) => {
+        let total = 0, ok = 0;
+        firstAttempts.forEach((rec) => {
+          const d = (rec.details || []).find((x) => x.qId === q.id);
+          if (d) { total++; if (d.firstCorrect) ok++; }
+        });
+        return { ...q, total, ok, pct: total ? Math.round((ok / total) * 100) : 0 };
+      });
+
+      const levelStats = ['Nhận biết', 'Thông hiểu', 'Vận dụng'].map((lv) => {
+        const qs = qStats.filter((q) => q.level === lv);
+        const tot = qs.reduce((s, q) => s + q.total, 0);
+        const ok = qs.reduce((s, q) => s + q.ok, 0);
+        return { lv, pct: tot ? Math.round((ok / tot) * 100) : 0 };
+      });
+
+      host.innerHTML = `
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs font-semibold text-slate-500">${hasAnyRoster ? 'HS/Hồ sơ tham gia' : 'Hồ sơ tham gia (Ước tính)'}</div>
+            <div class="text-2xl font-black text-teal-800 mt-1">${participants}/${totalRefStudents}</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs font-semibold text-slate-500">${hasAnyRoster ? 'Tỉ lệ tham gia' : 'Tỉ lệ ước tính'}</div>
+            <div class="text-2xl font-black text-emerald-700 mt-1">${participationRate}%</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs font-semibold text-slate-500">Tổng lượt hoàn thành</div>
+            <div class="text-2xl font-black text-slate-800 mt-1">${totalCompletions}</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs font-semibold text-slate-500">ĐTB lần đầu</div>
+            <div class="text-2xl font-black text-teal-700 mt-1">${avgScore}</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs font-semibold text-slate-500">Cao / Thấp nhất</div>
+            <div class="text-2xl font-black text-slate-800 mt-1">${maxScore} / ${minScore}</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="text-xs font-semibold text-slate-500">Thời gian TB</div>
+            <div class="text-2xl font-black text-cyan-800 mt-1">${formatTime(avgTime)}</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="glass-card rounded-3xl p-6 space-y-4">
+            <h3 class="font-extrabold text-slate-900">📊 So sánh điểm trung bình lần đầu 4 lớp</h3>
+            <div class="space-y-3.5">
+              ${classStats.map((cs) => `
+                <div class="space-y-1">
+                  <div class="flex justify-between text-xs font-bold">
+                    <span class="text-slate-800">${cs.cls} <span class="text-slate-500 font-normal">(${cs.count}/${cs.size} ${cs.hasRoster ? 'HS' : 'hồ sơ ước tính'} – ${cs.rate}%)</span></span>
+                    <span class="text-teal-700">${cs.count ? cs.avg + ' điểm' : 'Chưa có dữ liệu'}</span>
+                  </div>
+                  <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
+                    <div class="h-full bg-gradient-to-r from-teal-500 to-emerald-500 rounded-full" style="width: ${cs.avg}%"></div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="glass-card rounded-3xl p-6 space-y-5">
+            <h3 class="font-extrabold text-slate-900">📈 Phân bố điểm lần đầu & Mức độ nhận thức</h3>
+            <div class="space-y-2.5">
+              ${dist.map((d) => {
+                const pct = Math.round((d.count / participants) * 100);
+                return `
+                  <div class="space-y-1">
+                    <div class="flex justify-between text-xs font-semibold">
+                      <span class="text-slate-700">${d.label}</span>
+                      <span class="font-bold text-slate-900">${d.count} (${pct}%)</span>
+                    </div>
+                    <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full ${d.color} rounded-full" style="width: ${pct}%"></div>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 pt-2 border-t border-slate-100">
+              ${levelStats.map((ls) => `
+                <div class="p-3 rounded-xl bg-teal-50/70 border border-teal-100 text-center">
+                  <div class="text-xs font-bold text-teal-900">${ls.lv}</div>
+                  <div class="text-xl font-black text-teal-700 mt-0.5">${ls.pct}%</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-3xl p-6 space-y-4">
+          <h3 class="font-extrabold text-slate-900">📋 Tỉ lệ đúng lần đầu từng câu hỏi (Câu 1 – Câu 10)</h3>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${qStats.map((q) => `
+              <div class="p-3 rounded-xl bg-white border border-slate-200 flex items-center justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold text-teal-800">Câu ${q.id} <span class="text-slate-400 font-semibold">• ${q.level}</span></div>
+                  <div class="text-xs text-slate-700 truncate">${q.topic}</div>
+                </div>
+                <div class="shrink-0 text-right">
+                  <div class="text-sm font-black ${q.pct >= 70 ? 'text-emerald-700' : q.pct >= 50 ? 'text-amber-700' : 'text-rose-700'}">${q.pct}%</div>
+                  <div class="text-[11px] text-slate-400">${q.ok}/${q.total}</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+
+      // Teacher-only table with full names, first score, best score, attempt count
+      const grouped = new Map();
+      studentRecords.forEach((rec) => {
+        const key = getProfileKey(rec);
+        if (!grouped.has(key)) grouped.set(key, []);
+        grouped.get(key).push(rec);
+      });
+
+      const summaryRows = Array.from(grouped.values()).map((attempts) => {
+        const sortedByTime = [...attempts].sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+        const first = sortedByTime[0];
+        const best = [...attempts].sort((a, b) => b.score - a.score || a.timeSeconds - b.timeSeconds)[0];
+        return {
+          fullName: first.fullName,
+          publicName: first.publicName,
+          className: first.className,
+          attemptsCount: attempts.length,
+          firstScore: first.score,
+          firstTime: first.timeSeconds,
+          bestScore: best.score,
+          bestTime: best.timeSeconds,
+          lastAt: sortedByTime[sortedByTime.length - 1].timestamp
+        };
+      }).sort((a, b) => a.className.localeCompare(b.className) || b.bestScore - a.bestScore);
+
+      fullTableHost.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 class="font-extrabold text-slate-900">📑 Bảng họ tên đầy đủ & Lịch sử tổng hợp (Chỉ giáo viên)</h3>
+          <span class="text-xs text-slate-500">Tổng ${summaryRows.length} hồ sơ • ${studentRecords.length} lượt làm</span>
+        </div>
+        <div class="overflow-x-auto rounded-2xl border border-teal-100">
+          <table class="w-full text-left border-collapse text-xs sm:text-sm">
+            <thead>
+              <tr class="bg-teal-50 text-teal-900 text-xs uppercase">
+                <th class="py-3 px-3 font-extrabold">Họ và tên đầy đủ</th>
+                <th class="py-3 px-3 font-extrabold">Lớp</th>
+                <th class="py-3 px-3 font-extrabold text-center">Số lượt</th>
+                <th class="py-3 px-3 font-extrabold text-right">Điểm lần đầu</th>
+                <th class="py-3 px-3 font-extrabold text-right">Điểm tốt nhất</th>
+                <th class="py-3 px-3 font-extrabold text-right">Thời gian tốt nhất</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 bg-white">
+              ${summaryRows.map((row) => `
+                <tr class="hover:bg-teal-50/40">
+                  <td class="py-2.5 px-3">
+                    <div class="font-bold text-slate-900">${escapeHtml(row.fullName)}</div>
+                    <div class="text-[11px] text-slate-400">Hiển thị công khai: ${escapeHtml(row.publicName)}</div>
+                  </td>
+                  <td class="py-2.5 px-3 font-bold text-teal-800">${escapeHtml(row.className)}</td>
+                  <td class="py-2.5 px-3 text-center font-semibold text-slate-700">${row.attemptsCount}</td>
+                  <td class="py-2.5 px-3 text-right font-bold text-slate-700">${row.firstScore}</td>
+                  <td class="py-2.5 px-3 text-right font-black text-emerald-700">${row.bestScore}</td>
+                  <td class="py-2.5 px-3 text-right font-mono text-slate-600">${formatTime(row.bestTime)}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       11. EXPORT CSV UTF-8 BOM (EXCEL COMPATIBLE)
+       ========================================================================= */
+    function csvEscape(val) {
+      const s = String(val ?? '');
+      return (s.includes(',') || s.includes('"') || s.includes('\n')) ? `"${s.replace(/"/g, '""')}"` : s;
+    }
+
+    function downloadCSV(filename, headers, rows) {
+      const BOM = '\uFEFF';
+      const lines = [headers.map(csvEscape).join(','), ...rows.map((r) => r.map(csvEscape).join(','))];
+      const blob = new Blob([BOM + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Đã xuất file ${filename}`);
+    }
+
+    window.exportCSV = function (type) {
+      const studentRecs = state.records.filter((r) => r.playerType === 'student');
+      const freeRecs = state.records.filter((r) => r.playerType === 'free');
+      const dateTag = new Date().toISOString().slice(0, 10);
+
+      if (type === 'questions') {
+        const firstAttempts = getFirstRecords(studentRecs);
+        const headers = ['Câu', 'Mức độ nhận thức', 'Chủ đề', 'Số lượt trả lời (Lần đầu)', 'Số lượt đúng', 'Tỉ lệ đúng (%)'];
+        const rows = QUESTION_BANK.map((q) => {
+          let tot = 0, ok = 0;
+          firstAttempts.forEach((rec) => {
+            const d = (rec.details || []).find((x) => x.qId === q.id);
+            if (d) { tot++; if (d.firstCorrect) ok++; }
+          });
+          return [q.id, q.level, q.topic, tot, ok, tot ? ((ok / tot) * 100).toFixed(1) : '0.0'];
+        });
+        downloadCSV(`BIOLAB_Bai13_ThongKeTungCau_${dateTag}.csv`, headers, rows);
+        return;
+      }
+
+      const headers = ['Hạng / STT', 'Họ và tên đầy đủ', 'Tên hiển thị công khai', 'Lớp', 'Điểm', 'Đúng lần đầu (/10)', 'Sai lần đầu', 'Thời gian (giây)', 'Thời gian (mm:ss)', 'Thời điểm'];
+      let dataset = [];
+      let filename = '';
+
+      if (type === 'all4_first') {
+        dataset = getFirstRecords(studentRecs).sort((a, b) => b.score - a.score || a.timeSeconds - b.timeSeconds);
+        filename = `BIOLAB_Bai13_TongHop4Lop_LanDau_${dateTag}.csv`;
+      } else if (type === 'all4_best') {
+        dataset = getBestRecords(studentRecs);
+        filename = `BIOLAB_Bai13_TongHop4Lop_TotNhat_${dateTag}.csv`;
+      } else if (type === 'all4_history') {
+        dataset = [...studentRecs].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+        filename = `BIOLAB_Bai13_LichSuDayDu4Lop_${dateTag}.csv`;
+      } else if (type === 'free') {
+        dataset = getBestRecords(freeRecs);
+        filename = `BIOLAB_Bai13_ThiSinhTuDo_${dateTag}.csv`;
+      } else if (type.startsWith('class_')) {
+        const cls = type.replace('class_', '');
+        dataset = getBestRecords(studentRecs.filter((r) => r.className === cls));
+        filename = `BIOLAB_Bai13_Lop_${cls}_${dateTag}.csv`;
+      }
+
+      if (dataset.length === 0) {
+        showToast('Chưa có dữ liệu để xuất cho mục này.');
+        return;
+      }
+
+      const rows = dataset.map((r, i) => [
+        r.rank || (i + 1),
+        r.fullName,
+        r.publicName,
+        r.className,
+        r.score,
+        r.firstCorrect,
+        r.firstWrong,
+        r.timeSeconds,
+        formatTime(r.timeSeconds),
+        new Date(r.timestamp).toLocaleString('vi-VN')
+      ]);
+
+      downloadCSV(filename, headers, rows);
+    };
+
+    /* =========================================================================
+       12. UTILITIES
+       ========================================================================= */
+    let dialogCallback = null;
+    function openDialog(title, message, onConfirm) {
+      document.getElementById('dialogTitle').textContent = title;
+      document.getElementById('dialogMessage').textContent = message;
+      dialogCallback = onConfirm;
+      document.getElementById('customDialog').classList.remove('hidden');
+    }
+
+    window.closeDialog = function () {
+      document.getElementById('customDialog').classList.add('hidden');
+      dialogCallback = null;
+    };
+
+    document.getElementById('dialogConfirmBtn').onclick = () => {
+      const cb = dialogCallback;
+      closeDialog();
+      if (typeof cb === 'function') cb();
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    window.addEventListener('load', () => {
+      probeDeployedImage();
+      initDatabase();
+      switchView('home');
+    });
+  </script>
+</body>
+</html>

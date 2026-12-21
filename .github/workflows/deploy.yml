@@ -1,0 +1,90 @@
+name: BIO LAB AI CI/CD
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: biolab-production
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Kiểm tra dữ liệu video bắt buộc
+        run: |
+          count=$(find data/video -maxdepth 1 -type f -name '*.mp4' | wc -l)
+          test "$count" -eq 21 || { echo "Thiếu video: tìm thấy $count/21 tệp"; exit 1; }
+      - run: npm run build
+
+  deploy:
+    name: Deploy biolab.manlab.vn
+    runs-on: ubuntu-latest
+    needs: validate
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    steps:
+      - name: Kiểm tra cấu hình SSH
+        env:
+          SERVER_HOST: ${{ secrets.SERVER_HOST }}
+          SERVER_USER: ${{ secrets.SERVER_USER }}
+          SERVER_PORT: ${{ secrets.SERVER_PORT }}
+          SERVER_SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          test -n "$SERVER_HOST" || { echo 'Thiếu SERVER_HOST'; exit 1; }
+          test -n "$SERVER_USER" || { echo 'Thiếu SERVER_USER'; exit 1; }
+          test -n "$SERVER_PORT" || { echo 'Thiếu SERVER_PORT'; exit 1; }
+          test -n "$SERVER_SSH_KEY" || { echo 'Thiếu SERVER_SSH_KEY'; exit 1; }
+      - name: Triển khai lên server
+        uses: appleboy/ssh-action@v1.2.0
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          key: ${{ secrets.SERVER_SSH_KEY }}
+          port: ${{ secrets.SERVER_PORT }}
+          command_timeout: 30m
+          script: |
+            set -eu
+            APP_DIR="$HOME/biolab-ai"
+            REPO_URL=https://github.com/${{ github.repository }}.git
+            mkdir -p "$APP_DIR"
+            cd "$APP_DIR"
+            if [ ! -d .git ]; then
+              git init
+              git remote add origin "$REPO_URL"
+            else
+              git remote set-url origin "$REPO_URL"
+            fi
+            git fetch --depth=1 origin main
+            git reset --hard FETCH_HEAD
+            command -v git-lfs >/dev/null || { echo 'Server chưa cài git-lfs'; exit 1; }
+            git lfs pull
+            docker compose up -d --build --force-recreate biolab-web
+            PORT=$(sed -n 's/^APP_PORT=//p' .env 2>/dev/null | tail -n 1 || true)
+            PORT=${PORT:-8084}
+            case "$PORT" in *[!0-9]*|'') echo "APP_PORT không hợp lệ: $PORT"; exit 1;; esac
+            READY=0
+            for attempt in $(seq 1 60); do
+              if curl -fsS "http://127.0.0.1:$PORT/healthz" >/dev/null; then
+                READY=1
+                break
+              fi
+              sleep 2
+            done
+            if [ "$READY" -ne 1 ]; then
+              docker compose logs --tail=100 biolab-web
+              exit 1
+            fi
+            docker compose ps
+            git rev-parse --short HEAD

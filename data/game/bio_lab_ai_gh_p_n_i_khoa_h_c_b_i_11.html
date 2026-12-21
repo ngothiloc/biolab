@@ -1,0 +1,2222 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIO LAB AI • Ghép Nối Khoa Học – Bài 11 (Sinh học 11)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            lab: {
+              50: '#f0fdfa',
+              100: '#ccfbf1',
+              200: '#99f6e4',
+              300: '#5eead4',
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+              700: '#0f766e',
+              800: '#115e59',
+              900: '#134e4a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Nền lưới phòng thí nghiệm tinh tế */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f4fbfa;
+      background-image:
+        radial-gradient(circle at 1px 1px, rgba(13, 148, 136, 0.08) 1px, transparent 0);
+      background-size: 24px 24px;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+
+    /* Hiệu ứng rung khi ghép sai */
+    @keyframes shakeError {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shakeError 0.38s cubic-bezier(.36,.07,.19,.97) both;
+    }
+
+    /* Hiệu ứng bật nhẹ khi ghép đúng */
+    @keyframes popSuccess {
+      0% { transform: scale(0.98); }
+      50% { transform: scale(1.02); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: popSuccess 0.32s ease-out both;
+    }
+
+    /* Thẻ ghép nối */
+    .match-card {
+      transition: all 0.18s ease;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .match-card:focus-visible {
+      outline: 3px solid #0d9488;
+      outline-offset: 2px;
+    }
+    .match-card.dragging {
+      opacity: 0.55;
+      transform: scale(0.98);
+      border-style: dashed;
+    }
+    .match-card.drag-over {
+      border-color: #0d9488 !important;
+      background-color: #f0fdfa !important;
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.25);
+    }
+
+    /* Đường nối SVG mượt mà */
+    .connection-path {
+      stroke-dasharray: 600;
+      stroke-dashoffset: 600;
+      animation: drawLine 0.45s ease-out forwards;
+    }
+    @keyframes drawLine {
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Thanh cuộn tinh gọn */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f0fdfa;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #99f6e4;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2dd4bf;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER PHÒNG THÍ NGHIỆM ==================== -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-lab-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Thương hiệu & Tiêu đề -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-lab-500 to-lab-700 text-white flex items-center justify-center shadow-md shrink-0" aria-hidden="true">
+          <!-- Biểu tượng SVG bình thí nghiệm + nhịp tim -->
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 3h6" />
+            <path d="M10 3v5.4a2 2 0 0 1-.45 1.26L4.6 15.8A3 3 0 0 0 6.95 21h10.1a3 3 0 0 0 2.35-5.2l-4.95-6.14A2 2 0 0 1 14 8.4V3" />
+            <path d="M7.5 16h2l1.2-2.2 1.8 3.6 1.3-1.4h2.7" stroke="#ccfbf1" stroke-width="1.8" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-extrabold tracking-wider uppercase text-lab-700 bg-lab-100 px-2 py-0.5 rounded-full">BIO LAB AI</span>
+            <span id="db-status-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200">
+              Đang kiểm tra kết nối...
+            </span>
+          </div>
+          <h1 class="text-sm sm:text-base font-bold text-slate-900 truncate mt-0.5">
+            Ghép nối khoa học • Bài 11: Thí nghiệm về hệ tuần hoàn
+          </h1>
+        </div>
+      </div>
+
+      <!-- Thanh điều hướng nhanh -->
+      <nav class="flex items-center gap-1.5 sm:gap-2 flex-wrap" aria-label="Điều hướng chính">
+        <button id="btn-sound-toggle" type="button" class="p-2 sm:px-3 sm:py-2 rounded-xl border border-slate-200 bg-white hover:bg-lab-50 text-slate-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition" title="Bật/tắt âm thanh">
+          <span id="sound-icon" aria-hidden="true">🔊</span>
+          <span class="hidden md:inline" id="sound-label">Âm thanh</span>
+        </button>
+
+        <button id="btn-nav-play" type="button" class="px-3 py-2 rounded-xl bg-lab-600 text-white hover:bg-lab-700 text-xs sm:text-sm font-semibold transition shadow-sm">
+          Trò chơi
+        </button>
+
+        <button id="btn-nav-leaderboard" type="button" class="px-3 py-2 rounded-xl border border-lab-200 bg-white hover:bg-lab-50 text-lab-800 text-xs sm:text-sm font-semibold transition">
+          Xếp hạng
+        </button>
+
+        <button id="btn-nav-teacher" type="button" class="px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
+          Giáo viên
+        </button>
+
+        <a href="https://biolablop11.vercel.app" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl border border-lab-300 bg-lab-50 hover:bg-lab-100 text-lab-800 text-xs sm:text-sm font-semibold flex items-center gap-1 transition">
+          <span>BioLab 11</span>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Banner cảnh báo chế độ cục bộ (chỉ hiện khi chưa có cơ sở dữ liệu trực tuyến) -->
+  <div id="local-mode-banner" class="hidden bg-amber-50 border-b border-amber-200 text-amber-900 text-xs sm:text-sm px-4 py-2">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 flex-wrap">
+      <div class="flex items-center gap-2">
+        <span class="font-bold">⚠️ Chế độ chạy thử cục bộ:</span>
+        <span>Chưa cấu hình cơ sở dữ liệu trực tuyến & máy chủ kiểm tra điểm. Dữ liệu chỉ lưu trong phiên hiện tại, không giả lập xếp hạng chung.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NỘI DUNG CHÍNH ==================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+
+    <!-- ==================== 1. MÀN HÌNH ĐĂNG NHẬP / BẮT ĐẦU ==================== -->
+    <section id="view-lobby" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Cột trái: Form đăng nhập người chơi -->
+        <div class="lg:col-span-7 bg-white rounded-2xl border border-lab-200 shadow-sm p-5 sm:p-7">
+          <div class="flex items-center justify-between gap-2 mb-5">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Bắt đầu thực hành</h2>
+              <p class="text-sm text-slate-600 mt-1">Sinh học 11 – Kết nối tri thức • Bài 11: Hệ tuần hoàn</p>
+            </div>
+            <!-- Minh họa SVG nhỏ gọn, không che nội dung -->
+            <div class="hidden sm:flex w-14 h-14 rounded-2xl bg-lab-50 border border-lab-200 items-center justify-center text-lab-600 shrink-0" aria-hidden="true">
+              <svg class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
+              </svg>
+            </div>
+          </div>
+
+          <!-- Chọn vai trò -->
+          <div class="grid grid-cols-2 gap-2 p-1 bg-slate-100 rounded-xl mb-5" role="tablist" aria-label="Chọn đối tượng tham gia">
+            <button id="tab-role-student" type="button" role="tab" aria-selected="true" class="py-2.5 px-3 rounded-lg text-sm font-bold bg-white text-lab-700 shadow-sm transition">
+              Học sinh (11A3–11A6)
+            </button>
+            <button id="tab-role-guest" type="button" role="tab" aria-selected="false" class="py-2.5 px-3 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition">
+              Khách tự do
+            </button>
+          </div>
+
+          <form id="player-form" class="space-y-4" novalidate>
+            <!-- Form Học sinh -->
+            <div id="student-fields" class="space-y-4">
+              <div>
+                <label for="input-fullname" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                  Họ và tên đầy đủ <span class="text-rose-600">*</span>
+                </label>
+                <input id="input-fullname" type="text" autocomplete="name" placeholder="Ví dụ: Nguyễn Minh Anh"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-lab-500 focus:ring-2 focus:ring-lab-200 outline-none text-sm sm:text-base transition" />
+                <p class="text-xs text-slate-500 mt-1">
+                  Họ tên đầy đủ sẽ được chuẩn hóa và <strong>chỉ hiển thị cho giáo viên</strong>. Hệ thống cấp mã ID nội bộ để phân biệt học sinh trùng tên.
+                </p>
+              </div>
+
+              <div>
+                <label for="input-student-nickname" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                  Biệt danh công khai <span class="text-slate-400 font-normal">(tùy chọn)</span>
+                </label>
+                <input id="input-student-nickname" type="text" maxlength="24" placeholder="Để trống sẽ tự tạo biệt danh ẩn danh (VD: BioLab-11A3-482)"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-lab-500 focus:ring-2 focus:ring-lab-200 outline-none text-sm sm:text-base transition" />
+              </div>
+
+              <div>
+                <span class="block text-sm font-semibold text-slate-800 mb-2">
+                  Chọn lớp học <span class="text-rose-600">*</span>
+                </span>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5" id="class-selector">
+                  <button type="button" data-class="11A3" class="class-btn py-3 px-3 rounded-xl border-2 border-slate-200 hover:border-lab-400 text-center transition">
+                    <div class="font-bold text-slate-900">11A3</div>
+                    <div class="text-xs text-slate-500">Sĩ số: 41</div>
+                  </button>
+                  <button type="button" data-class="11A4" class="class-btn py-3 px-3 rounded-xl border-2 border-slate-200 hover:border-lab-400 text-center transition">
+                    <div class="font-bold text-slate-900">11A4</div>
+                    <div class="text-xs text-slate-500">Sĩ số: 38</div>
+                  </button>
+                  <button type="button" data-class="11A5" class="class-btn py-3 px-3 rounded-xl border-2 border-slate-200 hover:border-lab-400 text-center transition">
+                    <div class="font-bold text-slate-900">11A5</div>
+                    <div class="text-xs text-slate-500">Sĩ số: 39</div>
+                  </button>
+                  <button type="button" data-class="11A6" class="class-btn py-3 px-3 rounded-xl border-2 border-slate-200 hover:border-lab-400 text-center transition">
+                    <div class="font-bold text-slate-900">11A6</div>
+                    <div class="text-xs text-slate-500">Sĩ số: 32</div>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Khách tự do -->
+            <div id="guest-fields" class="hidden space-y-4">
+              <div>
+                <label for="input-guest-name" class="block text-sm font-semibold text-slate-800 mb-1.5">
+                  Tên hoặc biệt danh của bạn <span class="text-rose-600">*</span>
+                </label>
+                <input id="input-guest-name" type="text" maxlength="30" placeholder="Ví dụ: Nhà Sinh Học Trẻ"
+                  class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-lab-500 focus:ring-2 focus:ring-lab-200 outline-none text-sm sm:text-base transition" />
+                <p class="text-xs text-slate-500 mt-1">
+                  Khách tự do không cần chọn lớp và được xếp hạng ở bảng riêng, tách biệt khỏi thống kê 4 lớp.
+                </p>
+              </div>
+            </div>
+
+            <!-- Thông báo lỗi form -->
+            <div id="lobby-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-sm px-4 py-2.5 font-medium"></div>
+
+            <!-- Nút bắt đầu -->
+            <button type="submit" class="w-full py-3.5 px-6 rounded-xl bg-gradient-to-r from-lab-600 to-lab-500 hover:from-lab-700 hover:to-lab-600 text-white font-bold text-base shadow-md hover:shadow-lg transition flex items-center justify-center gap-2">
+              <span>Bắt đầu ghép nối (2 vòng • 10 cặp)</span>
+              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </button>
+          </form>
+        </div>
+
+        <!-- Cột phải: Luật chơi & Hướng dẫn tương tác -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-2xl border border-lab-200 shadow-sm p-5 sm:p-6">
+            <h3 class="text-base font-bold text-lab-900 flex items-center gap-2 mb-3">
+              <span class="w-6 h-6 rounded-lg bg-lab-100 text-lab-700 flex items-center justify-center text-xs font-extrabold">i</span>
+              Thể lệ & Cách tính điểm
+            </h3>
+            <ul class="space-y-2.5 text-sm text-slate-700">
+              <li class="flex items-start gap-2.5">
+                <span class="text-lab-600 font-bold mt-0.5">•</span>
+                <span>Gồm <strong>2 vòng</strong>, mỗi vòng <strong>5 cặp</strong> kiến thức. Hai cột A và B được đảo ngẫu nhiên độc lập.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-lab-600 font-bold mt-0.5">•</span>
+                <span>Mỗi cặp ghép đúng ngay lần đầu được <strong>+10 điểm</strong>. Nếu sai lần đầu, cặp đó tính <strong>0 điểm</strong> dù thử lại đúng (tối đa <strong>100 điểm</strong>, không trừ điểm thêm).</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-lab-600 font-bold mt-0.5">•</span>
+                <span>Đồng hồ chạy liên tục từ khi bắt đầu Vòng 1 đến khi hoàn thành đủ 10 cặp.</span>
+              </li>
+              <li class="flex items-start gap-2.5">
+                <span class="text-lab-600 font-bold mt-0.5">•</span>
+                <span>Hệ thống lưu riêng <strong>kết quả lần đầu</strong> (để giáo viên đánh giá) và <strong>kết quả tốt nhất</strong> (để xếp hạng).</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="bg-gradient-to-br from-lab-50 to-white rounded-2xl border border-lab-200 p-5">
+            <h3 class="text-sm font-bold text-lab-900 mb-2.5">Hỗ trợ đa phương thức thao tác</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2 text-xs sm:text-sm text-slate-700">
+              <div class="flex items-center gap-2.5 bg-white/80 rounded-xl p-2.5 border border-lab-100">
+                <span class="text-base" aria-hidden="true">👆</span>
+                <span><strong>Chạm / Click:</strong> Chọn thẻ cột A rồi chạm thẻ cột B (hoặc ngược lại).</span>
+              </div>
+              <div class="flex items-center gap-2.5 bg-white/80 rounded-xl p-2.5 border border-lab-100">
+                <span class="text-base" aria-hidden="true">🖱️</span>
+                <span><strong>Kéo thả:</strong> Kéo thẻ cột A thả vào thẻ tương ứng ở cột B.</span>
+              </div>
+              <div class="flex items-center gap-2.5 bg-white/80 rounded-xl p-2.5 border border-lab-100">
+                <span class="text-base" aria-hidden="true">⌨️</span>
+                <span><strong>Bàn phím:</strong> Dùng <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded text-xs">Tab</kbd> / mũi tên và <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded text-xs">Enter</kbd> để chọn ghép, <kbd class="px-1.5 py-0.5 bg-slate-100 border rounded text-xs">Esc</kbd> để bỏ chọn.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. MÀN HÌNH TRÒ CHƠI GHÉP NỐI ==================== -->
+    <section id="view-game" class="hidden space-y-4">
+      <!-- Thanh thông số HUD -->
+      <div class="bg-white rounded-2xl border border-lab-200 shadow-sm p-3.5 sm:p-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <!-- Thông tin người chơi -->
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-lab-100 text-lab-700 font-extrabold flex items-center justify-center text-sm shrink-0" id="hud-avatar">HS</div>
+            <div class="min-w-0">
+              <div class="text-sm font-bold text-slate-900 truncate" id="hud-player-name">—</div>
+              <div class="text-xs text-slate-500 flex items-center gap-1.5">
+                <span id="hud-player-group" class="font-semibold text-lab-700">—</span>
+                <span>•</span>
+                <span id="hud-round-badge" class="font-bold text-slate-700">Vòng 1/2</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chỉ số Điểm, Tiến độ, Thời gian -->
+          <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+            <div class="px-3 py-1.5 rounded-xl bg-lab-50 border border-lab-200 text-center">
+              <div class="text-[10px] uppercase tracking-wider font-bold text-lab-700">Điểm</div>
+              <div class="text-base sm:text-lg font-extrabold text-lab-800 leading-tight"><span id="hud-score">0</span><span class="text-xs font-semibold text-slate-400">/100</span></div>
+            </div>
+
+            <div class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-center">
+              <div class="text-[10px] uppercase tracking-wider font-bold text-slate-500">Tiến độ</div>
+              <div class="text-base sm:text-lg font-extrabold text-slate-800 leading-tight"><span id="hud-progress">0</span><span class="text-xs font-semibold text-slate-400">/10</span></div>
+            </div>
+
+            <div class="px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-center min-w-[82px]">
+              <div class="text-[10px] uppercase tracking-wider font-bold text-slate-500">Thời gian</div>
+              <div class="text-base sm:text-lg font-extrabold text-slate-800 font-mono leading-tight" id="hud-timer">00:00.0</div>
+            </div>
+
+            <button id="btn-game-restart" type="button" class="p-2 sm:px-3 sm:py-2 rounded-xl border border-slate-200 hover:bg-rose-50 hover:border-rose-200 hover:text-rose-700 text-slate-600 text-xs sm:text-sm font-semibold transition" title="Chơi lại từ đầu">
+              Chơi lại
+            </button>
+          </div>
+        </div>
+
+        <!-- Thanh tiến độ trực quan -->
+        <div class="mt-3 h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+          <div id="hud-progress-bar" class="h-full bg-gradient-to-r from-lab-400 to-lab-600 rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Hộp phản hồi kiến thức & Trạng thái ghép -->
+      <div id="feedback-box" role="status" aria-live="polite" class="rounded-2xl border border-lab-200 bg-white px-4 py-3 text-sm text-slate-700 shadow-sm flex items-start gap-3 transition-all">
+        <span id="feedback-icon" class="text-lg shrink-0 mt-0.5" aria-hidden="true">🧪</span>
+        <div class="min-w-0 flex-1">
+          <div id="feedback-title" class="font-bold text-slate-900">Sẵn sàng thực hành Vòng 1</div>
+          <div id="feedback-desc" class="text-slate-600 text-xs sm:text-sm mt-0.5">Hãy chọn một thẻ ở Cột A rồi chọn thẻ giải thích tương ứng ở Cột B (hoặc kéo thả trực tiếp).</div>
+        </div>
+        <button id="btn-next-round" type="button" class="hidden shrink-0 px-4 py-2 rounded-xl bg-lab-600 hover:bg-lab-700 text-white font-bold text-xs sm:text-sm shadow transition">
+          Sang Vòng 2 →
+        </button>
+      </div>
+
+      <!-- Bảng ghép nối 2 cột + Lớp SVG vẽ đường nối xanh -->
+      <div class="bg-white rounded-2xl border border-lab-200 shadow-sm p-3 sm:p-5 md:p-6">
+        <div class="grid grid-cols-2 gap-3 sm:gap-10 md:gap-16 mb-3">
+          <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-lab-800 bg-lab-50 border border-lab-200 rounded-xl px-3 py-2 text-center">
+            Cột A • Dụng cụ / Thao tác
+          </div>
+          <div class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-center">
+            Cột B • Mục đích / Giải thích
+          </div>
+        </div>
+
+        <div id="matching-arena" class="relative">
+          <!-- Lớp SVG vẽ đường nối xanh giữa các cặp đã ghép đúng -->
+          <svg id="connections-svg" class="absolute inset-0 w-full h-full pointer-events-none z-10" aria-hidden="true"></svg>
+
+          <!-- Hai cột thẻ -->
+          <div class="grid grid-cols-2 gap-4 sm:gap-10 md:gap-16 relative z-20">
+            <div id="col-a-list" class="flex flex-col gap-3 sm:gap-4" role="listbox" aria-label="Cột A: Dụng cụ và thao tác"></div>
+            <div id="col-b-list" class="flex flex-col gap-3 sm:gap-4" role="listbox" aria-label="Cột B: Mục đích và giải thích"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. MÀN HÌNH KẾT QUẢ ==================== -->
+    <section id="view-result" class="hidden space-y-6">
+      <div class="bg-white rounded-2xl border border-lab-200 shadow-sm p-6 sm:p-8 text-center">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-lab-100 text-lab-700 flex items-center justify-center mb-4">
+          <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        </div>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Hoàn thành thí nghiệm ghép nối!</h2>
+        <p class="text-slate-600 text-sm sm:text-base mt-1" id="res-subtitle">—</p>
+
+        <!-- 3 thẻ chỉ số lượt vừa chơi -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto mt-6">
+          <div class="rounded-2xl bg-lab-50 border border-lab-200 p-4">
+            <div class="text-xs font-bold uppercase text-lab-700">Điểm lượt này</div>
+            <div class="text-3xl font-extrabold text-lab-800 mt-1" id="res-score">0/100</div>
+          </div>
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4">
+            <div class="text-xs font-bold uppercase text-slate-500">Thời gian</div>
+            <div class="text-3xl font-extrabold text-slate-800 font-mono mt-1" id="res-time">00:00.0</div>
+          </div>
+          <div class="rounded-2xl bg-emerald-50 border border-emerald-200 p-4">
+            <div class="text-xs font-bold uppercase text-emerald-700">Đúng ngay lần đầu</div>
+            <div class="text-3xl font-extrabold text-emerald-800 mt-1" id="res-first-try">0/10</div>
+          </div>
+        </div>
+
+        <!-- So sánh Lần đầu vs Tốt nhất -->
+        <div class="max-w-2xl mx-auto mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 text-left">
+          <div class="rounded-xl border border-slate-200 bg-white p-3.5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold text-slate-500">Kết quả lần đầu (lưu đánh giá)</div>
+              <div class="text-sm font-bold text-slate-900 mt-0.5" id="res-first-record">—</div>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Lần 1</span>
+          </div>
+          <div class="rounded-xl border border-lab-200 bg-lab-50/50 p-3.5 flex items-center justify-between">
+            <div>
+              <div class="text-xs font-semibold text-lab-700">Thành tích tốt nhất (xếp hạng)</div>
+              <div class="text-sm font-bold text-lab-900 mt-0.5" id="res-best-record">—</div>
+            </div>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-lab-100 text-lab-700">Tốt nhất</span>
+          </div>
+        </div>
+
+        <!-- Nút hành động -->
+        <div class="flex flex-wrap items-center justify-center gap-3 mt-6">
+          <button id="btn-result-replay" type="button" class="px-5 py-3 rounded-xl bg-lab-600 hover:bg-lab-700 text-white font-bold text-sm shadow transition">
+            Chơi lại để cải thiện
+          </button>
+          <button id="btn-result-leaderboard" type="button" class="px-5 py-3 rounded-xl border border-lab-300 bg-lab-50 hover:bg-lab-100 text-lab-800 font-bold text-sm transition">
+            Xem Bảng Xếp Hạng
+          </button>
+          <button id="btn-result-switch" type="button" class="px-5 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-sm transition">
+            Đổi người chơi
+          </button>
+          <a href="https://biolablop11.vercel.app" target="_blank" rel="noopener noreferrer" class="px-5 py-3 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-lab-700 font-semibold text-sm transition">
+            Về BioLab Lớp 11 ↗
+          </a>
+        </div>
+      </div>
+
+      <!-- Bảng ôn tập 10 cặp kiến thức -->
+      <div class="bg-white rounded-2xl border border-lab-200 shadow-sm p-5 sm:p-6">
+        <h3 class="text-lg font-bold text-slate-900 mb-3">Tổng kết 10 cặp kiến thức Bài 11</h3>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs uppercase text-slate-500">
+                <th class="py-2.5 px-3">Trạng thái</th>
+                <th class="py-2.5 px-3">Thẻ A (Dụng cụ / Thao tác)</th>
+                <th class="py-2.5 px-3">Thẻ B (Giải thích khoa học)</th>
+                <th class="py-2.5 px-3 text-right">Điểm</th>
+              </tr>
+            </thead>
+            <tbody id="res-review-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. MÀN HÌNH BẢNG XẾP HẠNG CÔNG KHAI ==================== -->
+    <section id="view-leaderboard" class="hidden space-y-5">
+      <div class="bg-white rounded-2xl border border-lab-200 shadow-sm p-5 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Bảng Xếp Hạng Công Khai</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">
+              Xếp hạng theo <strong>thành tích tốt nhất</strong> (Điểm giảm dần → Thời gian tăng dần → Đồng hạng nếu bằng cả hai). Chỉ hiển thị <strong>biệt danh</strong> để bảo vệ quyền riêng tư học sinh.
+            </p>
+          </div>
+          <button id="btn-lb-back" type="button" class="px-4 py-2 rounded-xl bg-lab-600 hover:bg-lab-700 text-white text-sm font-semibold transition">
+            Quay lại chơi
+          </button>
+        </div>
+
+        <!-- Tabs lọc lớp & khách -->
+        <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3 mb-4" id="lb-tabs" role="tablist">
+          <button type="button" data-lb-tab="ALL_CLASSES" class="lb-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-lab-600 text-white transition">Tổng hợp 4 lớp</button>
+          <button type="button" data-lb-tab="11A3" class="lb-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-lab-50 transition">11A3</button>
+          <button type="button" data-lb-tab="11A4" class="lb-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-lab-50 transition">11A4</button>
+          <button type="button" data-lb-tab="11A5" class="lb-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-lab-50 transition">11A5</button>
+          <button type="button" data-lb-tab="11A6" class="lb-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-lab-50 transition">11A6</button>
+          <button type="button" data-lb-tab="GUEST" class="lb-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 transition">Khách tự do</button>
+        </div>
+
+        <!-- Bảng xếp hạng -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-slate-200 text-xs uppercase text-slate-500 bg-slate-50">
+                <th class="py-3 px-3 rounded-tl-xl">Hạng</th>
+                <th class="py-3 px-3">Biệt danh</th>
+                <th class="py-3 px-3">Nhóm / Lớp</th>
+                <th class="py-3 px-3 text-right">Điểm tốt nhất</th>
+                <th class="py-3 px-3 text-right">Thời gian tốt nhất</th>
+                <th class="py-3 px-3 text-right">Điểm lần đầu</th>
+                <th class="py-3 px-3 text-right rounded-tr-xl">Số lượt</th>
+              </tr>
+            </thead>
+            <tbody id="lb-tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+        <div id="lb-empty" class="hidden py-10 text-center text-slate-500 text-sm">
+          Chưa có lượt hoàn thành nào trong nhóm này. Hãy là người đầu tiên chinh phục 100 điểm!
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. MÀN HÌNH QUẢN TRỊ GIÁO VIÊN ==================== -->
+    <section id="view-teacher" class="hidden space-y-6">
+      <!-- Khung xác thực giáo viên -->
+      <div id="teacher-auth-panel" class="max-w-lg mx-auto bg-white rounded-2xl border border-lab-200 shadow-sm p-6 sm:p-7">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-11 h-11 rounded-xl bg-lab-100 text-lab-700 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Khu vực Giáo viên</h2>
+            <p class="text-xs sm:text-sm text-slate-600">Xác thực để xem họ tên đầy đủ, thống kê lớp và xuất CSV</p>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-lab-50 border border-lab-200 p-3.5 text-xs text-lab-900 mb-4 leading-relaxed">
+          <strong>Bảo mật không nhúng khóa bí mật:</strong> Ứng dụng không lưu cứng mật khẩu trong mã nguồn. Trong phiên này, giáo viên tự tạo mã PIN quản trị (tối thiểu 4 ký tự) để khóa/mở khóa trang thống kê. Khi triển khai trực tuyến, cần kết hợp Firebase Auth + Security Rules phía máy chủ.
+        </div>
+
+        <form id="teacher-auth-form" class="space-y-4">
+          <div>
+            <label for="teacher-pin-input" id="teacher-pin-label" class="block text-sm font-semibold text-slate-800 mb-1.5">
+              Thiết lập mã PIN quản trị cho phiên này (≥ 4 ký tự)
+            </label>
+            <input id="teacher-pin-input" type="password" minlength="4" placeholder="Nhập mã PIN..."
+              class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-lab-500 focus:ring-2 focus:ring-lab-200 outline-none text-sm" />
+          </div>
+          <div id="teacher-auth-error" class="hidden text-xs font-semibold text-rose-600"></div>
+          <button type="submit" id="teacher-auth-submit" class="w-full py-3 rounded-xl bg-lab-600 hover:bg-lab-700 text-white font-bold text-sm shadow transition">
+            Thiết lập & Vào trang Giáo viên
+          </button>
+        </form>
+      </div>
+
+      <!-- Bảng điều khiển Giáo viên (sau khi xác thực) -->
+      <div id="teacher-dashboard" class="hidden space-y-6">
+        <!-- Header quản trị & Nút xuất CSV -->
+        <div class="bg-white rounded-2xl border border-lab-200 shadow-sm p-5 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900">Bảng điều khiển Giáo viên • Bài 11</h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-0.5">Hiển thị họ tên đầy đủ, phân tích từng cặp kiến thức, đối chiếu danh sách lớp và xuất CSV UTF-8 BOM.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btn-export-csv" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-bold shadow-sm transition flex items-center gap-1.5">
+              <span>⬇ Xuất CSV (nhóm đang chọn)</span>
+            </button>
+            <button id="btn-teacher-lock" type="button" class="px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs sm:text-sm font-semibold transition">
+              Khóa trang GV
+            </button>
+          </div>
+        </div>
+
+        <!-- Tabs chọn phạm vi thống kê -->
+        <div class="flex flex-wrap gap-2" id="teacher-tabs">
+          <button type="button" data-t-tab="ALL_CLASSES" class="t-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-lab-600 text-white transition">Tổng hợp 4 lớp (150)</button>
+          <button type="button" data-t-tab="11A3" class="t-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-lab-50 transition">11A3 (41)</button>
+          <button type="button" data-t-tab="11A4" class="t-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-lab-50 transition">11A4 (38)</button>
+          <button type="button" data-t-tab="11A5" class="t-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-lab-50 transition">11A5 (39)</button>
+          <button type="button" data-t-tab="11A6" class="t-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-lab-50 transition">11A6 (32)</button>
+          <button type="button" data-t-tab="GUEST" class="t-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100 transition">Khách tự do</button>
+        </div>
+
+        <!-- Thẻ KPI -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="bg-white rounded-2xl border border-lab-200 p-4 shadow-sm">
+            <div class="text-xs font-bold text-slate-500 uppercase">Tham gia / Sĩ số</div>
+            <div class="text-2xl font-extrabold text-lab-800 mt-1" id="kpi-participants">0</div>
+            <div class="text-xs text-slate-500 mt-0.5" id="kpi-rate">—</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-lab-200 p-4 shadow-sm">
+            <div class="text-xs font-bold text-slate-500 uppercase">TB Điểm lần đầu</div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-1" id="kpi-avg-first">—</div>
+            <div class="text-xs text-slate-500 mt-0.5">Thang điểm 100</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-lab-200 p-4 shadow-sm">
+            <div class="text-xs font-bold text-slate-500 uppercase">Min / Max (Lần đầu)</div>
+            <div class="text-2xl font-extrabold text-slate-900 mt-1" id="kpi-minmax">—</div>
+            <div class="text-xs text-slate-500 mt-0.5" id="kpi-best-max">Tốt nhất cao nhất: —</div>
+          </div>
+          <div class="bg-white rounded-2xl border border-lab-200 p-4 shadow-sm">
+            <div class="text-xs font-bold text-slate-500 uppercase">TB Thời gian lần đầu</div>
+            <div class="text-2xl font-extrabold text-slate-900 font-mono mt-1" id="kpi-avg-time">—</div>
+            <div class="text-xs text-slate-500 mt-0.5" id="kpi-min-time">Nhanh nhất: —</div>
+          </div>
+        </div>
+
+        <!-- Biểu đồ phân bố điểm & Tỉ lệ đúng từng cặp -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Phân bố điểm lần đầu -->
+          <div class="bg-white rounded-2xl border border-lab-200 p-5 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 mb-3">Phân bố điểm lần đầu (0 – 100)</h3>
+            <div id="chart-score-dist" class="space-y-2 text-xs"></div>
+          </div>
+
+          <!-- Tỉ lệ đúng lần đầu của từng cặp -->
+          <div class="bg-white rounded-2xl border border-lab-200 p-5 shadow-sm">
+            <h3 class="text-base font-bold text-slate-900 mb-3">Tỉ lệ đúng ngay lần đầu theo từng cặp (10 cặp)</h3>
+            <div id="chart-pair-accuracy" class="space-y-2.5 text-xs"></div>
+          </div>
+        </div>
+
+        <!-- Quản lý danh sách lớp & Học sinh chưa tham gia -->
+        <div id="roster-section" class="bg-white rounded-2xl border border-lab-200 p-5 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Danh sách lớp & Đối chiếu học sinh chưa tham gia</h3>
+              <p class="text-xs text-slate-600 mt-0.5">Chọn riêng từng lớp (11A3–11A6) để dán danh sách họ tên. Hệ thống chỉ liệt kê học sinh chưa tham gia khi đã có danh sách lớp.</p>
+            </div>
+          </div>
+
+          <div id="roster-editor-wrap" class="hidden grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="roster-textarea" class="block text-xs font-bold text-slate-700 mb-1.5">
+                Dán danh sách lớp <span id="roster-class-label">11A3</span> (mỗi dòng 1 họ tên)
+              </label>
+              <textarea id="roster-textarea" rows="6" placeholder="Nguyễn Văn A&#10;Trần Thị B&#10;Lê Minh C..."
+                class="w-full p-3 rounded-xl border border-slate-300 focus:border-lab-500 focus:ring-2 focus:ring-lab-200 outline-none text-xs sm:text-sm"></textarea>
+              <div class="flex items-center gap-2 mt-2">
+                <button id="btn-save-roster" type="button" class="px-4 py-2 rounded-xl bg-lab-600 hover:bg-lab-700 text-white text-xs font-bold transition">
+                  Lưu danh sách lớp
+                </button>
+                <button id="btn-clear-roster" type="button" class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-rose-50 hover:text-rose-700 text-slate-600 text-xs font-semibold transition">
+                  Xóa danh sách
+                </button>
+              </div>
+            </div>
+
+            <div class="bg-slate-50 rounded-xl border border-slate-200 p-4">
+              <div class="text-xs font-bold text-slate-800 mb-2 flex items-center justify-between">
+                <span>Học sinh chưa tham gia (<span id="missing-count">0</span>)</span>
+                <span id="roster-total-info" class="text-slate-500 font-normal">Chưa có danh sách</span>
+              </div>
+              <div id="missing-students-list" class="max-h-44 overflow-y-auto space-y-1 text-xs text-slate-700">
+                <p class="text-slate-500 italic">Chưa nhập danh sách lớp này.</p>
+              </div>
+            </div>
+          </div>
+
+          <div id="roster-select-hint" class="text-xs text-slate-500 italic">
+            Hãy chọn một tab lớp cụ thể (11A3, 11A4, 11A5 hoặc 11A6) ở phía trên để quản lý danh sách và xem người chưa tham gia.
+          </div>
+        </div>
+
+        <!-- Bảng chi tiết học sinh (Họ tên đầy đủ + ID nội bộ) -->
+        <div class="bg-white rounded-2xl border border-lab-200 p-5 shadow-sm">
+          <h3 class="text-base font-bold text-slate-900 mb-3">Danh sách kết quả chi tiết (chỉ giáo viên thấy họ tên đầy đủ)</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead>
+                <tr class="border-b border-slate-200 bg-slate-50 text-xs uppercase text-slate-500">
+                  <th class="py-2.5 px-3">ID nội bộ</th>
+                  <th class="py-2.5 px-3">Họ tên đầy đủ</th>
+                  <th class="py-2.5 px-3">Biệt danh công khai</th>
+                  <th class="py-2.5 px-3">Lớp / Nhóm</th>
+                  <th class="py-2.5 px-3 text-right">Lần đầu (Điểm / TG)</th>
+                  <th class="py-2.5 px-3 text-right">Tốt nhất (Điểm / TG)</th>
+                  <th class="py-2.5 px-3 text-right">Số lượt</th>
+                </tr>
+              </thead>
+              <tbody id="teacher-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+          <div id="teacher-table-empty" class="hidden py-8 text-center text-slate-500 text-sm">
+            Chưa có dữ liệu người tham gia trong phạm vi đang chọn.
+          </div>
+        </div>
+
+        <!-- Ghi chú triển khai Vercel & Cơ sở dữ liệu -->
+        <details class="bg-slate-50 rounded-2xl border border-slate-200 p-4 text-xs text-slate-700">
+          <summary class="font-bold text-slate-900 cursor-pointer select-none">
+            Ghi chú kỹ thuật triển khai Vercel & Xác thực phía máy chủ
+          </summary>
+          <div class="mt-3 space-y-2 leading-relaxed">
+            <p>• <strong>Trạng thái hiện tại:</strong> <span id="tech-db-status" class="font-semibold">—</span></p>
+            <p>• <strong>Khi triển khai chính thức trên Vercel:</strong> Nên kết nối Firestore/Supabase với phân quyền đọc/ghi (chỉ cho phép tài khoản Giáo viên đọc trường <code>fullName</code>) và dùng API Route / Cloud Function để kiểm tra mảng kết quả 10 cặp phía máy chủ trước khi ghi điểm vào bảng xếp hạng.</p>
+            <p>• <strong>Không có dữ liệu giả:</strong> Hệ thống khởi tạo hoàn toàn trống, mọi số liệu thống kê đều phản ánh lượt chơi thực tế.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL XÁC NHẬN TÙY CHỈNH (KHÔNG DÙNG ALERT/CONFIRM) ==================== -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="bg-white rounded-2xl border border-lab-200 shadow-xl max-w-md w-full p-5 sm:p-6 space-y-4">
+      <h3 id="modal-title" class="text-lg font-extrabold text-slate-900">Xác nhận</h3>
+      <p id="modal-message" class="text-sm text-slate-600"></p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="modal-cancel" type="button" class="px-4 py-2 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-50 text-sm font-semibold">Hủy</button>
+        <button id="modal-confirm" type="button" class="px-4 py-2 rounded-xl bg-lab-600 hover:bg-lab-700 text-white text-sm font-bold">Đồng ý</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast thông báo ngắn -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 space-y-2 pointer-events-none"></div>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="border-t border-lab-100 bg-white/70 py-4 px-4 text-center text-xs text-slate-500">
+    BIO LAB AI • Trò chơi 02 – Ghép nối khoa học • Bài 11: Thực hành Một số thí nghiệm về hệ tuần hoàn (Sinh học 11 – Kết nối tri thức)
+  </footer>
+
+  <!-- ==================== LOGIC ỨNG DỤNG (ES MODULE + FIREBASE TÙY CHỌN) ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /* =====================================================================
+       1. NGÂN HÀNG 10 CẶP GHÉP NỐI CHUẨN (BÀI 11 - SINH HỌC 11 KNTT)
+       Tuyệt đối giữ nguyên nội dung từ file đính kèm, không hiển thị mã khi chơi.
+       ===================================================================== */
+    const PAIRS_BANK = [
+      { id: 1, a: "Máy đo huyết áp", b: "Xác định huyết áp tâm thu và tâm trương" },
+      { id: 2, a: "Đồng hồ bấm giây", b: "Đo khoảng thời gian đếm mạch" },
+      { id: 3, a: "Động mạch quay", b: "Vị trí thường dùng để bắt mạch cổ tay" },
+      { id: 4, a: "Nghỉ yên trước khi đo", b: "Giảm ảnh hưởng của vận động vừa diễn ra" },
+      { id: 5, a: "Đặt cánh tay ngang mức tim", b: "Hạn chế sai lệch do chênh lệch độ cao" },
+      { id: 6, a: "Vòng bít phù hợp", b: "Hạn chế sai số do kích thước vòng bít" },
+      { id: 7, a: "Đo lặp lại", b: "Giảm ảnh hưởng của dao động ngẫu nhiên" },
+      { id: 8, a: "Ghi kết quả trước vận động", b: "Thiết lập giá trị tham chiếu ban đầu" },
+      { id: 9, a: "Ghi kết quả sau vận động", b: "Đánh giá sự thay đổi do hoạt động thể lực" },
+      { id: 10, a: "So sánh trong cùng điều kiện", b: "Hạn chế ảnh hưởng của yếu tố gây nhiễu" }
+    ];
+
+    const CLASS_SIZES = {
+      "11A3": 41,
+      "11A4": 38,
+      "11A5": 39,
+      "11A6": 32
+    };
+    const TOTAL_STUDENTS_4_CLASSES = 41 + 38 + 39 + 32; // 150
+
+    /* =====================================================================
+       2. TRẠNG THÁI ỨNG DỤNG (IN-MEMORY + ĐỒNG BỘ FIRESTORE NẾU ĐƯỢC CẤU HÌNH)
+       ===================================================================== */
+    const state = {
+      soundEnabled: true,
+      dbMode: "checking", // "online" | "local"
+      firebaseUser: null,
+      db: null,
+      appId: typeof __app_id !== "undefined" ? __app_id : "bio11-bai11-default",
+
+      // Danh sách bản ghi người chơi thực tế (KHÔNG có dữ liệu giả)
+      playersMap: new Map(), // playerId -> PlayerRecord
+      // Danh sách lớp do giáo viên nhập: { "11A3": ["Nguyễn Văn A", ...], ... }
+      rosters: { "11A3": [], "11A4": [], "11A5": [], "11A6": [] },
+
+      // Người chơi hiện tại
+      currentRole: "student", // "student" | "guest"
+      selectedClass: "",
+      currentPlayer: null, // { playerId, role, fullName, nickname, className }
+
+      // Trạng thái ván chơi
+      game: {
+        active: false,
+        rounds: [[], []], // 2 vòng, mỗi vòng 5 cặp
+        currentRoundIndex: 0, // 0 hoặc 1
+        colAOrder: [], // mảng 5 cặp đã đảo
+        colBOrder: [], // mảng 5 cặp đã đảo độc lập
+        matchedIdsInRound: new Set(),
+        allMatchedIds: new Set(),
+        failedPairIds: new Set(), // các cặp đã từng ghép sai ở lần đầu -> 0 điểm
+        pairResults: {}, // { [pairId]: true/false } (đúng ngay lần đầu hay không)
+        selectedA: null, // pairId đang chọn ở cột A
+        selectedB: null, // pairId đang chọn ở cột B
+        score: 0,
+        startTime: 0,
+        elapsedMs: 0,
+        timerInterval: null,
+        nextRoundTimeout: null
+      },
+
+      // Giao diện
+      activeLbTab: "ALL_CLASSES",
+      activeTeacherTab: "ALL_CLASSES",
+      teacherPin: null, // Giáo viên tự thiết lập trong phiên, không nhúng cứng
+      teacherUnlocked: false
+    };
+
+    /* =====================================================================
+       3. ÂM THANH PHÒNG THÍ NGHIỆM (WEB AUDIO API - KHÔNG CẦN FILE NGOÀI)
+       ===================================================================== */
+    let audioCtx = null;
+    function playTone(type) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (!AudioContextClass) return;
+          audioCtx = new AudioContextClass();
+        }
+        if (audioCtx.state === "suspended") audioCtx.resume();
+
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === "select") {
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(520, now);
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+          osc.start(now);
+          osc.stop(now + 0.08);
+        } else if (type === "correct") {
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(587.33, now); // D5
+          osc.frequency.setValueAtTime(880, now + 0.09); // A5
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+          osc.start(now);
+          osc.stop(now + 0.28);
+        } else if (type === "wrong") {
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(210, now);
+          osc.frequency.linearRampToValueAtTime(150, now + 0.22);
+          gain.gain.setValueAtTime(0.09, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.start(now);
+          osc.stop(now + 0.24);
+        } else if (type === "win") {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = "triangle";
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            const t = now + idx * 0.1;
+            o.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.11, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+            o.start(t);
+            o.stop(t + 0.35);
+          });
+        }
+      } catch (e) {
+        // Bỏ qua lỗi âm thanh nếu trình duyệt chặn autoplay
+      }
+    }
+
+    /* =====================================================================
+       4. HÀM TIỆN ÍCH (CHUẨN HÓA HỌ TÊN, XÁO TRỘN, ĐỊNH DẠNG THỜI GIAN, CSV)
+       ===================================================================== */
+    function normalizeFullName(raw) {
+      if (!raw) return "";
+      return raw
+        .trim()
+        .replace(/\s+/g, " ")
+        .toLocaleLowerCase("vi-VN")
+        .split(" ")
+        .map(w => w ? w.charAt(0).toLocaleUpperCase("vi-VN") + w.slice(1) : "")
+        .join(" ");
+    }
+
+    function normalizeComparisonKey(raw) {
+      return normalizeFullName(raw).toLocaleLowerCase("vi-VN");
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatTimeMs(ms) {
+      const totalTenths = Math.floor(Math.max(0, ms) / 100);
+      const tenths = totalTenths % 10;
+      const totalSeconds = Math.floor(totalTenths / 10);
+      const seconds = totalSeconds % 60;
+      const minutes = Math.floor(totalSeconds / 60);
+      return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${tenths}`;
+    }
+
+    function generateInternalId() {
+      const rand = Math.floor(1000 + Math.random() * 9000);
+      const timePart = Date.now().toString(36).slice(-4).toUpperCase();
+      return `ID-${timePart}-${rand}`;
+    }
+
+    function generateSafeNickname(role, className) {
+      const code = Math.floor(100 + Math.random() * 900);
+      return role === "student" ? `Bio-${className}-${code}` : `Khách-${code}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function showToast(msg, type = "info") {
+      const container = document.getElementById("toast-container");
+      const el = document.createElement("div");
+      const styles = type === "error"
+        ? "bg-rose-600 text-white"
+        : type === "success"
+          ? "bg-lab-700 text-white"
+          : "bg-slate-800 text-white";
+      el.className = `${styles} px-4 py-2.5 rounded-xl shadow-lg text-xs sm:text-sm font-semibold pointer-events-auto transition-all`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = "0";
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    let modalConfirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById("modal-title").textContent = title;
+      document.getElementById("modal-message").textContent = message;
+      modalConfirmCallback = onConfirm;
+      document.getElementById("custom-modal").classList.remove("hidden");
+    }
+    function closeConfirmModal() {
+      document.getElementById("custom-modal").classList.add("hidden");
+      modalConfirmCallback = null;
+    }
+
+    /* =====================================================================
+       5. KHỞI TẠO CƠ SỞ DỮ LIỆU TRỰC TUYẾN (FIRESTORE) HOẶC CỤC BỘ
+       ===================================================================== */
+    async function initDataLayer() {
+      const statusBadge = document.getElementById("db-status-badge");
+      const localBanner = document.getElementById("local-mode-banner");
+      const techStatus = document.getElementById("tech-db-status");
+
+      try {
+        const hasConfig = typeof __firebase_config !== "undefined" && __firebase_config;
+        if (!hasConfig) {
+          throw new Error("NO_FIREBASE_CONFIG");
+        }
+
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        // RULE 3: Auth trước khi thực hiện bất kỳ truy vấn Firestore nào
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        state.firebaseUser = auth.currentUser;
+        state.db = db;
+        state.dbMode = "online";
+
+        statusBadge.textContent = "Trực tuyến (Firestore)";
+        statusBadge.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200";
+        localBanner.classList.add("hidden");
+        if (techStatus) techStatus.textContent = "Đang kết nối cơ sở dữ liệu trực tuyến Firestore. Lưu ý: Cần cấu hình Security Rules & Cloud Function kiểm tra điểm phía máy chủ khi triển khai độc lập.";
+
+        // RULE 1 & 2: Strict path, không dùng compound query
+        const playersCol = collection(db, "artifacts", state.appId, "public", "data", "bio11_bai11_players");
+        onSnapshot(
+          playersCol,
+          (snapshot) => {
+            state.playersMap.clear();
+            snapshot.forEach((docSnap) => {
+              state.playersMap.set(docSnap.id, docSnap.data());
+            });
+            refreshDataViews();
+          },
+          (err) => {
+            console.error("Firestore players listener error:", err);
+            fallbackToLocalMode("Lỗi đồng bộ Firestore (quyền truy cập). Đã chuyển sang chế độ cục bộ.");
+          }
+        );
+
+        const rostersCol = collection(db, "artifacts", state.appId, "public", "data", "bio11_bai11_rosters");
+        onSnapshot(
+          rostersCol,
+          (snapshot) => {
+            snapshot.forEach((docSnap) => {
+              const cls = docSnap.id;
+              if (state.rosters[cls] !== undefined) {
+                state.rosters[cls] = Array.isArray(docSnap.data().names) ? docSnap.data().names : [];
+              }
+            });
+            if (state.teacherUnlocked) renderTeacherDashboard();
+          },
+          (err) => {
+            console.error("Firestore rosters listener error:", err);
+          }
+        );
+      } catch (err) {
+        fallbackToLocalMode();
+      }
+    }
+
+    function fallbackToLocalMode(customMsg) {
+      state.dbMode = "local";
+      const statusBadge = document.getElementById("db-status-badge");
+      const localBanner = document.getElementById("local-mode-banner");
+      const techStatus = document.getElementById("tech-db-status");
+
+      statusBadge.textContent = "Chạy thử cục bộ";
+      statusBadge.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200";
+      localBanner.classList.remove("hidden");
+      if (techStatus) {
+        techStatus.textContent = customMsg || "Chế độ chạy thử cục bộ (chưa cấu hình cơ sở dữ liệu trực tuyến). Dữ liệu chỉ lưu trong bộ nhớ phiên hiện tại, không giả lập xếp hạng chung.";
+      }
+    }
+
+    async function savePlayerAttempt(attemptData) {
+      const p = state.currentPlayer;
+      if (!p) return;
+
+      const existing = state.playersMap.get(p.playerId);
+      const nowIso = new Date().toISOString();
+
+      let updatedRecord;
+      if (!existing) {
+        updatedRecord = {
+          playerId: p.playerId,
+          role: p.role,
+          fullName: p.fullName,
+          nickname: p.nickname,
+          className: p.className || "",
+          attemptsCount: 1,
+          firstAttempt: {
+            score: attemptData.score,
+            timeMs: attemptData.timeMs,
+            pairResults: attemptData.pairResults,
+            timestamp: nowIso
+          },
+          bestAttempt: {
+            score: attemptData.score,
+            timeMs: attemptData.timeMs,
+            timestamp: nowIso
+          },
+          updatedAt: nowIso
+        };
+      } else {
+        const prevBest = existing.bestAttempt;
+        const isBetter =
+          attemptData.score > prevBest.score ||
+          (attemptData.score === prevBest.score && attemptData.timeMs < prevBest.timeMs);
+
+        updatedRecord = {
+          ...existing,
+          nickname: p.nickname,
+          attemptsCount: (existing.attemptsCount || 1) + 1,
+          bestAttempt: isBetter
+            ? { score: attemptData.score, timeMs: attemptData.timeMs, timestamp: nowIso }
+            : prevBest,
+          updatedAt: nowIso
+        };
+      }
+
+      // Cập nhật ngay trong bộ nhớ
+      state.playersMap.set(p.playerId, updatedRecord);
+
+      // Nếu đang ở chế độ trực tuyến Firestore, đồng bộ lên đám mây
+      if (state.dbMode === "online" && state.db && state.firebaseUser) {
+        try {
+          const docRef = doc(state.db, "artifacts", state.appId, "public", "data", "bio11_bai11_players", p.playerId);
+          await setDoc(docRef, updatedRecord);
+        } catch (err) {
+          console.error("Lỗi lưu Firestore:", err);
+          showToast("Không thể đồng bộ trực tuyến, đã lưu trong phiên cục bộ.", "error");
+        }
+      }
+
+      return updatedRecord;
+    }
+
+    async function saveClassRoster(className, namesArray) {
+      state.rosters[className] = namesArray;
+      if (state.dbMode === "online" && state.db && state.firebaseUser) {
+        try {
+          const docRef = doc(state.db, "artifacts", state.appId, "public", "data", "bio11_bai11_rosters", className);
+          await setDoc(docRef, { names: namesArray, updatedAt: new Date().toISOString() });
+        } catch (err) {
+          console.error("Lỗi lưu danh sách lớp:", err);
+        }
+      }
+    }
+
+    /* =====================================================================
+       6. ĐIỀU HƯỚNG CÁC MÀN HÌNH
+       ===================================================================== */
+    function switchView(viewName) {
+      const views = ["view-lobby", "view-game", "view-result", "view-leaderboard", "view-teacher"];
+      views.forEach(id => document.getElementById(id).classList.add("hidden"));
+      document.getElementById(`view-${viewName}`).classList.remove("hidden");
+
+      if (viewName === "leaderboard") renderLeaderboard();
+      if (viewName === "teacher") {
+        if (state.teacherUnlocked) {
+          document.getElementById("teacher-auth-panel").classList.add("hidden");
+          document.getElementById("teacher-dashboard").classList.remove("hidden");
+          renderTeacherDashboard();
+        } else {
+          document.getElementById("teacher-auth-panel").classList.remove("hidden");
+          document.getElementById("teacher-dashboard").classList.add("hidden");
+          updateTeacherAuthUI();
+        }
+      }
+      if (viewName === "game") {
+        requestAnimationFrame(drawConnections);
+      }
+    }
+
+    function refreshDataViews() {
+      if (!document.getElementById("view-leaderboard").classList.contains("hidden")) {
+        renderLeaderboard();
+      }
+      if (!document.getElementById("view-teacher").classList.contains("hidden") && state.teacherUnlocked) {
+        renderTeacherDashboard();
+      }
+    }
+
+    /* =====================================================================
+       7. LOGIC TRÒ CHƠI GHÉP NỐI (2 VÒNG × 5 CẶP, KÉO THẢ, CHẠM, BÀN PHÍM)
+       ===================================================================== */
+    function startNewGame() {
+      stopGameTimer();
+      clearTimeout(state.game.nextRoundTimeout);
+
+      // Xáo trộn 10 cặp rồi chia làm 2 vòng, mỗi vòng 5 cặp
+      const shuffledAll = shuffleArray(PAIRS_BANK);
+      state.game = {
+        active: true,
+        rounds: [shuffledAll.slice(0, 5), shuffledAll.slice(5, 10)],
+        currentRoundIndex: 0,
+        colAOrder: [],
+        colBOrder: [],
+        matchedIdsInRound: new Set(),
+        allMatchedIds: new Set(),
+        failedPairIds: new Set(),
+        pairResults: {},
+        selectedA: null,
+        selectedB: null,
+        score: 0,
+        startTime: performance.now(),
+        elapsedMs: 0,
+        timerInterval: null,
+        nextRoundTimeout: null
+      };
+
+      // Cập nhật HUD
+      const p = state.currentPlayer;
+      document.getElementById("hud-avatar").textContent = p.role === "student" ? p.className.slice(-2) : "KH";
+      document.getElementById("hud-player-name").textContent = p.nickname;
+      document.getElementById("hud-player-group").textContent = p.role === "student" ? `Lớp ${p.className}` : "Khách tự do";
+      updateHUD();
+
+      switchView("game");
+      loadRound(0);
+      startGameTimer();
+    }
+
+    function startGameTimer() {
+      stopGameTimer();
+      state.game.timerInterval = setInterval(() => {
+        if (!state.game.active) return;
+        state.game.elapsedMs = performance.now() - state.game.startTime;
+        document.getElementById("hud-timer").textContent = formatTimeMs(state.game.elapsedMs);
+      }, 100);
+    }
+
+    function stopGameTimer() {
+      if (state.game.timerInterval) {
+        clearInterval(state.game.timerInterval);
+        state.game.timerInterval = null;
+      }
+    }
+
+    function updateHUD() {
+      const g = state.game;
+      document.getElementById("hud-score").textContent = g.score;
+      document.getElementById("hud-progress").textContent = g.allMatchedIds.size;
+      document.getElementById("hud-progress-bar").style.width = `${(g.allMatchedIds.size / 10) * 100}%`;
+      document.getElementById("hud-round-badge").textContent = `Vòng ${g.currentRoundIndex + 1}/2`;
+    }
+
+    function setFeedback(type, title, desc, showNextBtn = false) {
+      const box = document.getElementById("feedback-box");
+      const icon = document.getElementById("feedback-icon");
+      const titleEl = document.getElementById("feedback-title");
+      const descEl = document.getElementById("feedback-desc");
+      const nextBtn = document.getElementById("btn-next-round");
+
+      box.className = "rounded-2xl border px-4 py-3 text-sm shadow-sm flex items-start gap-3 transition-all ";
+      if (type === "correct") {
+        box.className += "bg-emerald-50 border-emerald-300 text-emerald-950";
+        icon.textContent = "✅";
+      } else if (type === "wrong") {
+        box.className += "bg-rose-50 border-rose-300 text-rose-950";
+        icon.textContent = "❌";
+      } else {
+        box.className += "bg-white border-lab-200 text-slate-700";
+        icon.textContent = "🧪";
+      }
+
+      titleEl.textContent = title;
+      descEl.textContent = desc;
+      if (showNextBtn) nextBtn.classList.remove("hidden");
+      else nextBtn.classList.add("hidden");
+    }
+
+    function loadRound(roundIdx) {
+      const g = state.game;
+      g.currentRoundIndex = roundIdx;
+      g.matchedIdsInRound = new Set();
+      g.selectedA = null;
+      g.selectedB = null;
+
+      const roundPairs = g.rounds[roundIdx];
+      // Đảo độc lập hai cột A và B
+      g.colAOrder = shuffleArray(roundPairs);
+      g.colBOrder = shuffleArray(roundPairs);
+
+      updateHUD();
+      setFeedback(
+        "neutral",
+        `Bắt đầu Vòng ${roundIdx + 1}/2 (5 cặp kiến thức)`,
+        "Chạm thẻ Cột A rồi Cột B, kéo thả trực tiếp, hoặc dùng bàn phím (Tab/Mũi tên + Enter)."
+      );
+
+      renderRoundCards();
+      requestAnimationFrame(drawConnections);
+    }
+
+    function renderRoundCards() {
+      const g = state.game;
+      const colAEl = document.getElementById("col-a-list");
+      const colBEl = document.getElementById("col-b-list");
+      colAEl.innerHTML = "";
+      colBEl.innerHTML = "";
+
+      // Render Cột A (không hiển thị mã cặp)
+      g.colAOrder.forEach((pair, idx) => {
+        const isMatched = g.matchedIdsInRound.has(pair.id);
+        const isSelected = g.selectedA === pair.id;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = `card-a-${pair.id}`;
+        btn.dataset.col = "A";
+        btn.dataset.pairId = pair.id;
+        btn.dataset.idx = idx;
+        btn.disabled = isMatched;
+        btn.draggable = !isMatched;
+        btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+
+        let cls = "match-card relative w-full text-left rounded-xl border-2 p-3 sm:p-4 min-h-[64px] sm:min-h-[76px] flex items-center justify-between gap-2 text-xs sm:text-sm md:text-base font-semibold ";
+        if (isMatched) {
+          cls += "bg-emerald-50/90 border-emerald-500 text-emerald-900 cursor-default shadow-xs";
+        } else if (isSelected) {
+          cls += "bg-lab-50 border-lab-600 text-lab-950 ring-2 ring-lab-300 shadow-md";
+        } else {
+          cls += "bg-white border-slate-200 hover:border-lab-400 hover:bg-lab-50/40 text-slate-800 cursor-pointer shadow-xs";
+        }
+        btn.className = cls;
+
+        btn.innerHTML = `
+          <span class="leading-snug">${escapeHtml(pair.a)}</span>
+          <span class="shrink-0 w-3 h-3 rounded-full border-2 ${isMatched ? "bg-emerald-500 border-emerald-600" : isSelected ? "bg-lab-500 border-lab-600" : "bg-slate-100 border-slate-300"}" aria-hidden="true"></span>
+        `;
+
+        // Sự kiện Click / Tap
+        btn.addEventListener("click", () => handleCardSelect("A", pair.id));
+
+        // Sự kiện Kéo thả (HTML5 Drag & Drop)
+        btn.addEventListener("dragstart", (e) => {
+          if (isMatched) { e.preventDefault(); return; }
+          state.game.selectedA = pair.id;
+          e.dataTransfer.setData("text/plain", JSON.stringify({ col: "A", id: pair.id }));
+          e.dataTransfer.effectAllowed = "link";
+          btn.classList.add("dragging");
+        });
+        btn.addEventListener("dragend", () => btn.classList.remove("dragging"));
+        btn.addEventListener("dragover", (e) => {
+          if (isMatched) return;
+          e.preventDefault();
+          btn.classList.add("drag-over");
+        });
+        btn.addEventListener("dragleave", () => btn.classList.remove("drag-over"));
+        btn.addEventListener("drop", (e) => {
+          e.preventDefault();
+          btn.classList.remove("drag-over");
+          if (isMatched) return;
+          try {
+            const payload = JSON.parse(e.dataTransfer.getData("text/plain"));
+            if (payload.col === "B") {
+              attemptMatch(pair.id, payload.id);
+            }
+          } catch {}
+        });
+
+        // Điều hướng bàn phím
+        btn.addEventListener("keydown", (e) => handleCardKeydown(e, "A", idx));
+
+        colAEl.appendChild(btn);
+      });
+
+      // Render Cột B (không hiển thị mã cặp)
+      g.colBOrder.forEach((pair, idx) => {
+        const isMatched = g.matchedIdsInRound.has(pair.id);
+        const isSelected = g.selectedB === pair.id;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.id = `card-b-${pair.id}`;
+        btn.dataset.col = "B";
+        btn.dataset.pairId = pair.id;
+        btn.dataset.idx = idx;
+        btn.disabled = isMatched;
+        btn.draggable = !isMatched;
+        btn.setAttribute("aria-selected", isSelected ? "true" : "false");
+
+        let cls = "match-card relative w-full text-left rounded-xl border-2 p-3 sm:p-4 min-h-[64px] sm:min-h-[76px] flex items-center gap-2 text-xs sm:text-sm md:text-base font-medium ";
+        if (isMatched) {
+          cls += "bg-emerald-50/90 border-emerald-500 text-emerald-900 cursor-default shadow-xs";
+        } else if (isSelected) {
+          cls += "bg-lab-50 border-lab-600 text-lab-950 ring-2 ring-lab-300 shadow-md";
+        } else {
+          cls += "bg-white border-slate-200 hover:border-lab-400 hover:bg-lab-50/40 text-slate-700 cursor-pointer shadow-xs";
+        }
+        btn.className = cls;
+
+        btn.innerHTML = `
+          <span class="shrink-0 w-3 h-3 rounded-full border-2 ${isMatched ? "bg-emerald-500 border-emerald-600" : isSelected ? "bg-lab-500 border-lab-600" : "bg-slate-100 border-slate-300"}" aria-hidden="true"></span>
+          <span class="leading-snug">${escapeHtml(pair.b)}</span>
+        `;
+
+        btn.addEventListener("click", () => handleCardSelect("B", pair.id));
+
+        btn.addEventListener("dragstart", (e) => {
+          if (isMatched) { e.preventDefault(); return; }
+          state.game.selectedB = pair.id;
+          e.dataTransfer.setData("text/plain", JSON.stringify({ col: "B", id: pair.id }));
+          e.dataTransfer.effectAllowed = "link";
+          btn.classList.add("dragging");
+        });
+        btn.addEventListener("dragend", () => btn.classList.remove("dragging"));
+        btn.addEventListener("dragover", (e) => {
+          if (isMatched) return;
+          e.preventDefault();
+          btn.classList.add("drag-over");
+        });
+        btn.addEventListener("dragleave", () => btn.classList.remove("drag-over"));
+        btn.addEventListener("drop", (e) => {
+          e.preventDefault();
+          btn.classList.remove("drag-over");
+          if (isMatched) return;
+          try {
+            const payload = JSON.parse(e.dataTransfer.getData("text/plain"));
+            if (payload.col === "A") {
+              attemptMatch(payload.id, pair.id);
+            }
+          } catch {}
+        });
+
+        btn.addEventListener("keydown", (e) => handleCardKeydown(e, "B", idx));
+
+        colBEl.appendChild(btn);
+      });
+    }
+
+    function handleCardKeydown(e, col, idx) {
+      const containerId = col === "A" ? "col-a-list" : "col-b-list";
+      const otherContainerId = col === "A" ? "col-b-list" : "col-a-list";
+      const cards = Array.from(document.querySelectorAll(`#${containerId} button`));
+      const otherCards = Array.from(document.querySelectorAll(`#${otherContainerId} button`));
+
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        const next = cards[(idx + 1) % cards.length];
+        if (next) next.focus();
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        const prev = cards[(idx - 1 + cards.length) % cards.length];
+        if (prev) prev.focus();
+      } else if (e.key === "ArrowRight" && col === "A") {
+        e.preventDefault();
+        const target = otherCards[idx] || otherCards[0];
+        if (target) target.focus();
+      } else if (e.key === "ArrowLeft" && col === "B") {
+        e.preventDefault();
+        const target = otherCards[idx] || otherCards[0];
+        if (target) target.focus();
+      } else if (e.key === "Escape") {
+        state.game.selectedA = null;
+        state.game.selectedB = null;
+        renderRoundCards();
+        requestAnimationFrame(drawConnections);
+      }
+    }
+
+    function handleCardSelect(col, pairId) {
+      const g = state.game;
+      if (!g.active || g.matchedIdsInRound.has(pairId)) return;
+
+      if (col === "A") {
+        g.selectedA = g.selectedA === pairId ? null : pairId;
+      } else {
+        g.selectedB = g.selectedB === pairId ? null : pairId;
+      }
+
+      if (g.selectedA !== null && g.selectedB !== null) {
+        attemptMatch(g.selectedA, g.selectedB);
+      } else {
+        playTone("select");
+        renderRoundCards();
+        requestAnimationFrame(drawConnections);
+      }
+    }
+
+    function attemptMatch(idA, idB) {
+      const g = state.game;
+      if (!g.active) return;
+
+      g.selectedA = null;
+      g.selectedB = null;
+
+      if (idA === idB) {
+        // GHÉP ĐÚNG
+        playTone("correct");
+        const pairObj = PAIRS_BANK.find(p => p.id === idA);
+        g.matchedIdsInRound.add(idA);
+        g.allMatchedIds.add(idA);
+
+        const isFirstTryCorrect = !g.failedPairIds.has(idA);
+        g.pairResults[idA] = isFirstTryCorrect;
+        if (isFirstTryCorrect) {
+          g.score += 10;
+        }
+
+        updateHUD();
+        renderRoundCards();
+
+        // Hiệu ứng bật nhẹ cho cặp vừa đúng
+        const elA = document.getElementById(`card-a-${idA}`);
+        const elB = document.getElementById(`card-b-${idB}`);
+        if (elA) elA.classList.add("animate-pop");
+        if (elB) elB.classList.add("animate-pop");
+
+        requestAnimationFrame(drawConnections);
+
+        const pointNote = isFirstTryCorrect
+          ? "+10 điểm (Đúng ngay lần đầu!)"
+          : "+0 điểm (Đúng sau khi thử lại)";
+
+        const roundDone = g.matchedIdsInRound.size === 5;
+        if (roundDone && g.currentRoundIndex === 0) {
+          setFeedback(
+            "correct",
+            `Chính xác! ${pairObj.a} • ${pointNote}`,
+            `Giải thích: ${pairObj.b}. Bạn đã hoàn thành Vòng 1/2! Chuẩn bị sang Vòng 2...`,
+            true
+          );
+          g.nextRoundTimeout = setTimeout(() => {
+            if (g.active && g.currentRoundIndex === 0) loadRound(1);
+          }, 1600);
+        } else if (roundDone && g.currentRoundIndex === 1) {
+          setFeedback(
+            "correct",
+            `Hoàn thành xuất sắc! ${pairObj.a} • ${pointNote}`,
+            `Giải thích: ${pairObj.b}`
+          );
+          finishGame();
+        } else {
+          setFeedback(
+            "correct",
+            `Chính xác! ${pairObj.a} • ${pointNote}`,
+            `Giải thích: ${pairObj.b}`
+          );
+        }
+      } else {
+        // GHÉP SAI: Đánh dấu cặp cột A đã sai lần đầu -> 0 điểm dù thử lại đúng
+        playTone("wrong");
+        g.failedPairIds.add(idA);
+
+        renderRoundCards();
+        requestAnimationFrame(drawConnections);
+
+        const elA = document.getElementById(`card-a-${idA}`);
+        const elB = document.getElementById(`card-b-${idB}`);
+        [elA, elB].forEach(el => {
+          if (!el) return;
+          el.classList.remove("border-slate-200");
+          el.classList.add("border-rose-500", "bg-rose-50", "text-rose-900", "animate-shake");
+          setTimeout(() => {
+            el.classList.remove("border-rose-500", "bg-rose-50", "text-rose-900", "animate-shake");
+            el.classList.add("border-slate-200");
+          }, 550);
+        });
+
+        setFeedback(
+          "wrong",
+          "Chưa chính xác! Hãy thử lại.",
+          "Quan sát kỹ chức năng dụng cụ hoặc mục đích thao tác thí nghiệm ở Bài 11 rồi ghép lại nhé."
+        );
+      }
+    }
+
+    /* Vẽ đường nối SVG xanh ngọc cho các cặp đã khóa trong vòng hiện tại */
+    function drawConnections() {
+      const svg = document.getElementById("connections-svg");
+      const arena = document.getElementById("matching-arena");
+      if (!svg || !arena) return;
+
+      svg.innerHTML = "";
+      const arenaRect = arena.getBoundingClientRect();
+      if (arenaRect.width === 0 || arenaRect.height === 0) return;
+
+      svg.setAttribute("viewBox", `0 0 ${arenaRect.width} ${arenaRect.height}`);
+
+      state.game.matchedIdsInRound.forEach((pairId) => {
+        const elA = document.getElementById(`card-a-${pairId}`);
+        const elB = document.getElementById(`card-b-${pairId}`);
+        if (!elA || !elB) return;
+
+        const rA = elA.getBoundingClientRect();
+        const rB = elB.getBoundingClientRect();
+
+        const x1 = rA.right - arenaRect.left - 4;
+        const y1 = rA.top + rA.height / 2 - arenaRect.top;
+        const x2 = rB.left - arenaRect.left + 4;
+        const y2 = rB.top + rB.height / 2 - arenaRect.top;
+        const dx = Math.max(24, (x2 - x1) * 0.45);
+
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`);
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", "#10b981");
+        path.setAttribute("stroke-width", "3");
+        path.setAttribute("stroke-linecap", "round");
+        path.setAttribute("class", "connection-path");
+        svg.appendChild(path);
+
+        // Chấm tròn đầu nối
+        [{ cx: x1, cy: y1 }, { cx: x2, cy: y2 }].forEach(pt => {
+          const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          c.setAttribute("cx", pt.cx);
+          c.setAttribute("cy", pt.cy);
+          c.setAttribute("r", "4");
+          c.setAttribute("fill", "#059669");
+          svg.appendChild(c);
+        });
+      });
+    }
+
+    async function finishGame() {
+      const g = state.game;
+      g.active = false;
+      stopGameTimer();
+      g.elapsedMs = Math.round(performance.now() - g.startTime);
+      document.getElementById("hud-timer").textContent = formatTimeMs(g.elapsedMs);
+      playTone("win");
+
+      const savedRecord = await savePlayerAttempt({
+        score: g.score,
+        timeMs: g.elapsedMs,
+        pairResults: { ...g.pairResults }
+      });
+
+      setTimeout(() => {
+        renderResultScreen(savedRecord);
+        switchView("result");
+      }, 650);
+    }
+
+    function renderResultScreen(record) {
+      const g = state.game;
+      const p = state.currentPlayer;
+      const firstTryCount = Object.values(g.pairResults).filter(Boolean).length;
+
+      document.getElementById("res-subtitle").textContent =
+        `${p.nickname} • ${p.role === "student" ? `Lớp ${p.className}` : "Khách tự do"}`;
+      document.getElementById("res-score").textContent = `${g.score}/100`;
+      document.getElementById("res-time").textContent = formatTimeMs(g.elapsedMs);
+      document.getElementById("res-first-try").textContent = `${firstTryCount}/10`;
+
+      if (record) {
+        document.getElementById("res-first-record").textContent =
+          `${record.firstAttempt.score} điểm • ${formatTimeMs(record.firstAttempt.timeMs)}`;
+        document.getElementById("res-best-record").textContent =
+          `${record.bestAttempt.score} điểm • ${formatTimeMs(record.bestAttempt.timeMs)}`;
+      }
+
+      const tbody = document.getElementById("res-review-tbody");
+      tbody.innerHTML = PAIRS_BANK.map(pair => {
+        const okFirst = g.pairResults[pair.id] === true;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              ${okFirst
+                ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Đúng lần đầu</span>'
+                : '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Đã thử lại</span>'}
+            </td>
+            <td class="py-2.5 px-3 font-semibold text-slate-900">${escapeHtml(pair.a)}</td>
+            <td class="py-2.5 px-3 text-slate-700">${escapeHtml(pair.b)}</td>
+            <td class="py-2.5 px-3 text-right font-bold ${okFirst ? "text-emerald-700" : "text-slate-400"}">${okFirst ? "+10" : "0"}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    /* =====================================================================
+       8. BẢNG XẾP HẠNG CÔNG KHAI (CHỈ HIỆN BIỆT DANH, ĐỒNG HẠNG CHUẨN)
+       ===================================================================== */
+    function getFilteredRecords(tabKey) {
+      const all = Array.from(state.playersMap.values());
+      if (tabKey === "GUEST") return all.filter(r => r.role === "guest");
+      if (tabKey === "ALL_CLASSES") return all.filter(r => r.role === "student");
+      return all.filter(r => r.role === "student" && r.className === tabKey);
+    }
+
+    function rankRecordsByBest(records) {
+      // Sắp xếp: Điểm tốt nhất giảm dần -> Thời gian tốt nhất tăng dần
+      const sorted = [...records].sort((a, b) => {
+        if (b.bestAttempt.score !== a.bestAttempt.score) {
+          return b.bestAttempt.score - a.bestAttempt.score;
+        }
+        return a.bestAttempt.timeMs - b.bestAttempt.timeMs;
+      });
+
+      // Tính đồng hạng chuẩn (1, 2, 2, 4...)
+      let currentRank = 1;
+      return sorted.map((rec, idx) => {
+        if (idx > 0) {
+          const prev = sorted[idx - 1];
+          const isTie =
+            prev.bestAttempt.score === rec.bestAttempt.score &&
+            prev.bestAttempt.timeMs === rec.bestAttempt.timeMs;
+          if (!isTie) currentRank = idx + 1;
+        }
+        return { ...rec, rank: currentRank };
+      });
+    }
+
+    function renderLeaderboard() {
+      const tab = state.activeLbTab;
+      // Cập nhật trạng thái nút tab
+      document.querySelectorAll(".lb-tab").forEach(btn => {
+        const isActive = btn.dataset.lbTab === tab;
+        if (isActive) {
+          btn.className = "lb-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-lab-600 text-white shadow-xs transition";
+        } else if (btn.dataset.lbTab === "GUEST") {
+          btn.className = "lb-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 transition";
+        } else {
+          btn.className = "lb-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-700 hover:bg-lab-50 transition";
+        }
+      });
+
+      const ranked = rankRecordsByBest(getFilteredRecords(tab));
+      const tbody = document.getElementById("lb-tbody");
+      const emptyEl = document.getElementById("lb-empty");
+
+      if (ranked.length === 0) {
+        tbody.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+        return;
+      }
+
+      emptyEl.classList.add("hidden");
+      tbody.innerHTML = ranked.map(r => {
+        const medal = r.rank === 1 ? "🥇" : r.rank === 2 ? "🥈" : r.rank === 3 ? "🥉" : `#${r.rank}`;
+        const isMe = state.currentPlayer && state.currentPlayer.playerId === r.playerId;
+        return `
+          <tr class="${isMe ? "bg-lab-50/80" : "hover:bg-slate-50"}">
+            <td class="py-3 px-3 font-extrabold text-slate-900 whitespace-nowrap">${medal}</td>
+            <td class="py-3 px-3 font-bold text-slate-900">
+              ${escapeHtml(r.nickname)}
+              ${isMe ? '<span class="ml-1.5 text-[10px] font-bold px-1.5 py-0.5 rounded bg-lab-200 text-lab-900">Bạn</span>' : ""}
+            </td>
+            <td class="py-3 px-3 text-slate-600 font-medium">${r.role === "student" ? escapeHtml(r.className) : "Khách tự do"}</td>
+            <td class="py-3 px-3 text-right font-extrabold text-lab-700">${r.bestAttempt.score}</td>
+            <td class="py-3 px-3 text-right font-mono text-slate-700">${formatTimeMs(r.bestAttempt.timeMs)}</td>
+            <td class="py-3 px-3 text-right text-slate-600">${r.firstAttempt.score}</td>
+            <td class="py-3 px-3 text-right text-slate-500">${r.attemptsCount || 1}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    /* =====================================================================
+       9. TRANG GIÁO VIÊN (XÁC THỰC, THỐNG KÊ, DANH SÁCH LỚP, XUẤT CSV UTF-8 BOM)
+       ===================================================================== */
+    function updateTeacherAuthUI() {
+      const label = document.getElementById("teacher-pin-label");
+      const submitBtn = document.getElementById("teacher-auth-submit");
+      const input = document.getElementById("teacher-pin-input");
+      input.value = "";
+      document.getElementById("teacher-auth-error").classList.add("hidden");
+
+      if (!state.teacherPin) {
+        label.textContent = "Thiết lập mã PIN quản trị cho phiên này (≥ 4 ký tự)";
+        submitBtn.textContent = "Thiết lập & Vào trang Giáo viên";
+      } else {
+        label.textContent = "Nhập mã PIN quản trị đã thiết lập để mở khóa";
+        submitBtn.textContent = "Đăng nhập Giáo viên";
+      }
+    }
+
+    function renderTeacherDashboard() {
+      const tab = state.activeTeacherTab;
+      document.querySelectorAll(".t-tab").forEach(btn => {
+        const isActive = btn.dataset.tTab === tab;
+        if (isActive) {
+          btn.className = "t-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-lab-600 text-white shadow-xs transition";
+        } else if (btn.dataset.tTab === "GUEST") {
+          btn.className = "t-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-50 border border-amber-200 text-amber-800 hover:bg-amber-100 transition";
+        } else {
+          btn.className = "t-tab px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-lab-50 transition";
+        }
+      });
+
+      const records = getFilteredRecords(tab);
+      const count = records.length;
+
+      // KPI 1: Số người tham gia & tỉ lệ sĩ số
+      let classTotal = null;
+      if (tab === "ALL_CLASSES") classTotal = TOTAL_STUDENTS_4_CLASSES;
+      else if (CLASS_SIZES[tab]) classTotal = CLASS_SIZES[tab];
+
+      document.getElementById("kpi-participants").textContent =
+        classTotal ? `${count} / ${classTotal}` : `${count}`;
+      document.getElementById("kpi-rate").textContent =
+        classTotal ? `Tỉ lệ tham gia: ${((count / classTotal) * 100).toFixed(1)}%` : "Khách tự do (tách riêng sĩ số)";
+
+      // KPI 2, 3, 4: Điểm trung bình lần đầu, min/max, thời gian
+      if (count === 0) {
+        document.getElementById("kpi-avg-first").textContent = "—";
+        document.getElementById("kpi-minmax").textContent = "—";
+        document.getElementById("kpi-best-max").textContent = "Tốt nhất cao nhất: —";
+        document.getElementById("kpi-avg-time").textContent = "—";
+        document.getElementById("kpi-min-time").textContent = "Nhanh nhất: —";
+      } else {
+        const firstScores = records.map(r => r.firstAttempt.score);
+        const bestScores = records.map(r => r.bestAttempt.score);
+        const firstTimes = records.map(r => r.firstAttempt.timeMs);
+
+        const avgFirst = firstScores.reduce((a, b) => a + b, 0) / count;
+        const minFirst = Math.min(...firstScores);
+        const maxFirst = Math.max(...firstScores);
+        const maxBest = Math.max(...bestScores);
+        const avgTime = firstTimes.reduce((a, b) => a + b, 0) / count;
+        const minTime = Math.min(...firstTimes);
+
+        document.getElementById("kpi-avg-first").textContent = avgFirst.toFixed(1);
+        document.getElementById("kpi-minmax").textContent = `${minFirst} / ${maxFirst}`;
+        document.getElementById("kpi-best-max").textContent = `Tốt nhất cao nhất: ${maxBest}`;
+        document.getElementById("kpi-avg-time").textContent = formatTimeMs(avgTime);
+        document.getElementById("kpi-min-time").textContent = `Nhanh nhất (lần đầu): ${formatTimeMs(minTime)}`;
+      }
+
+      // Biểu đồ phân bố điểm lần đầu (mốc 0, 10, ..., 100)
+      const distEl = document.getElementById("chart-score-dist");
+      const buckets = {};
+      for (let s = 100; s >= 0; s -= 10) buckets[s] = 0;
+      records.forEach(r => {
+        const s = Math.round(r.firstAttempt.score / 10) * 10;
+        if (buckets[s] !== undefined) buckets[s]++;
+      });
+      const maxBucket = Math.max(1, ...Object.values(buckets));
+      distEl.innerHTML = Object.keys(buckets)
+        .map(Number)
+        .sort((a, b) => b - a)
+        .map(scoreKey => {
+          const c = buckets[scoreKey];
+          const pctWidth = count > 0 ? (c / maxBucket) * 100 : 0;
+          return `
+            <div class="flex items-center gap-2">
+              <div class="w-10 text-right font-bold text-slate-600">${scoreKey}đ</div>
+              <div class="flex-1 h-4 bg-slate-100 rounded-full overflow-hidden">
+                <div class="h-full bg-lab-500 rounded-full transition-all" style="width: ${pctWidth}%"></div>
+              </div>
+              <div class="w-12 text-right font-semibold text-slate-700">${c} người</div>
+            </div>
+          `;
+        }).join("");
+
+      // Tỉ lệ đúng lần đầu của từng cặp (10 cặp)
+      const accEl = document.getElementById("chart-pair-accuracy");
+      accEl.innerHTML = PAIRS_BANK.map(pair => {
+        let correctCount = 0;
+        records.forEach(r => {
+          if (r.firstAttempt && r.firstAttempt.pairResults && r.firstAttempt.pairResults[pair.id] === true) {
+            correctCount++;
+          }
+        });
+        const pct = count > 0 ? Math.round((correctCount / count) * 100) : 0;
+        const barColor = pct >= 80 ? "bg-emerald-500" : pct >= 50 ? "bg-amber-400" : "bg-rose-500";
+        return `
+          <div>
+            <div class="flex justify-between gap-2 mb-0.5">
+              <span class="font-semibold text-slate-800 truncate" title="${escapeHtml(pair.a)}">${pair.id}. ${escapeHtml(pair.a)}</span>
+              <span class="font-bold text-slate-700 shrink-0">${count > 0 ? `${pct}% (${correctCount}/${count})` : "—"}</span>
+            </div>
+            <div class="h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div class="h-full ${count > 0 ? barColor : "bg-slate-200"} rounded-full transition-all" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      // Khu vực quản lý danh sách lớp & người chưa tham gia
+      const isSingleClass = Boolean(CLASS_SIZES[tab]);
+      const rosterEditorWrap = document.getElementById("roster-editor-wrap");
+      const rosterHint = document.getElementById("roster-select-hint");
+
+      if (isSingleClass) {
+        rosterEditorWrap.classList.remove("hidden");
+        rosterHint.classList.add("hidden");
+        document.getElementById("roster-class-label").textContent = tab;
+
+        const savedRoster = state.rosters[tab] || [];
+        document.getElementById("roster-textarea").value = savedRoster.join("\n");
+
+        const missingListEl = document.getElementById("missing-students-list");
+        const missingCountEl = document.getElementById("missing-count");
+        const totalInfoEl = document.getElementById("roster-total-info");
+
+        if (savedRoster.length === 0) {
+          missingCountEl.textContent = "0";
+          totalInfoEl.textContent = "Chưa có danh sách";
+          missingListEl.innerHTML = '<p class="text-slate-500 italic">Chỉ liệt kê người chưa tham gia khi đã nhập danh sách lớp.</p>';
+        } else {
+          const participatedKeys = new Set(records.map(r => normalizeComparisonKey(r.fullName)));
+          const missing = savedRoster.filter(name => !participatedKeys.has(normalizeComparisonKey(name)));
+
+          missingCountEl.textContent = String(missing.length);
+          totalInfoEl.textContent = `Đã nhập ${savedRoster.length} tên`;
+
+          if (missing.length === 0) {
+            missingListEl.innerHTML = '<p class="text-emerald-700 font-semibold">Tất cả học sinh trong danh sách đã tham gia!</p>';
+          } else {
+            missingListEl.innerHTML = missing
+              .map((name, i) => `<div class="px-2 py-1 bg-white rounded border border-slate-200">${i + 1}. ${escapeHtml(name)}</div>`)
+              .join("");
+          }
+        }
+      } else {
+        rosterEditorWrap.classList.add("hidden");
+        rosterHint.classList.remove("hidden");
+      }
+
+      // Bảng chi tiết (Hiển thị Họ tên đầy đủ + ID nội bộ)
+      const tbody = document.getElementById("teacher-table-body");
+      const emptyEl = document.getElementById("teacher-table-empty");
+      const ranked = rankRecordsByBest(records);
+
+      if (ranked.length === 0) {
+        tbody.innerHTML = "";
+        emptyEl.classList.remove("hidden");
+      } else {
+        emptyEl.classList.add("hidden");
+        tbody.innerHTML = ranked.map(r => `
+          <tr class="hover:bg-slate-50">
+            <td class="py-2.5 px-3 font-mono text-xs text-slate-500">${escapeHtml(r.playerId)}</td>
+            <td class="py-2.5 px-3 font-bold text-slate-900">${escapeHtml(r.fullName)}</td>
+            <td class="py-2.5 px-3 text-slate-700">${escapeHtml(r.nickname)}</td>
+            <td class="py-2.5 px-3 text-slate-600">${r.role === "student" ? escapeHtml(r.className) : "Khách tự do"}</td>
+            <td class="py-2.5 px-3 text-right font-medium text-slate-800">${r.firstAttempt.score}đ / <span class="font-mono">${formatTimeMs(r.firstAttempt.timeMs)}</span></td>
+            <td class="py-2.5 px-3 text-right font-bold text-lab-700">${r.bestAttempt.score}đ / <span class="font-mono">${formatTimeMs(r.bestAttempt.timeMs)}</span></td>
+            <td class="py-2.5 px-3 text-right text-slate-600">${r.attemptsCount || 1}</td>
+          </tr>
+        `).join("");
+      }
+    }
+
+    function exportCurrentTeacherTabToCSV() {
+      const tab = state.activeTeacherTab;
+      const records = rankRecordsByBest(getFilteredRecords(tab));
+      if (records.length === 0) {
+        showToast("Chưa có dữ liệu trong nhóm đang chọn để xuất CSV.", "error");
+        return;
+      }
+
+      const headers = [
+        "Hạng tốt nhất",
+        "ID nội bộ",
+        "Họ tên đầy đủ",
+        "Biệt danh công khai",
+        "Vai trò",
+        "Lớp",
+        "Điểm lần đầu",
+        "Thời gian lần đầu (giây)",
+        "Điểm tốt nhất",
+        "Thời gian tốt nhất (giây)",
+        "Số lượt chơi",
+        "Cập nhật lúc"
+      ];
+
+      const csvEscape = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+
+      const rows = records.map(r => [
+        r.rank,
+        r.playerId,
+        r.fullName,
+        r.nickname,
+        r.role === "student" ? "Học sinh" : "Khách tự do",
+        r.role === "student" ? r.className : "",
+        r.firstAttempt.score,
+        (r.firstAttempt.timeMs / 1000).toFixed(1),
+        r.bestAttempt.score,
+        (r.bestAttempt.timeMs / 1000).toFixed(1),
+        r.attemptsCount || 1,
+        r.updatedAt || ""
+      ].map(csvEscape).join(","));
+
+      // UTF-8 BOM (\uFEFF) để Excel hiển thị tiếng Việt chuẩn
+      const csvContent = "\uFEFF" + [headers.map(csvEscape).join(","), ...rows].join("\r\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `BioLab_Bai11_${tab}_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(`Đã xuất file CSV (${tab}) định dạng UTF-8 BOM!`, "success");
+    }
+
+    /* =====================================================================
+       10. GẮN SỰ KIỆN GIAO DIỆN
+       ===================================================================== */
+    function bindEvents() {
+      // Nút bật/tắt âm thanh
+      document.getElementById("btn-sound-toggle").addEventListener("click", () => {
+        state.soundEnabled = !state.soundEnabled;
+        document.getElementById("sound-icon").textContent = state.soundEnabled ? "🔊" : "🔇";
+        document.getElementById("sound-label").textContent = state.soundEnabled ? "Âm thanh" : "Đã tắt";
+      });
+
+      // Điều hướng header
+      document.getElementById("btn-nav-play").addEventListener("click", () => {
+        if (state.game.active) switchView("game");
+        else switchView("lobby");
+      });
+      document.getElementById("btn-nav-leaderboard").addEventListener("click", () => switchView("leaderboard"));
+      document.getElementById("btn-nav-teacher").addEventListener("click", () => switchView("teacher"));
+
+      // Chọn vai trò Học sinh / Khách
+      const tabStudent = document.getElementById("tab-role-student");
+      const tabGuest = document.getElementById("tab-role-guest");
+      const studentFields = document.getElementById("student-fields");
+      const guestFields = document.getElementById("guest-fields");
+
+      tabStudent.addEventListener("click", () => {
+        state.currentRole = "student";
+        tabStudent.className = "py-2.5 px-3 rounded-lg text-sm font-bold bg-white text-lab-700 shadow-sm transition";
+        tabStudent.setAttribute("aria-selected", "true");
+        tabGuest.className = "py-2.5 px-3 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition";
+        tabGuest.setAttribute("aria-selected", "false");
+        studentFields.classList.remove("hidden");
+        guestFields.classList.add("hidden");
+        document.getElementById("lobby-error").classList.add("hidden");
+      });
+
+      tabGuest.addEventListener("click", () => {
+        state.currentRole = "guest";
+        tabGuest.className = "py-2.5 px-3 rounded-lg text-sm font-bold bg-white text-lab-700 shadow-sm transition";
+        tabGuest.setAttribute("aria-selected", "true");
+        tabStudent.className = "py-2.5 px-3 rounded-lg text-sm font-semibold text-slate-600 hover:text-slate-900 transition";
+        tabStudent.setAttribute("aria-selected", "false");
+        guestFields.classList.remove("hidden");
+        studentFields.classList.add("hidden");
+        document.getElementById("lobby-error").classList.add("hidden");
+      });
+
+      // Chọn lớp học
+      document.querySelectorAll(".class-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.selectedClass = btn.dataset.class;
+          document.querySelectorAll(".class-btn").forEach(b => {
+            const active = b.dataset.class === state.selectedClass;
+            b.className = active
+              ? "class-btn py-3 px-3 rounded-xl border-2 border-lab-600 bg-lab-50 text-center ring-2 ring-lab-200 transition"
+              : "class-btn py-3 px-3 rounded-xl border-2 border-slate-200 hover:border-lab-400 text-center transition";
+          });
+        });
+      });
+
+      // Submit form bắt đầu chơi
+      document.getElementById("player-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const errBox = document.getElementById("lobby-error");
+        errBox.classList.add("hidden");
+
+        if (state.currentRole === "student") {
+          const rawName = document.getElementById("input-fullname").value;
+          const fullName = normalizeFullName(rawName);
+          const customNick = document.getElementById("input-student-nickname").value.trim();
+
+          if (fullName.length < 3 || !fullName.includes(" ")) {
+            errBox.textContent = "Vui lòng nhập đầy đủ họ và tên (ít nhất 2 từ).";
+            errBox.classList.remove("hidden");
+            return;
+          }
+          if (!state.selectedClass) {
+            errBox.textContent = "Vui lòng chọn lớp học của bạn (11A3, 11A4, 11A5 hoặc 11A6).";
+            errBox.classList.remove("hidden");
+            return;
+          }
+
+          // Nếu cùng người chơi hiện tại vừa chơi xong thì giữ nguyên ID nội bộ để cộng dồn lượt & cập nhật tốt nhất
+          const reuseSamePlayer =
+            state.currentPlayer &&
+            state.currentPlayer.role === "student" &&
+            state.currentPlayer.fullName === fullName &&
+            state.currentPlayer.className === state.selectedClass;
+
+          state.currentPlayer = {
+            playerId: reuseSamePlayer ? state.currentPlayer.playerId : generateInternalId(),
+            role: "student",
+            fullName,
+            nickname: customNick || (reuseSamePlayer ? state.currentPlayer.nickname : generateSafeNickname("student", state.selectedClass)),
+            className: state.selectedClass
+          };
+        } else {
+          const guestName = document.getElementById("input-guest-name").value.trim();
+          if (guestName.length < 2) {
+            errBox.textContent = "Vui lòng nhập tên hoặc biệt danh (tối thiểu 2 ký tự).";
+            errBox.classList.remove("hidden");
+            return;
+          }
+          const reuseSameGuest =
+            state.currentPlayer &&
+            state.currentPlayer.role === "guest" &&
+            state.currentPlayer.nickname === guestName;
+
+          state.currentPlayer = {
+            playerId: reuseSameGuest ? state.currentPlayer.playerId : generateInternalId(),
+            role: "guest",
+            fullName: guestName,
+            nickname: guestName,
+            className: ""
+          };
+        }
+
+        startNewGame();
+      });
+
+      // Nút chuyển sang Vòng 2 ngay lập tức
+      document.getElementById("btn-next-round").addEventListener("click", () => {
+        clearTimeout(state.game.nextRoundTimeout);
+        if (state.game.active && state.game.currentRoundIndex === 0) {
+          loadRound(1);
+        }
+      });
+
+      // Nút chơi lại trong màn hình game
+      document.getElementById("btn-game-restart").addEventListener("click", () => {
+        openConfirmModal(
+          "Chơi lại từ đầu?",
+          "Tiến độ và đồng hồ của lượt hiện tại sẽ được đặt lại về 0.",
+          () => startNewGame()
+        );
+      });
+
+      // Màn hình kết quả
+      document.getElementById("btn-result-replay").addEventListener("click", () => startNewGame());
+      document.getElementById("btn-result-leaderboard").addEventListener("click", () => switchView("leaderboard"));
+      document.getElementById("btn-result-switch").addEventListener("click", () => {
+        state.currentPlayer = null;
+        document.getElementById("input-fullname").value = "";
+        document.getElementById("input-student-nickname").value = "";
+        document.getElementById("input-guest-name").value = "";
+        switchView("lobby");
+      });
+
+      // Bảng xếp hạng
+      document.getElementById("btn-lb-back").addEventListener("click", () => {
+        if (state.game.active) switchView("game");
+        else switchView("lobby");
+      });
+      document.querySelectorAll(".lb-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeLbTab = btn.dataset.lbTab;
+          renderLeaderboard();
+        });
+      });
+
+      // Xác thực Giáo viên
+      document.getElementById("teacher-auth-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const pin = document.getElementById("teacher-pin-input").value.trim();
+        const err = document.getElementById("teacher-auth-error");
+        err.classList.add("hidden");
+
+        if (pin.length < 4) {
+          err.textContent = "Mã PIN cần có ít nhất 4 ký tự.";
+          err.classList.remove("hidden");
+          return;
+        }
+
+        if (!state.teacherPin) {
+          state.teacherPin = pin;
+          state.teacherUnlocked = true;
+          showToast("Đã thiết lập mã PIN quản trị cho phiên này.", "success");
+          switchView("teacher");
+        } else if (pin === state.teacherPin) {
+          state.teacherUnlocked = true;
+          switchView("teacher");
+        } else {
+          err.textContent = "Mã PIN không chính xác.";
+          err.classList.remove("hidden");
+        }
+      });
+
+      document.getElementById("btn-teacher-lock").addEventListener("click", () => {
+        state.teacherUnlocked = false;
+        switchView("teacher");
+      });
+
+      document.querySelectorAll(".t-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.activeTeacherTab = btn.dataset.tTab;
+          renderTeacherDashboard();
+        });
+      });
+
+      document.getElementById("btn-export-csv").addEventListener("click", exportCurrentTeacherTabToCSV);
+
+      // Lưu & xóa danh sách lớp
+      document.getElementById("btn-save-roster").addEventListener("click", async () => {
+        const cls = state.activeTeacherTab;
+        if (!CLASS_SIZES[cls]) return;
+        const lines = document.getElementById("roster-textarea").value
+          .split(/\r?\n/)
+          .map(normalizeFullName)
+          .filter(Boolean);
+        await saveClassRoster(cls, lines);
+        renderTeacherDashboard();
+        showToast(`Đã lưu danh sách lớp ${cls} (${lines.length} học sinh).`, "success");
+      });
+
+      document.getElementById("btn-clear-roster").addEventListener("click", () => {
+        const cls = state.activeTeacherTab;
+        if (!CLASS_SIZES[cls]) return;
+        openConfirmModal(
+          `Xóa danh sách lớp ${cls}?`,
+          "Hệ thống sẽ ngừng liệt kê học sinh chưa tham gia của lớp này cho đến khi bạn nhập lại danh sách.",
+          async () => {
+            await saveClassRoster(cls, []);
+            renderTeacherDashboard();
+            showToast(`Đã xóa danh sách lớp ${cls}.`);
+          }
+        );
+      });
+
+      // Modal xác nhận
+      document.getElementById("modal-cancel").addEventListener("click", closeConfirmModal);
+      document.getElementById("modal-confirm").addEventListener("click", () => {
+        const cb = modalConfirmCallback;
+        closeConfirmModal();
+        if (cb) cb();
+      });
+
+      // Vẽ lại đường nối SVG khi thay đổi kích thước màn hình
+      window.addEventListener("resize", () => {
+        if (!document.getElementById("view-game").classList.contains("hidden")) {
+          requestAnimationFrame(drawConnections);
+        }
+      });
+    }
+
+    // Khởi chạy khi tải trang
+    window.addEventListener("DOMContentLoaded", () => {
+      bindEvents();
+      initDataLayer();
+    });
+  </script>
+</body>
+</html>

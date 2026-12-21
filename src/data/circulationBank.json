@@ -1,0 +1,420 @@
+{
+  "multiple": [
+    {
+      "id": "mc-1",
+      "type": "multiple",
+      "sourceNumber": 1,
+      "question": "Hệ tuần hoàn của động vật cấu tạo từ các bộ phận sau:",
+      "options": [
+        "dịch tuần hoàn, tim và hệ thống mạch máu.",
+        "động mạch, mao mạch và tĩnh mạch.",
+        "tâm nhĩ, tâm thất, buồng tim và van tim.",
+        "nút xoang nhĩ, nút nhĩ thất, bó His và mạng lưới Purkinje."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-24",
+      "type": "multiple",
+      "sourceNumber": 24,
+      "question": "Động mạch gồm các:",
+      "options": [
+        "mạch máu từ nhỏ đến lớn, có chức năng đưa máu từ các cơ quan về tim.",
+        "mạch máu từ nhỏ đến lớn, có chức năng đưa máu từ tim đến các cơ quan.",
+        "mạch máu từ lớn đến nhỏ, có chức năng đưa máu từ tim đến các cơ quan.",
+        "mạch máu từ lớn đến nhỏ, có chức năng đưa máu từ các cơ quan về tim."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-26",
+      "type": "multiple",
+      "sourceNumber": 26,
+      "question": "Tĩnh mạch gồm các:",
+      "options": [
+        "mạch máu từ nhỏ đến lớn, có chức năng đưa máu từ các cơ quan về tim.",
+        "mạch máu từ nhỏ đến lớn, có chức năng đưa máu từ tim đến các cơ quan.",
+        "mạch máu từ lớn đến nhỏ, có chức năng đưa máu từ tim đến các cơ quan.",
+        "mạch máu từ lớn đến nhỏ, có chức năng đưa máu từ các cơ quan về tim."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-27",
+      "type": "multiple",
+      "sourceNumber": 27,
+      "question": "Mao mạch nối:",
+      "options": [
+        "động mạch lớn nhất với tĩnh mạch lớn nhất, có chức năng đưa máu từ tim đến các cơ quan và từ các cơ quan về tim.",
+        "động mạch nhỏ nhất với tĩnh mạch nhỏ nhất, có chức năng đưa máu từ tim đến các cơ quan và từ các cơ quan về tim.",
+        "động mạch lớn nhất với tĩnh mạch lớn nhất, là nơi thực hiện trao đổi chất giữa máu và tế bào cơ thể.",
+        "động mạch nhỏ nhất với tĩnh mạch nhỏ nhất, là nơi thực hiện trao đổi chất giữa máu và tế bào cơ thể."
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-29",
+      "type": "multiple",
+      "sourceNumber": 29,
+      "question": "Hệ tuần hoàn có chức năng:",
+      "options": [
+        "hút và đẩy máu chảy trong hệ thống mạch máu, đảm bảo các hoạt động sống của cơ thể.",
+        "vận chuyển các chất từ bộ phận này đến bộ phận khác, đảm bảo các hoạt động sống của cơ thể.",
+        "hút và đẩy máu chảy trong hệ thống mạch máu, nhận máu từ tĩnh mạch và đưa máu xuống tâm thất.",
+        "vận chuyển các chất từ bộ phận này đến bộ phận khác, nhận máu từ tĩnh mạch và đưa máu xuống tâm thất."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-30",
+      "type": "multiple",
+      "sourceNumber": 30,
+      "question": "Hệ tuần hoàn gồm các dạng:",
+      "options": [
+        "hệ tuần hoàn đơn và hệ tuần hoàn kép.",
+        "hệ tuần hoàn hở và hệ tuần hoàn kín.",
+        "hệ tuần hoàn đơn và hệ tuần hoàn kín.",
+        "hệ tuần hoàn hở và hệ tuần hoàn kép."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-31",
+      "type": "multiple",
+      "sourceNumber": 31,
+      "question": "Hệ tuần hoàn hở có ở đa số động vật thuộc ngành:",
+      "options": [
+        "Lưỡng cư.",
+        "Bò sát.",
+        "Giun đốt.",
+        "Chân khớp."
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-32",
+      "type": "multiple",
+      "sourceNumber": 32,
+      "question": "Trong hệ tuần hoàn hở, máu chảy trong động mạch dưới ………(1)………, tim thu hồi máu ………(2)……… Các cụm từ còn thiếu điền vào chỗ trống là:",
+      "options": [
+        "(1) áp lực thấp nên tốc độ máu chảy chậm, (2) chậm.",
+        "(1) áp lực cao hoặc trung bình nên tốc độ máu chảy nhanh, (2) nhanh.",
+        "(1) áp lực thấp nên tốc độ máu chảy nhanh, (2) nhanh.",
+        "(1) áp lực cao hoặc trung bình nên tốc độ máu chảy chậm, (2) chậm."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-33",
+      "type": "multiple",
+      "sourceNumber": 33,
+      "question": "“Tim bơm máu vào động mạch với áp lực thấp, máu chảy vào khoang cơ thể trộn lẫn với dịch mô tạo thành hỗn hợp máu dịch mô, gọi chung là máu”. Đây là một đặc điểm của:",
+      "options": [
+        "Hệ tuần hoàn kín.",
+        "Hệ tuần hoàn hở.",
+        "Hệ tuần hoàn đơn.",
+        "Hệ tuần hoàn kép."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-34",
+      "type": "multiple",
+      "sourceNumber": 34,
+      "question": "Trong các nhận định sau, có bao nhiêu nhận định đúng về hệ tuần hoàn hở? (1) Tim bơm máu vào động mạch với áp lực mạnh, máu chảy liên tục từ động mạch qua mao mạch, tĩnh mạch và về tim. (2) Máu trao đổi chất trực tiếp với tế bào cơ thể sau đó trở về tim theo các ống góp. (3) Máu chảy trong động mạch dưới áp lực cao hoặc trung bình nên tốc độ máu chảy nhanh, tim thu hồi máu nhanh. (4) Hệ tuần hoàn hở có thể là hệ tuần hoàn đơn hoặc hệ tuần hoàn kép.",
+      "options": [
+        "1.",
+        "2.",
+        "3.",
+        "4."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-35",
+      "type": "multiple",
+      "sourceNumber": 35,
+      "question": "“Máu trao đổi chất với tế bào thông qua dịch mô”. Đây không phải là đặc điểm của:",
+      "options": [
+        "Hệ tuần hoàn kín.",
+        "Hệ tuần hoàn hở",
+        "Hệ tuần hoàn đơn.",
+        "Hệ tuần hoàn kép."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-36",
+      "type": "multiple",
+      "sourceNumber": 36,
+      "question": "Trong hệ tuần hoàn kín, máu chảy trong động mạch dưới ………(1)………, tim thu hồi máu ………(2)……… Các cụm từ còn thiếu điền vào chỗ trống là:",
+      "options": [
+        "(1) áp lực thấp nên tốc độ máu chảy chậm, (2) chậm.",
+        "(1) áp lực cao hoặc trung bình nên tốc độ máu chảy nhanh, (2) nhanh.",
+        "(1) áp lực thấp nên tốc độ máu chảy nhanh, (2) nhanh.",
+        "(1) áp lực cao hoặc trung bình nên tốc độ máu chảy chậm, (2) chậm."
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-37",
+      "type": "multiple",
+      "sourceNumber": 37,
+      "question": "Trong các nhận định sau đây, có bao nhiêu nhận định đúng? (1) Trong hệ tuần hoàn kín, tim bơm máu vào động mạch với áp lực mạnh, máu chảy liên tục từ động mạch qua mao mạch, tĩnh mạch và về tim. (2) Trong hệ tuần hoàn đơn, máu trao đổi chất trực tiếp với tế bào cơ thể sau đó trở về tim theo các ống góp. (3) Trong hệ tuần hoàn kép, máu chảy trong động mạch dưới áp lực cao hoặc trung bình nên tốc độ máu chảy nhanh, tim thu hồi máu nhanh. (4) Hệ tuần hoàn kín có thể là hệ tuần hoàn đơn hoặc hệ tuần hoàn kép.",
+      "options": [
+        "1.",
+        "2.",
+        "3.",
+        "4."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-38",
+      "type": "multiple",
+      "sourceNumber": 38,
+      "question": "Hệ tuần hoàn kép có ở các ngành sau đây, ngoại trừ:",
+      "options": [
+        "Lưỡng cư.",
+        "Bò sát.",
+        "Giun đốt.",
+        "Chim."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-39",
+      "type": "multiple",
+      "sourceNumber": 39,
+      "question": "Hệ tuần hoàn đơn có ở:",
+      "options": [
+        "Cá xương.",
+        "Chân khớp.",
+        "Lưỡng cư.",
+        "Chim."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-41",
+      "type": "multiple",
+      "sourceNumber": 41,
+      "question": "Tim người có 4 buồng (ngăn), hai buồng ………(1)……… gọi là tâm nhĩ, hai buồng ………(2)……… gọi là tâm thất. Các cụm từ còn thiếu điền vào chỗ trống là:",
+      "options": [
+        "(1) nhỏ có chức năng chức năng bơm máu ra khỏi tim, (2) lớn có chức năng thu nhận máu từ tĩnh mạch vào tim",
+        "(1) nhỏ có chức năng thu nhận máu từ tĩnh mạch vào tim, (2) lớn có chức năng bơm máu ra khỏi tim",
+        "(1) lớn có chức năng chức năng bơm máu ra khỏi tim, (2) nhỏ có chức năng thu nhận máu từ tĩnh mạch vào tim",
+        "(1) lớn có chức năng thu nhận máu từ tĩnh mạch vào tim, (2) nhỏ có chức năng bơm máu ra khỏi tim"
+      ],
+      "answer": 1
+    },
+    {
+      "id": "mc-42",
+      "type": "multiple",
+      "sourceNumber": 42,
+      "question": "Trong các nhận định sau, có bao nhiêu nhận định đúng? (1) Khi van ba lá và hai lá mở, máu chảy từ hai tâm nhĩ vào hai tâm thất. (2) Khi van động mạch phổi mở, máu từ tâm thất phải vào động mạch phổi. (3) Khi van động mạch chủ mở, máu từ tâm thất trái vào động mạch chủ. (4) Van tim cho máu đi theo một chiều.",
+      "options": [
+        "1.",
+        "2.",
+        "3.",
+        "4."
+      ],
+      "answer": 3
+    },
+    {
+      "id": "mc-43",
+      "type": "multiple",
+      "sourceNumber": 43,
+      "question": "Tim bị cắt rời khỏi cơ thể vẫn có thể co dãn nhịp nhàng thêm một thời gian nếu được cung cấp đủ:",
+      "options": [
+        "chất dinh dưỡng, O2 và nhiệt độ thích hợp.",
+        "chất dinh dưỡng, O2 và kích thích xung điện.",
+        "O2, nhiệt độ thích hợp và kích thích xung điện.",
+        "chất dinh dưỡng và nhiệt độ thích hợp."
+      ],
+      "answer": 0
+    },
+    {
+      "id": "mc-44",
+      "type": "multiple",
+      "sourceNumber": 44,
+      "question": "Bộ phận phát xung điện trong hệ dẫn truyền tim là:",
+      "options": [
+        "mạng Purkinje.",
+        "bó His.",
+        "nút xoang nhĩ.",
+        "nút nhĩ thất."
+      ],
+      "answer": 2
+    },
+    {
+      "id": "mc-45",
+      "type": "multiple",
+      "sourceNumber": 45,
+      "question": "Trong các nhận định dưới đây, có bao nhiêu nhận định sai về hệ dẫn truyền tim? (1) Hệ dẫn truyền tim gồm: nút xoang nhĩ, nút nhĩ thất, bó His và mạng Purkinje. (2) Nút nhĩ thất tự động phát xung điện, cứ sau một khoảng thời gian nhất định, nút nhĩ thất lại phát xung điện. (3) Nút nhĩ thất phát xung điện lan ra khắp cơ tâm thất làm 2 tâm thất co. (4) Sau khi tâm thất co, xung điện lan đến nút xoang nhĩ, bó His rồi theo mạng lưới Purkinje lan ra khắp cơ tâm nhĩ làm 2 tâm nhĩ co.",
+      "options": [
+        "1.",
+        "2.",
+        "3.",
+        "4."
+      ],
+      "answer": 2
+    }
+  ],
+  "truefalse": [
+    {
+      "id": "tf-1",
+      "type": "truefalse",
+      "sourceNumber": 1,
+      "question": "Mỗi nhận định sau là đúng hay sai khi nói về hệ tuần hoàn hở?",
+      "statements": [
+        {
+          "text": "Hệ tuần hoàn hở có ở các loài động vật thuộc nhóm côn trùng, thân mềm.",
+          "answer": true
+        },
+        {
+          "text": "Hệ tuần hoàn hở có hệ thống mao mạch nối động mạch với tĩnh mạch.",
+          "answer": false
+        },
+        {
+          "text": "Máu tiếp xúc trực tiếp với tế bào.",
+          "answer": true
+        },
+        {
+          "text": "Máu chảy với áp lực thấp.",
+          "answer": true
+        }
+      ]
+    },
+    {
+      "id": "tf-2",
+      "type": "truefalse",
+      "sourceNumber": 2,
+      "question": "Khi nói về hoạt động của tim, mỗi mệnh đề sau là đúng hay sai?",
+      "statements": [
+        {
+          "text": "Ở hầu hết các loài động vật, nhịp tim tỉ lệ thuận với khối lượng cơ thể.",
+          "answer": false
+        },
+        {
+          "text": "Chu kì hoạt động của tim gồm 3 pha là co tâm nhĩ, co tâm thất và dãn chung.",
+          "answer": true
+        },
+        {
+          "text": "Tim hoạt động suốt đời không mỏi vì ở tim có hệ dẫn truyền tự động phát nhịp.",
+          "answer": false
+        },
+        {
+          "text": "Do một nửa chu kì hoạt động của tim là pha dãn chung, vì vậy tim có thê hoạt động suốt đời mà không mỏi.",
+          "answer": true
+        }
+      ]
+    },
+    {
+      "id": "tf-4",
+      "type": "truefalse",
+      "sourceNumber": 4,
+      "question": "Mỗi nhận định sau là đúng hay sai khi nói về đặc điểm của hồng cầu người?",
+      "statements": [
+        {
+          "text": "Nhân cua Hemoglobin là nguyên tố đồng (Cu).",
+          "answer": false
+        },
+        {
+          "text": "Chứa Hemoglobin để vận chuyển oxi.",
+          "answer": true
+        },
+        {
+          "text": "Lõm hai mặt để giảm thể tích.",
+          "answer": true
+        },
+        {
+          "text": "Không có nhân tế bào.",
+          "answer": true
+        }
+      ]
+    },
+    {
+      "id": "tf-5",
+      "type": "truefalse",
+      "sourceNumber": 5,
+      "question": "Khi nói về hệ tuần hoàn kép và hệ tuần hoàn đơn, phát biểu nào đúng, phát biểu nào sai?",
+      "statements": [
+        {
+          "text": "Hệ tuần hoàn đơn có ở tất cả các động vật ở nước, còn hệ tuần hoàn kép có ớ động vật ở cạn.",
+          "answer": false
+        },
+        {
+          "text": "Áp lực máu, vận tốc máu trong hệ tuần hoàn kép thường cao hơn trong hệ tuần hoàn đơn.",
+          "answer": true
+        },
+        {
+          "text": "Hệ tuần hoàn đơn tim có 2 ngăn còn hệ tuần hoàn kép tim có 4 ngăn.",
+          "answer": false
+        },
+        {
+          "text": "Hệ tuần hoàn đơn có 1 tim còn hệ tuần hoàn kép có 2 tim.",
+          "answer": false
+        }
+      ]
+    }
+  ],
+  "short": [
+    {
+      "id": "short-1",
+      "type": "short",
+      "sourceNumber": 1,
+      "question": "Cho các nhóm động vật: lưỡng cư, bò sát, sâu bọ, cá, thú, giun đất, chim và ếch nhái. Có bao nhiêu nhóm động vật có hệ tuần hoàn kép?",
+      "answer": "3"
+    },
+    {
+      "id": "short-2",
+      "type": "short",
+      "sourceNumber": 2,
+      "question": "Cho các nhóm động vật: giun tròn, giun đất, côn trùng, lưỡng cư, bò sát, giáp sát và ruột khoang. Có bao nhiêu nhóm động vật có hệ tuần hoàn hở?",
+      "answer": "2"
+    },
+    {
+      "id": "short-3",
+      "type": "short",
+      "sourceNumber": 3,
+      "question": "Cho các nhóm động vật: mực ống, bạch tuộc, thân mềm, giun đốt, chân khớp và động vật có xương sống. Có bao nhiêu nhóm động vật có hệ tuần hoàn kín?",
+      "answer": "4"
+    },
+    {
+      "id": "short-4",
+      "type": "short",
+      "sourceNumber": 4,
+      "question": "Cho các nhóm động vật: cá xương, lưỡng cư, thú, bò sát và chim. Có bao nhiêu nhóm động vật kể trên không có sự pha trộn giữa dòng máu giàu O2 và dòng máu giàu CO2?",
+      "answer": "3"
+    },
+    {
+      "id": "short-5",
+      "type": "short",
+      "sourceNumber": 5,
+      "question": "Nếu mỗi chu kì tim luôn giữ ổn định 0,8 giây thì một người có tuổi đời 40 tuổi thì tim làm việc bao nhiêu năm?",
+      "answer": "20"
+    },
+    {
+      "id": "short-6",
+      "type": "short",
+      "sourceNumber": 6,
+      "question": "Cho các yếu tố: lực co tim, số lượng hồng cầu, độ quánh của máu, khối lượng máu, nhịp tim và sự đàn hồi của mạch máu. Huyết áp thay đổi do mấy yếu tố kể trên?",
+      "answer": "5"
+    },
+    {
+      "id": "short-7",
+      "type": "short",
+      "sourceNumber": 7,
+      "question": "Cho các bộ phận sau: dịch tuần hoàn, động mạch, mao mạch, tĩnh mạch, tim, buồng tim, hệ thống mạch máu, tâm nhĩ, tâm thất. Hệ tuần hoàn của động vật được cấu tạo bởi bao nhiêu bộ phận?",
+      "answer": "3"
+    },
+    {
+      "id": "short-8",
+      "type": "short",
+      "sourceNumber": 8,
+      "question": "Cho các động vật và nhóm động vật sau: trùng amip, mực ống, thủy tức, giun đũa, giun đất, bọt biển và tôm. Có bao nhiêu động vật hay nhóm động vật không có hệ tuần hoàn?",
+      "answer": "4"
+    }
+  ]
+}

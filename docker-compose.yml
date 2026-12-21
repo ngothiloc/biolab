@@ -1,0 +1,7 @@
+services:
+  biolab-web:
+    build: .
+    container_name: biolab-web
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:${APP_PORT:-8084}:80"
