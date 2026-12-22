@@ -1,0 +1,2242 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BIO LAB AI | Bài 9 – Thám tử sinh học: Truy tìm dấu vết oxygen</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Be Vietnam Pro & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #030b16;
+      --bg-panel: rgba(6, 22, 36, 0.85);
+      --teal-glow: #00f0d0;
+      --teal-mid: #0ea5a4;
+      --gold-bright: #f5c542;
+      --gold-deep: #c48b14;
+      --danger: #ff6b81;
+      --success: #10e59a;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-deep);
+      color: #e6f7f5;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .font-mono-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* 3D Lab Background using attached theme image (image_fb2127.jpg) + Oxygen holographic fallback */
+    .lab-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 50% 30%, rgba(0, 240, 208, 0.2) 0%, rgba(4, 14, 28, 0.88) 58%, #020812 100%),
+        url('./image_fb2127.jpg') center center / cover no-repeat;
+      pointer-events: none;
+    }
+
+    .lab-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(180deg, rgba(2, 10, 20, 0.78) 0%, rgba(4, 16, 30, 0.86) 55%, rgba(2, 8, 16, 0.94) 100%);
+      pointer-events: none;
+    }
+
+    .lab-grid {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background-image:
+        linear-gradient(rgba(0, 240, 208, 0.055) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 240, 208, 0.055) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.75) 20%, transparent 82%);
+      pointer-events: none;
+    }
+
+    /* Confetti Canvas (for end-game celebration) */
+    #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 40;
+      pointer-events: none;
+    }
+
+    /* Glassmorphic 3D Panels */
+    .holo-panel {
+      background: var(--bg-panel);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(0, 240, 208, 0.28);
+      box-shadow:
+        0 18px 46px rgba(0, 0, 0, 0.56),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08),
+        0 0 26px rgba(0, 240, 208, 0.09);
+    }
+
+    .holo-panel-gold {
+      background: linear-gradient(145deg, rgba(10, 27, 44, 0.92), rgba(22, 26, 36, 0.92));
+      border: 1px solid rgba(245, 197, 66, 0.46);
+      box-shadow:
+        0 16px 42px rgba(0, 0, 0, 0.58),
+        0 0 30px rgba(245, 197, 66, 0.16);
+    }
+
+    /* Tactile 3D Buttons */
+    .btn-gold {
+      background: linear-gradient(135deg, #f5c542 0%, #d49419 100%);
+      color: #06131f;
+      font-weight: 800;
+      border: 1px solid rgba(255, 236, 166, 0.65);
+      box-shadow: 0 6px 22px rgba(245, 197, 66, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .btn-gold:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+      box-shadow: 0 10px 28px rgba(245, 197, 66, 0.42);
+    }
+    .btn-gold:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .btn-teal {
+      background: linear-gradient(135deg, rgba(0, 240, 208, 0.18), rgba(14, 165, 164, 0.3));
+      color: #ccfff7;
+      border: 1px solid rgba(0, 240, 208, 0.48);
+      box-shadow: 0 4px 16px rgba(0, 240, 208, 0.14);
+      transition: transform 0.16s ease, background 0.16s ease, border-color 0.16s ease;
+    }
+    .btn-teal:hover:not(:disabled) {
+      transform: translateY(-1px);
+      background: linear-gradient(135deg, rgba(0, 240, 208, 0.3), rgba(14, 165, 164, 0.42));
+      border-color: #00f0d0;
+    }
+
+    /* Evidence / Clue Cards */
+    .clue-btn-ready {
+      border: 1px solid rgba(245, 197, 66, 0.72);
+      background: linear-gradient(135deg, rgba(245, 197, 66, 0.16), rgba(0, 240, 208, 0.09));
+      animation: pulseGold 2.1s infinite;
+    }
+    .clue-btn-unlocked {
+      border: 1px solid rgba(0, 240, 208, 0.55);
+      background: rgba(0, 240, 208, 0.11);
+      box-shadow: inset 0 0 18px rgba(0, 240, 208, 0.08);
+    }
+    .clue-btn-locked {
+      border: 1px dashed rgba(148, 163, 184, 0.3);
+      background: rgba(15, 23, 42, 0.48);
+      opacity: 0.64;
+    }
+
+    /* Option Buttons */
+    .option-card {
+      background: rgba(8, 26, 44, 0.82);
+      border: 1px solid rgba(0, 240, 208, 0.28);
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .option-card:hover:not(:disabled),
+    .option-card:focus-visible:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: rgba(245, 197, 66, 0.85);
+      background: rgba(13, 40, 66, 0.94);
+      outline: none;
+      box-shadow: 0 0 0 2px rgba(245, 197, 66, 0.28);
+    }
+    .option-card.is-correct {
+      background: rgba(16, 229, 154, 0.2);
+      border-color: #10e59a;
+      box-shadow: 0 0 20px rgba(16, 229, 154, 0.28);
+    }
+    .option-card.is-wrong {
+      background: rgba(255, 107, 129, 0.16);
+      border-color: #ff6b81;
+      animation: shakeX 0.34s ease;
+    }
+
+    /* Animations */
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 197, 66, 0.34); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 197, 66, 0); }
+    }
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      55% { transform: translateX(6px); }
+      80% { transform: translateX(-3px); }
+    }
+    @keyframes radarSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes o2Float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .animate-radar {
+      animation: radarSpin 6.5s linear infinite;
+    }
+    .animate-enter {
+      animation: fadeSlideUp 0.26s ease-out both;
+    }
+    .animate-o2 {
+      animation: o2Float 3s ease-in-out infinite;
+    }
+
+    /* Respect prefers-reduced-motion */
+    @media (prefers-reduced-motion: reduce) {
+      .clue-btn-ready,
+      .animate-radar,
+      .animate-enter,
+      .animate-o2,
+      .option-card.is-wrong {
+        animation: none !important;
+      }
+      * {
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(3, 11, 22, 0.65);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(0, 240, 208, 0.3);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-teal-400/30 selection:text-teal-100">
+  <!-- Background Layers -->
+  <div class="lab-backdrop" aria-hidden="true"></div>
+  <div class="lab-scrim" aria-hidden="true"></div>
+  <div class="lab-grid" aria-hidden="true"></div>
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+
+  <!-- Main Shell -->
+  <div class="relative z-10 min-h-screen flex flex-col">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-30 border-b border-teal-400/20 bg-[#030c18]/88 backdrop-blur-md">
+      <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <!-- Brand -->
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-teal-400/25 to-amber-400/25 border border-teal-300/45 flex items-center justify-center shrink-0 relative">
+            <svg class="w-6 h-6 text-teal-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9" stroke-opacity="0.45"></circle>
+              <circle cx="12" cy="12" r="4.5" stroke-opacity="0.75"></circle>
+              <path d="M12 12L18 6" stroke="#f5c542" stroke-width="2" stroke-linecap="round"></path>
+              <circle cx="12" cy="12" r="1.6" fill="#00f0d0"></circle>
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-mono-tech tracking-wider text-teal-300 font-bold">BIO LAB AI • BÀI 9</span>
+              <span id="modeBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 border border-amber-400/40">
+                Thử nghiệm cục bộ
+              </span>
+            </div>
+            <h1 class="text-sm sm:text-base font-extrabold text-white truncate">Thám tử sinh học: Truy tìm dấu vết oxygen</h1>
+          </div>
+        </div>
+
+        <!-- Controls -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- Audio Controls -->
+          <div class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/80 border border-teal-400/25">
+            <button id="btnMuteToggle" type="button" aria-label="Bật hoặc tắt âm thanh"
+              class="p-1 rounded-lg text-teal-200 hover:bg-teal-400/15 transition" title="Tắt / Bật âm thanh">
+              <svg id="iconSoundOn" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+              </svg>
+              <svg id="iconSoundOff" class="w-4 h-4 hidden text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M11 5L6 9H2v6h4l5 4V5z"></path>
+                <line x1="23" y1="9" x2="17" y2="15"></line>
+                <line x1="17" y1="9" x2="23" y2="15"></line>
+              </svg>
+            </button>
+            <input id="volumeSlider" type="range" min="0" max="100" value="65" aria-label="Âm lượng"
+              class="w-14 sm:w-20 accent-teal-400 cursor-pointer h-1.5" />
+          </div>
+
+          <button id="btnOpenLeaderboard" type="button"
+            class="btn-teal px-3 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+            <span>🏆</span>
+            <span class="hidden sm:inline">Xếp hạng</span>
+          </button>
+
+          <button id="btnOpenTeacher" type="button"
+            class="px-3 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400/15 text-amber-200 border border-amber-400/40 hover:bg-amber-400/25 transition flex items-center gap-1.5">
+            <span>🛡️</span>
+            <span class="hidden sm:inline">Giáo viên</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Storage Warning Banner -->
+    <div id="storageAlert" class="hidden max-w-5xl w-full mx-auto px-3 sm:px-5 pt-3">
+      <div class="rounded-xl bg-rose-950/85 border border-rose-400/50 px-4 py-2.5 text-xs sm:text-sm text-rose-100 flex items-center justify-between gap-3">
+        <span id="storageAlertText">Không thể truy cập bộ nhớ trình duyệt. Dữ liệu phiên này chỉ lưu tạm trong RAM.</span>
+        <button id="btnCloseStorageAlert" type="button" class="text-rose-200 hover:text-white font-bold px-2">✕</button>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-5 py-5 sm:py-7 flex flex-col justify-center">
+
+      <!-- =========================================================
+           VIEW 1: START SCREEN
+      ========================================================= -->
+      <section id="viewStart" class="animate-enter space-y-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <!-- Left: Briefing -->
+          <div class="lg:col-span-7 holo-panel rounded-3xl p-5 sm:p-7 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-teal-400/15 border border-teal-400/35 text-teal-200 text-xs font-semibold">
+                <span>SINH HỌC 11 • BÀI 9: HÔ HẤP Ở ĐỘNG VẬT</span>
+                <span class="text-teal-400">•</span>
+                <span>TR. 54–60</span>
+              </div>
+
+              <h2 class="text-2xl sm:text-3xl font-extrabold text-white leading-tight">
+                Phòng Điều Tra 3D:
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-teal-300 via-cyan-200 to-amber-300">
+                  Truy Tìm Dấu Vết Oxygen
+                </span>
+              </h2>
+
+              <p class="text-sm sm:text-base text-slate-200 leading-relaxed">
+                Nhận thẻ <strong>Thám tử Sinh học</strong> và giải mã <strong>10 hồ sơ điều tra</strong> với <strong>30 manh mối</strong> về vai trò hô hấp, các hình thức trao đổi khí và bảo vệ hệ hô hấp ở động vật.
+              </p>
+
+              <!-- Radar & O2 Telemetry Card -->
+              <div class="rounded-2xl bg-[#04101f]/82 border border-teal-400/25 p-4 flex items-center gap-4">
+                <div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+                  <svg class="w-16 h-16 animate-radar opacity-80" viewBox="0 0 100 100" fill="none">
+                    <circle cx="50" cy="50" r="44" stroke="#00f0d0" stroke-width="1.5" stroke-dasharray="6 6" />
+                    <circle cx="50" cy="50" r="28" stroke="#f5c542" stroke-width="1.2" stroke-opacity="0.75" />
+                    <path d="M50 50 L82 24" stroke="#00f0d0" stroke-width="2" stroke-linecap="round" />
+                  </svg>
+                  <span class="absolute font-mono-tech text-sm font-extrabold text-cyan-200 animate-o2">O₂</span>
+                </div>
+                <div class="text-xs sm:text-sm text-slate-200 space-y-1">
+                  <div class="font-bold text-amber-300">Nhiệm vụ & Luật chấm điểm:</div>
+                  <ul class="space-y-1 text-slate-300">
+                    <li>• Mở đủ <strong>3 chứng cứ</strong> mỗi hồ sơ để mở khoá phần kết luận.</li>
+                    <li>• Đúng ngay lần đầu: <strong class="text-emerald-300">+10 điểm</strong> (tối đa 100 điểm). Sai được thử lại nhưng không cộng điểm câu đó.</li>
+                    <li>• Thời gian mục tiêu: <strong class="text-teal-300">7 – 10 phút</strong> (không giới hạn cứng). Hỗ trợ bàn phím: <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-teal-200 text-[11px]">1-3</kbd>, <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-teal-200 text-[11px]">A-D</kbd>, <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-teal-200 text-[11px]">Enter</kbd>.</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <!-- Transparent Local Mode Notice -->
+            <div class="mt-5 pt-4 border-t border-teal-400/15 text-xs text-slate-300 flex items-start gap-2">
+              <span class="text-amber-300 text-base leading-none">ⓘ</span>
+              <p>
+                Chưa kết nối Supabase/Backend: ứng dụng chạy ở <strong>Chế độ thử nghiệm localStorage</strong> (chỉ lưu trên trình duyệt này, <strong>không đồng bộ đa thiết bị</strong> và không giả lập bảng xếp hạng chung).
+              </p>
+            </div>
+          </div>
+
+          <!-- Right: Registration Form -->
+          <div class="lg:col-span-5 holo-panel-gold rounded-3xl p-5 sm:p-7 flex flex-col justify-between">
+            <div class="space-y-4">
+              <div class="flex items-center justify-between">
+                <h3 class="text-lg font-extrabold text-amber-300">Cấp Thẻ Thám Tử</h3>
+                <span class="font-mono-tech text-xs text-teal-300">10 HỒ SƠ • 30 CHỨNG CỨ</span>
+              </div>
+
+              <!-- Unfinished Session Resume Box -->
+              <div id="resumeBox" class="hidden rounded-2xl bg-teal-500/15 border border-teal-300/45 p-3.5 space-y-2.5">
+                <div class="text-xs font-bold text-teal-200 flex items-center gap-1.5">
+                  <span>⚡</span> Tiếp tục hồ sơ đang điều tra dở
+                </div>
+                <div id="resumeMeta" class="text-xs text-slate-200"></div>
+                <div class="flex gap-2">
+                  <button id="btnResumeSession" type="button" class="flex-1 btn-teal py-2.5 px-3 rounded-xl text-xs font-bold">
+                    Tiếp tục ngay
+                  </button>
+                  <button id="btnDiscardSession" type="button" class="py-2.5 px-3 rounded-xl text-xs font-semibold bg-slate-800/85 text-slate-300 border border-slate-600/50 hover:text-white">
+                    Huỷ
+                  </button>
+                </div>
+              </div>
+
+              <!-- Group Selector -->
+              <div class="space-y-2">
+                <label class="block text-xs font-bold uppercase tracking-wider text-teal-200">
+                  1. Chọn lớp hoặc chế độ khách
+                </label>
+                <div id="classSelector" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                  <button type="button" data-group="11A3" class="group-btn py-3 px-3 rounded-xl text-sm font-bold border transition">11A3</button>
+                  <button type="button" data-group="11A4" class="group-btn py-3 px-3 rounded-xl text-sm font-bold border transition">11A4</button>
+                  <button type="button" data-group="11A5" class="group-btn py-3 px-3 rounded-xl text-sm font-bold border transition">11A5</button>
+                  <button type="button" data-group="11A6" class="group-btn py-3 px-3 rounded-xl text-sm font-bold border transition">11A6</button>
+                  <button type="button" data-group="GUEST" class="group-btn col-span-2 py-3 px-3 rounded-xl text-sm font-bold border transition">
+                    👤 Khách tự do (Bí danh)
+                  </button>
+                </div>
+              </div>
+
+              <!-- Player Name Input -->
+              <div class="space-y-1.5">
+                <label id="nameInputLabel" for="playerNameInput" class="block text-xs font-bold uppercase tracking-wider text-teal-200">
+                  2. Họ và tên học sinh
+                </label>
+                <input id="playerNameInput" type="text" maxlength="60" autocomplete="name"
+                  placeholder="Ví dụ: Nguyễn Minh Anh"
+                  class="w-full px-4 py-3.5 rounded-xl bg-slate-950/85 border border-teal-400/40 text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/25 text-base" />
+                <p id="nameHelperText" class="text-[11px] text-slate-400">
+                  Bảng công khai chỉ hiển thị tên viết tắt (VD: N. M. Anh).
+                </p>
+              </div>
+
+              <!-- Validation Error -->
+              <div id="startErrorMsg" class="hidden rounded-xl bg-rose-500/15 border border-rose-400/45 px-3.5 py-2.5 text-xs font-medium text-rose-200"></div>
+            </div>
+
+            <!-- Start Button -->
+            <div class="mt-6">
+              <button id="btnStartGame" type="button"
+                class="w-full btn-gold py-4 px-5 rounded-2xl text-base tracking-wide flex items-center justify-center gap-2">
+                <span>🔍</span>
+                <span>NHẬN THẺ & BẮT ĐẦU</span>
+              </button>
+              <p class="mt-2.5 text-center text-[11px] text-slate-400">
+                Âm thanh Web Audio nguyên bản chỉ khởi động sau khi bạn bấm bắt đầu.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           VIEW 2: ACTIVE GAMEPLAY SCREEN
+      ========================================================= -->
+      <section id="viewGame" class="hidden animate-enter space-y-4">
+        <!-- Detective ID Card & Live Telemetry -->
+        <div class="holo-panel rounded-2xl p-3.5 sm:p-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <!-- Detective Badge -->
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-amber-400/25 to-teal-400/25 border border-amber-300/50 flex items-center justify-center text-xl shrink-0">
+                🕵️
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span id="hudPlayerName" class="font-bold text-white text-sm sm:text-base truncate max-w-[180px] sm:max-w-[260px]"></span>
+                  <span id="hudPlayerGroup" class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-teal-400/20 text-teal-200 border border-teal-400/35"></span>
+                </div>
+                <div class="text-xs text-slate-300 mt-0.5">
+                  Thẻ Thám Tử Oxygen • <span class="text-amber-300">Bài 9 – Hô hấp ở động vật</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Metrics -->
+            <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+              <div class="px-3 py-1.5 rounded-xl bg-slate-900/85 border border-amber-400/35 text-center min-w-[78px]">
+                <div class="text-[10px] uppercase tracking-wider text-amber-300/90 font-semibold">Điểm</div>
+                <div id="hudScore" class="font-mono-tech text-base sm:text-lg font-bold text-amber-300">0/100</div>
+              </div>
+
+              <div class="px-3 py-1.5 rounded-xl bg-slate-900/85 border border-teal-400/35 text-center min-w-[82px]">
+                <div class="text-[10px] uppercase tracking-wider text-teal-300/90 font-semibold">Hồ sơ</div>
+                <div id="hudProgress" class="font-mono-tech text-base sm:text-lg font-bold text-teal-200">1/10</div>
+              </div>
+
+              <div class="px-3 py-1.5 rounded-xl bg-slate-900/85 border border-cyan-400/35 text-center min-w-[98px]">
+                <div class="text-[10px] uppercase tracking-wider text-cyan-300/90 font-semibold flex items-center justify-center gap-1">
+                  <span>⏱️</span>
+                  <span>Mục tiêu 7–10p</span>
+                </div>
+                <div id="hudTimer" class="font-mono-tech text-base sm:text-lg font-bold text-white">00:00</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="mt-3 h-2 w-full rounded-full bg-slate-900/90 overflow-hidden border border-teal-400/15">
+            <div id="hudProgressBar" class="h-full rounded-full bg-gradient-to-r from-teal-400 via-cyan-300 to-amber-300 transition-all duration-300" style="width: 10%;"></div>
+          </div>
+        </div>
+
+        <!-- Case File Card -->
+        <div class="holo-panel rounded-3xl p-4 sm:p-6 space-y-5">
+          <!-- Case Header -->
+          <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-teal-400/15">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span id="caseCodeBadge" class="font-mono-tech text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-300 border border-amber-400/40">
+                  HỒ SƠ 01
+                </span>
+                <span id="caseLevelBadge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-400/15 text-emerald-200 border border-emerald-400/35">
+                  Nhận biết (NB)
+                </span>
+              </div>
+              <h2 id="caseTitle" class="text-xl sm:text-2xl font-extrabold text-white pt-1"></h2>
+            </div>
+
+            <div id="casePointPill" class="text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/35">
+              Đúng lần đầu: +10 điểm
+            </div>
+          </div>
+
+          <!-- Scenario -->
+          <div class="rounded-2xl bg-slate-950/65 border border-teal-400/20 p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-teal-300 mb-1">Tình huống điều tra</div>
+            <p id="caseScenario" class="text-sm sm:text-base text-slate-100 leading-relaxed font-medium"></p>
+          </div>
+
+          <!-- 3 Sequential Evidence Buttons -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <h3 class="text-xs sm:text-sm font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                <span>🔎</span> Mở 3 chứng cứ (manh mối)
+              </h3>
+              <span id="clueCounterText" class="text-xs font-mono-tech text-teal-300">0/3 đã mở</span>
+            </div>
+
+            <div id="cluesContainer" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Question & Conclusion Options -->
+          <div id="questionArea" class="pt-2 space-y-4">
+            <!-- Locked state -->
+            <div id="optionsLockedBanner" class="rounded-2xl border border-dashed border-amber-400/40 bg-amber-400/5 p-5 text-center space-y-1.5">
+              <div class="text-xl">🔒</div>
+              <div class="text-sm sm:text-base font-bold text-amber-200">Kết luận đang khoá</div>
+              <p class="text-xs sm:text-sm text-slate-300">
+                Hãy mở đủ cả <strong>3 chứng cứ</strong> phía trên (hoặc nhấn phím <strong>1, 2, 3</strong>) để mở khoá 4 lựa chọn kết luận.
+              </p>
+            </div>
+
+            <!-- Unlocked state -->
+            <div id="optionsUnlockedWrap" class="hidden space-y-4 animate-enter">
+              <div class="rounded-2xl bg-gradient-to-r from-teal-500/15 to-amber-500/10 border border-teal-300/35 p-4">
+                <div class="text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-1">Câu hỏi kết luận</div>
+                <p id="caseQuestion" class="text-base sm:text-lg font-bold text-white leading-snug"></p>
+              </div>
+
+              <div id="optionsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <!-- 4 Option Buttons -->
+              </div>
+
+              <!-- Feedback & Explanation -->
+              <div id="feedbackBox" class="hidden rounded-2xl p-4 border space-y-1.5 animate-enter">
+                <div id="feedbackTitle" class="font-bold text-sm sm:text-base flex items-center gap-2"></div>
+                <p id="feedbackBody" class="text-sm text-slate-100 leading-relaxed"></p>
+              </div>
+
+              <!-- Next Case Button -->
+              <div id="nextBtnWrap" class="hidden pt-1 flex justify-end">
+                <button id="btnNextCase" type="button"
+                  class="w-full sm:w-auto btn-gold px-6 py-4 rounded-2xl text-sm sm:text-base flex items-center justify-center gap-2">
+                  <span id="nextBtnLabel">Chuyển sang hồ sơ tiếp theo</span>
+                  <span>→</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =========================================================
+           VIEW 3: COMPLETION & HONORS SCREEN
+      ========================================================= -->
+      <section id="viewResult" class="hidden animate-enter">
+        <div class="holo-panel-gold rounded-3xl p-6 sm:p-8 max-w-3xl mx-auto text-center space-y-6">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-amber-400/20 border border-amber-400/50 text-amber-200 text-xs font-bold uppercase tracking-wider">
+            <span>🏅</span> HOÀN THÀNH 10 HỒ SƠ • TRUY TÌM DẤU VẾT OXYGEN
+          </div>
+
+          <div class="space-y-2">
+            <div id="resultRankIcon" class="text-5xl sm:text-6xl">🏆</div>
+            <h2 id="resultRankTitle" class="text-2xl sm:text-4xl font-extrabold text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-teal-300">
+              Siêu thám tử sinh học
+            </h2>
+            <p id="resultPlayerSummary" class="text-sm sm:text-base text-slate-200"></p>
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">
+            <div class="rounded-2xl bg-slate-950/75 border border-amber-400/35 p-4 text-center">
+              <div class="text-xs text-amber-300 font-semibold uppercase">Tổng điểm</div>
+              <div id="resultScore" class="font-mono-tech text-3xl font-extrabold text-white mt-1">100/100</div>
+              <div id="resultFirstTryCount" class="text-xs text-slate-400 mt-1">10/10 câu đúng lần đầu</div>
+            </div>
+
+            <div class="rounded-2xl bg-slate-950/75 border border-teal-400/35 p-4 text-center">
+              <div class="text-xs text-teal-300 font-semibold uppercase">Thời gian</div>
+              <div id="resultTime" class="font-mono-tech text-3xl font-extrabold text-white mt-1">00:00</div>
+              <div id="resultTimeNote" class="text-xs text-slate-400 mt-1">Mục tiêu 7–10 phút</div>
+            </div>
+
+            <div class="rounded-2xl bg-slate-950/75 border border-cyan-400/35 p-4 text-center">
+              <div class="text-xs text-cyan-300 font-semibold uppercase">Lưu trữ (Cục bộ)</div>
+              <div id="resultRecordStatus" class="text-sm font-bold text-emerald-300 mt-2">Đã lưu localStorage</div>
+              <div id="resultRecordDetail" class="text-xs text-slate-400 mt-1">Lưu lượt đầu & lượt tốt nhất</div>
+            </div>
+          </div>
+
+          <!-- Rank Scale -->
+          <div class="rounded-2xl bg-slate-950/60 border border-teal-400/20 p-3.5 text-xs text-slate-300 flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5">
+            <span><strong>0–40:</strong> Thám tử tập sự</span>
+            <span>•</span>
+            <span><strong>50–60:</strong> Thám tử triển vọng</span>
+            <span>•</span>
+            <span><strong>70–80:</strong> Thám tử xuất sắc</span>
+            <span>•</span>
+            <span><strong>90–100:</strong> Siêu thám tử sinh học</span>
+          </div>
+
+          <!-- Actions -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <button id="btnResultLeaderboard" type="button" class="w-full sm:w-auto btn-gold px-6 py-4 rounded-2xl text-sm sm:text-base">
+              🏆 Xem Bảng Xếp Hạng
+            </button>
+            <button id="btnPlayAgain" type="button" class="w-full sm:w-auto btn-teal px-6 py-4 rounded-2xl text-sm sm:text-base font-bold">
+              🔄 Chơi lại (Cải thiện kỷ lục)
+            </button>
+            <button id="btnSwitchPlayer" type="button" class="w-full sm:w-auto px-5 py-4 rounded-2xl text-sm font-semibold bg-slate-900/85 text-slate-200 border border-slate-600/50 hover:border-teal-400/50 transition">
+              👤 Đổi người chơi
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 border-t border-teal-400/15 bg-[#020a14]/75 py-3 px-4 text-center text-[11px] sm:text-xs text-slate-400">
+      BIO LAB AI • Sinh học 11 – Bài 9: Hô hấp ở động vật (SGK Kết nối tri thức với cuộc sống, tr. 54–60)
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       MODAL 1: PUBLIC LEADERBOARD (ABBREVIATED NAMES ONLY)
+  ========================================================= -->
+  <div id="modalLeaderboard" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="holo-panel rounded-3xl w-full max-w-3xl max-h-[88vh] flex flex-col overflow-hidden animate-enter">
+      <div class="px-5 py-4 border-b border-teal-400/20 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg sm:text-xl font-extrabold text-amber-300 flex items-center gap-2">
+            <span>🏆</span> Bảng Xếp Hạng (Tên viết tắt)
+          </h3>
+          <p class="text-xs text-slate-300 mt-0.5">
+            Xếp theo lượt tốt nhất: Điểm giảm dần → Thời gian tăng dần. Khách tự do tách riêng.
+          </p>
+        </div>
+        <button id="btnCloseLeaderboard" type="button" aria-label="Đóng bảng xếp hạng"
+          class="w-10 h-10 rounded-xl bg-slate-800/90 text-slate-200 hover:bg-slate-700 font-bold">✕</button>
+      </div>
+
+      <!-- Tabs -->
+      <div class="px-5 pt-3 pb-2 border-b border-teal-400/15 flex items-center gap-1.5 overflow-x-auto">
+        <button type="button" data-lb-tab="ALL_CLASSES" class="lb-tab px-3 py-2 rounded-xl text-xs font-bold shrink-0">Tất cả lớp</button>
+        <button type="button" data-lb-tab="11A3" class="lb-tab px-3 py-2 rounded-xl text-xs font-bold shrink-0">11A3</button>
+        <button type="button" data-lb-tab="11A4" class="lb-tab px-3 py-2 rounded-xl text-xs font-bold shrink-0">11A4</button>
+        <button type="button" data-lb-tab="11A5" class="lb-tab px-3 py-2 rounded-xl text-xs font-bold shrink-0">11A5</button>
+        <button type="button" data-lb-tab="11A6" class="lb-tab px-3 py-2 rounded-xl text-xs font-bold shrink-0">11A6</button>
+        <button type="button" data-lb-tab="GUEST" class="lb-tab px-3 py-2 rounded-xl text-xs font-bold shrink-0">👤 Khách tự do</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-3">
+        <div class="rounded-xl bg-amber-400/10 border border-amber-400/35 px-3.5 py-2.5 text-xs text-amber-100">
+          <strong>Chế độ thử nghiệm localStorage:</strong> Bảng này chỉ hiển thị các lượt chơi trên chính trình duyệt này, <strong>không đồng bộ đa thiết bị</strong> và không dùng dữ liệu giả.
+        </div>
+
+        <div id="leaderboardList" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL 2: TEACHER PANEL, CSV EXPORT, ROSTER CHECK & SUPABASE GUIDE
+  ========================================================= -->
+  <div id="modalTeacher" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+    <div class="holo-panel rounded-3xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden animate-enter">
+      <div class="px-5 py-4 border-b border-teal-400/20 flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg sm:text-xl font-extrabold text-teal-300 flex items-center gap-2">
+            <span>🛡️</span> Bảng Giáo viên & Triển khai BIO LAB AI
+          </h3>
+          <p class="text-xs text-slate-300 mt-0.5">
+            Phân quyền bảo mật, đối chiếu danh sách lớp, xuất CSV và cấu hình Supabase.
+          </p>
+        </div>
+        <button id="btnCloseTeacher" type="button" aria-label="Đóng bảng giáo viên"
+          class="w-10 h-10 rounded-xl bg-slate-800/90 text-slate-200 hover:bg-slate-700 font-bold">✕</button>
+      </div>
+
+      <div class="p-4 sm:p-5 overflow-y-auto flex-1 space-y-5 text-sm text-slate-200">
+        <!-- Auth & Security Notice -->
+        <div class="rounded-2xl bg-rose-500/10 border border-rose-400/35 p-4 space-y-2">
+          <div class="font-bold text-rose-200 flex items-center gap-2">
+            <span>🔐</span> Trạng thái Backend / Supabase: Chưa cấu hình (Chạy localStorage)
+          </div>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">
+            Ứng dụng <strong>không nhúng khoá quản trị (service_role)</strong> và không tự tạo mật khẩu giả trong mã client. Khi kết nối Supabase thật với Auth + RLS phía máy chủ, chỉ tài khoản giáo viên đã xác thực mới xem được họ tên đầy đủ đồng bộ từ nhiều thiết bị.
+          </p>
+        </div>
+
+        <!-- Local Testing Tools: Filter, Roster Comparison, CSV Export -->
+        <div class="rounded-2xl bg-slate-950/75 border border-teal-400/25 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-bold text-amber-300">📋 Đối chiếu danh sách lớp & Xuất CSV (Dữ liệu cục bộ)</h4>
+            <span class="text-[11px] px-2 py-0.5 rounded bg-teal-400/15 text-teal-200 border border-teal-400/30">Chế độ thử nghiệm máy này</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <select id="rosterClassSelect" class="px-3 py-2.5 rounded-xl bg-slate-900 border border-teal-400/35 text-sm text-white">
+              <option value="11A3">Lớp 11A3</option>
+              <option value="11A4">Lớp 11A4</option>
+              <option value="11A5">Lớp 11A5</option>
+              <option value="11A6">Lớp 11A6</option>
+              <option value="ALL_CLASSES">Tất cả lớp (11A3–11A6)</option>
+              <option value="GUEST">Khách tự do</option>
+            </select>
+            <button id="btnCompareRoster" type="button" class="btn-teal py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold">
+              Đối chiếu danh sách
+            </button>
+            <button id="btnExportCsv" type="button" class="btn-gold py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold">
+              ⬇️ Xuất file CSV
+            </button>
+          </div>
+
+          <textarea id="rosterTextarea" rows="3"
+            placeholder="Dán danh sách học sinh của lớp (mỗi dòng 1 họ tên) để đối chiếu người chưa tham gia..."
+            class="w-full p-3 rounded-xl bg-slate-900/90 border border-teal-400/25 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"></textarea>
+
+          <div id="rosterCompareResult" class="hidden rounded-xl bg-slate-900/95 border border-teal-400/25 p-3.5 text-xs space-y-2"></div>
+        </div>
+
+        <!-- Deployment & Supabase Integration Guide -->
+        <div class="rounded-2xl bg-slate-950/75 border border-amber-400/25 p-4 space-y-3">
+          <h4 class="font-bold text-teal-300">🚀 Hướng dẫn triển khai link riêng tích hợp BIO LAB AI (Supabase)</h4>
+          <ol class="list-decimal list-inside space-y-2 text-xs sm:text-sm text-slate-300 leading-relaxed">
+            <li>
+              <strong>Xuất bản link riêng (Vercel / Netlify / Cloudflare Pages):</strong> Đổi tên tệp này thành <code class="text-teal-200">index.html</code>, đặt cùng ảnh <code class="text-teal-200">image_fb2127.jpg</code> trong một thư mục (hoặc repo GitHub) và triển khai để nhận đường dẫn HTTPS tích hợp vào cổng <strong>BIO LAB AI</strong>.
+            </li>
+            <li>
+              <strong>Thiết lập Supabase (Cơ sở dữ liệu tập trung):</strong> Tạo bảng <code class="text-amber-200">bai09_tc03_records</code> gồm <code class="text-teal-200">id, player_key (unique), full_name, short_name, group_code, is_guest, first_score, first_time_sec, best_score, best_time_sec, attempts_count, updated_at</code> và bảng <code class="text-amber-200">class_rosters</code>.
+            </li>
+            <li>
+              <strong>Bảo mật RLS & Chống ghi trùng phía máy chủ:</strong>
+              <ul class="list-disc list-inside pl-4 mt-1 space-y-1 text-slate-400">
+                <li>Dùng Postgres RPC (ví dụ <code class="text-teal-200">submit_attempt_v1</code>) kiểm tra điểm hợp lệ (<code class="text-teal-200">0..100</code>, bội số 10), giữ nguyên <code class="text-teal-200">first_score</code> ở lần đầu và chỉ cập nhật <code class="text-teal-200">best_score / best_time_sec</code> khi cải thiện.</li>
+                <li>Tạo View công khai <code class="text-teal-200">public_leaderboard</code> chỉ chọn <code class="text-teal-200">short_name, group_code, is_guest, best_score, best_time_sec</code> (ẩn hoàn toàn <code class="text-rose-300">full_name</code>).</li>
+                <li>Bật Supabase Auth cho tài khoản giáo viên (gắn claim/bảng <code class="text-amber-200">teachers</code>) để đọc bảng đầy đủ, lọc lớp và xuất CSV. Tuyệt đối không đặt <code class="text-rose-300">service_role</code> key vào mã HTML.</li>
+              </ul>
+            </li>
+            <li>
+              <strong>Gắn cấu hình:</strong> Điền <code class="text-teal-200">SUPABASE_CONFIG.url</code> và <code class="text-teal-200">anonKey</code> (khóa công khai đã bọc RLS) vào phần cấu hình trong mã nguồn.
+            </li>
+          </ol>
+        </div>
+
+        <!-- Local Demo Reset -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-teal-400/15">
+          <span class="text-xs text-slate-400">Xoá toàn bộ dữ liệu thử nghiệm trên trình duyệt này:</span>
+          <div class="flex items-center gap-2">
+            <button id="btnClearLocalConfirm" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-500">
+              Xác nhận xoá hết
+            </button>
+            <button id="btnClearLocal" type="button" class="px-3 py-2 rounded-xl text-xs font-semibold bg-rose-500/15 text-rose-300 border border-rose-400/40 hover:bg-rose-500/25">
+              Xoá dữ liệu cục bộ
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT: 10 CASES, WEB AUDIO ENGINE, CONFETTI & STORAGE
+  ========================================================= -->
+  <script>
+    'use strict';
+
+    /**
+     * =========================================================================
+     * 1. EXACT 10 CASE FILES & 30 CLUES FROM Bai_09_TC03_Cau_hoi.docx
+     *    SGK Sinh học 11 – Kết nối tri thức với cuộc sống, tr. 54–60.
+     * =========================================================================
+     */
+    const CASES = [
+      {
+        id: 1,
+        code: 'Hồ sơ 01',
+        title: 'Nguồn năng lượng',
+        level: 'NB',
+        levelLabel: 'Nhận biết (NB)',
+        scenario: 'Đội điều tra nhận hồ sơ “Nguồn năng lượng”. Hãy mở ba chứng cứ và chọn kết luận phù hợp nhất.',
+        clues: [
+          'Tế bào cần O₂',
+          'CO₂ được tạo ra',
+          'ATP phục vụ hoạt động'
+        ],
+        question: 'Vai trò của hô hấp là gì?',
+        options: [
+          { key: 'A', text: 'Chỉ tạo protein' },
+          { key: 'B', text: 'Cung cấp O₂ và thải CO₂' },
+          { key: 'C', text: 'Chỉ thải nitrogen' },
+          { key: 'D', text: 'Chỉ lấy nước' }
+        ],
+        answer: 'B',
+        explanation: 'Hô hấp cung cấp O₂ cho hô hấp tế bào và loại CO₂.'
+      },
+      {
+        id: 2,
+        code: 'Hồ sơ 02',
+        title: 'Đường khí bí mật',
+        level: 'NB',
+        levelLabel: 'Nhận biết (NB)',
+        scenario: 'Đội điều tra nhận hồ sơ “Đường khí bí mật”. Hãy mở ba chứng cứ và chọn kết luận phù hợp nhất.',
+        clues: [
+          'Mẫu là châu chấu',
+          'Có lỗ thở',
+          'Ống phân nhánh'
+        ],
+        question: 'Cơ quan trao đổi khí chính?',
+        options: [
+          { key: 'A', text: 'Hệ thống ống khí' },
+          { key: 'B', text: 'Mang' },
+          { key: 'C', text: 'Phổi' },
+          { key: 'D', text: 'Thận' }
+        ],
+        answer: 'A',
+        explanation: 'Ống khí đưa khí đến gần tế bào.'
+      },
+      {
+        id: 3,
+        code: 'Hồ sơ 03',
+        title: 'Da ẩm',
+        level: 'TH',
+        levelLabel: 'Thông hiểu (TH)',
+        scenario: 'Đội điều tra nhận hồ sơ “Da ẩm”. Hãy mở ba chứng cứ và chọn kết luận phù hợp nhất.',
+        clues: [
+          'Mẫu là giun đất',
+          'Da mỏng',
+          'Có mao mạch dưới da'
+        ],
+        question: 'Vì sao da cần ẩm?',
+        options: [
+          { key: 'A', text: 'Giúp khí hòa tan và khuếch tán' },
+          { key: 'B', text: 'Tăng độ dày da' },
+          { key: 'C', text: 'Tạo thức ăn' },
+          { key: 'D', text: 'Ngăn mọi khí đi qua' }
+        ],
+        answer: 'A',
+        explanation: 'Bề mặt ẩm thuận lợi cho khuếch tán khí.'
+      },
+      {
+        id: 4,
+        code: 'Hồ sơ 04',
+        title: 'Dòng nước ngược',
+        level: 'TH',
+        levelLabel: 'Thông hiểu (TH)',
+        scenario: 'Đội điều tra nhận hồ sơ “Dòng nước ngược”. Hãy mở ba chứng cứ và chọn kết luận phù hợp nhất.',
+        clues: [
+          'Cá xương',
+          'Máu qua phiến mang',
+          'Nước đi ngược chiều máu'
+        ],
+        question: 'Lợi ích của dòng ngược chiều?',
+        options: [
+          { key: 'A', text: 'Ngăn nước qua mang' },
+          { key: 'B', text: 'Dừng tuần hoàn' },
+          { key: 'C', text: 'Giảm diện tích mang' },
+          { key: 'D', text: 'Duy trì chênh lệch phân áp O₂' }
+        ],
+        answer: 'D',
+        explanation: 'Chênh lệch phân áp được duy trì dọc phiến mang.'
+      },
+      {
+        id: 5,
+        code: 'Hồ sơ 05',
+        title: 'Phế nang',
+        level: 'TH',
+        levelLabel: 'Thông hiểu (TH)',
+        scenario: 'Đội điều tra nhận hồ sơ “Phế nang”. Hãy mở ba chứng cứ và chọn kết luận phù hợp nhất.',
+        clues: [
+          'Nhiều túi nhỏ',
+          'Thành mỏng',
+          'Mao mạch dày đặc'
+        ],
+        question: 'Đặc điểm nào tăng hiệu quả trao đổi khí?',
+        options: [
+          { key: 'A', text: 'Diện tích lớn và đường khuếch tán ngắn' },
+          { key: 'B', text: 'Thành dày' },
+          { key: 'C', text: 'Bề mặt khô' },
+          { key: 'D', text: 'Ít mao mạch' }
+        ],
+        answer: 'A',
+        explanation: 'Phế nang có diện tích lớn, thành mỏng và giàu mao mạch.'
+      },
+      {
+        id: 6,
+        code: 'Hồ sơ 06',
+        title: 'Nhịp hít vào',
+        level: 'TH',
+        levelLabel: 'Thông hiểu (TH)',
+        scenario: 'Đội điều tra nhận hồ sơ “Nhịp hít vào”. Hãy mở ba chứng cứ và chọn kết luận phù hợp nhất.',
+        clues: [
+          'Cơ hoành co',
+          'Lồng ngực rộng',
+          'Áp suất phổi giảm'
+        ],
+        question: 'Không khí đi theo hướng nào?',
+        options: [
+          { key: 'A', text: 'Từ ngoài vào phổi' },
+          { key: 'B', text: 'Không di chuyển' },
+          { key: 'C', text: 'Từ phổi ra ngoài' },
+          { key: 'D', text: 'Từ máu vào tim' }
+        ],
+        answer: 'A',
+        explanation: 'Chênh lệch áp suất đưa không khí vào phổi.'
+      },
+      {
+        id: 7,
+        code: 'Hồ sơ 07',
+        title: 'Ao lúc bình minh',
+        level: 'VD',
+        levelLabel: 'Vận dụng (VD)',
+        scenario: 'Đội điều tra nhận hồ sơ “Ao lúc bình minh”. Hãy mở ba chứng cứ và chọn kết luận phù hợp nhất.',
+        clues: [
+          'Cá nổi đầu',
+          'Ao nhiều tảo',
+          'O₂ hòa tan thấp'
+        ],
+        question: 'Biện pháp tức thời phù hợp?',
+        options: [
+          { key: 'A', text: 'Thêm thức ăn' },
+          { key: 'B', text: 'Ngừng sục khí' },
+          { key: 'C', text: 'Tăng mật độ cá' },
+          { key: 'D', text: 'Tăng sục khí' }
+        ],
+        answer: 'D',
+        explanation: 'Sục khí hỗ trợ tăng oxygen hòa tan.'
+      },
+      {
+        id: 8,
+        code: 'Hồ sơ 08',
+        title: 'Chuồng giun khô',
+        level: 'VD',
+        levelLabel: 'Vận dụng (VD)',
+        scenario: 'Đội điều tra nhận hồ sơ “Chuồng giun khô”. Hãy mở ba chứng cứ và chọn kết luận phù hợp nhất.',
+        clues: [
+          'Đất mất ẩm',
+          'Giun trao đổi khí qua da',
+          'Bề mặt da khô'
+        ],
+        question: 'Nên điều chỉnh gì?',
+        options: [
+          { key: 'A', text: 'Phơi nắng mạnh' },
+          { key: 'B', text: 'Rắc muối' },
+          { key: 'C', text: 'Giữ nền ẩm phù hợp' },
+          { key: 'D', text: 'Bịt kín không khí' }
+        ],
+        answer: 'C',
+        explanation: 'Độ ẩm hỗ trợ trao đổi khí qua da.'
+      },
+      {
+        id: 9,
+        code: 'Hồ sơ 09',
+        title: 'Khói thuốc',
+        level: 'VD',
+        levelLabel: 'Vận dụng (VD)',
+        scenario: 'Đội điều tra nhận hồ sơ “Khói thuốc”. Hãy mở ba chứng cứ và chọn kết luận phù hợp nhất.',
+        clues: [
+          'Có CO',
+          'CO gắn hemoglobin',
+          'Khả năng vận chuyển O₂ giảm'
+        ],
+        question: 'Vì sao cần tránh khói thuốc?',
+        options: [
+          { key: 'A', text: 'Tăng diện tích phổi' },
+          { key: 'B', text: 'Tăng lượng hemoglobin ngay' },
+          { key: 'C', text: 'Tăng hấp thu O₂' },
+          { key: 'D', text: 'Giảm nguy cơ thiếu O₂ ở mô' }
+        ],
+        answer: 'D',
+        explanation: 'CO làm giảm khả năng vận chuyển O₂ của máu.'
+      },
+      {
+        id: 10,
+        code: 'Hồ sơ 10',
+        title: 'Bí mật của chim',
+        level: 'VD',
+        levelLabel: 'Vận dụng (VD)',
+        scenario: 'Đội điều tra nhận hồ sơ “Bí mật của chim”. Hãy mở ba chứng cứ và chọn kết luận phù hợp nhất.',
+        clues: [
+          'Có túi khí',
+          'Khí qua phổi một chiều',
+          'Cả hít vào và thở ra'
+        ],
+        question: 'Đặc điểm nào hỗ trợ bay?',
+        options: [
+          { key: 'A', text: 'Dòng khí giàu O₂ qua phổi liên tục' },
+          { key: 'B', text: 'Khí chỉ qua phổi khi thở ra' },
+          { key: 'C', text: 'Phổi không có mao mạch' },
+          { key: 'D', text: 'Túi khí là nơi trao đổi khí chính' }
+        ],
+        answer: 'A',
+        explanation: 'Túi khí hỗ trợ thông khí liên tục qua phổi.'
+      }
+    ];
+
+    /**
+     * =========================================================================
+     * 2. SUPABASE / LOCALSTORAGE ADAPTER (No admin keys embedded)
+     * =========================================================================
+     */
+    const SUPABASE_CONFIG = {
+      // Để trống khi chạy chế độ thử nghiệm cục bộ.
+      // Khi giáo viên cấu hình Supabase thật với RLS: điền url và anonKey công khai.
+      url: '',
+      anonKey: ''
+    };
+
+    const STORAGE_KEYS = {
+      RECORDS: 'biolab_bai09_tc03_oxygen_records_v1',
+      ACTIVE_SESSION: 'biolab_bai09_tc03_oxygen_session_v1',
+      AUDIO_PREFS: 'biolab_bai09_tc03_oxygen_audio_v1'
+    };
+
+    let memoryFallbackRecords = [];
+
+    function notifyStorageError(msg) {
+      const box = document.getElementById('storageAlert');
+      const txt = document.getElementById('storageAlertText');
+      if (box && txt) {
+        txt.textContent = msg;
+        box.classList.remove('hidden');
+      }
+    }
+
+    function safeStorageGet(key) {
+      try {
+        return window.localStorage.getItem(key);
+      } catch (_) {
+        notifyStorageError('Trình duyệt đang chặn localStorage. Kết quả chỉ lưu tạm trong phiên hiện tại.');
+        return null;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+        return true;
+      } catch (_) {
+        notifyStorageError('Không thể ghi vào localStorage (đầy bộ nhớ hoặc bị chặn). Dữ liệu lưu tạm trong RAM.');
+        return false;
+      }
+    }
+
+    function safeStorageRemove(key) {
+      try {
+        window.localStorage.removeItem(key);
+      } catch (_) {}
+    }
+
+    function abbreviateName(fullName, isGuest) {
+      const cleaned = String(fullName || '').trim().replace(/\s+/g, ' ');
+      if (!cleaned) return 'Ẩn danh';
+      if (isGuest) return cleaned;
+      const parts = cleaned.split(' ');
+      if (parts.length === 1) return parts[0];
+      const initials = parts.slice(0, -1).map(p => p.charAt(0).toUpperCase() + '.');
+      return `${initials.join(' ')} ${parts[parts.length - 1]}`;
+    }
+
+    function normalizeKey(str) {
+      return String(str || '').trim().toLowerCase().normalize('NFC').replace(/\s+/g, ' ');
+    }
+
+    /**
+     * Exact rank titles from prompt:
+     * 0–40: Thám tử tập sự | 50–60: Thám tử triển vọng | 70–80: Thám tử xuất sắc | 90–100: Siêu thám tử sinh học
+     */
+    function getRankInfo(score) {
+      if (score >= 90) return { title: 'Siêu thám tử sinh học', icon: '🏆', colorClass: 'text-amber-300' };
+      if (score >= 70) return { title: 'Thám tử xuất sắc', icon: '🌟', colorClass: 'text-teal-300' };
+      if (score >= 50) return { title: 'Thám tử triển vọng', icon: '🔎', colorClass: 'text-cyan-300' };
+      return { title: 'Thám tử tập sự', icon: '🧪', colorClass: 'text-slate-300' };
+    }
+
+    function formatTime(totalSeconds) {
+      const s = Math.max(0, Math.floor(totalSeconds));
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    const DataStore = {
+      loadAll() {
+        const raw = safeStorageGet(STORAGE_KEYS.RECORDS);
+        if (!raw) return [...memoryFallbackRecords];
+        try {
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      },
+
+      saveAttempt({ fullName, group, isGuest, score, elapsedSec }) {
+        const records = this.loadAll();
+        const playerKey = `${group}::${normalizeKey(fullName)}`;
+        const nowIso = new Date().toISOString();
+        const shortName = abbreviateName(fullName, isGuest);
+
+        const idx = records.findIndex(r => r.playerKey === playerKey);
+        let isFirstRecord = false;
+        let isNewBest = false;
+
+        if (idx === -1) {
+          isFirstRecord = true;
+          isNewBest = true;
+          records.push({
+            playerKey,
+            fullName: fullName.trim(),
+            shortName,
+            group,
+            isGuest,
+            attemptsCount: 1,
+            firstAttempt: { score, timeSec: elapsedSec, completedAt: nowIso },
+            bestAttempt: { score, timeSec: elapsedSec, completedAt: nowIso },
+            updatedAt: nowIso
+          });
+        } else {
+          const rec = records[idx];
+          rec.attemptsCount = (rec.attemptsCount || 1) + 1;
+          rec.updatedAt = nowIso;
+          // Preserve firstAttempt for evaluation; update bestAttempt if better
+          const prev = rec.bestAttempt || rec.firstAttempt;
+          if (score > prev.score || (score === prev.score && elapsedSec < prev.timeSec)) {
+            rec.bestAttempt = { score, timeSec: elapsedSec, completedAt: nowIso };
+            isNewBest = true;
+          }
+          records[idx] = rec;
+        }
+
+        memoryFallbackRecords = records;
+        const saved = safeStorageSet(STORAGE_KEYS.RECORDS, JSON.stringify(records));
+        return { saved, isFirstRecord, isNewBest };
+      },
+
+      getSortedLeaderboard(filterTab) {
+        const records = this.loadAll();
+        const filtered = records.filter(r => {
+          if (filterTab === 'GUEST') return r.isGuest === true;
+          if (filterTab === 'ALL_CLASSES') return r.isGuest === false;
+          return r.isGuest === false && r.group === filterTab;
+        });
+
+        // Sort: Best score DESC, then Best time ASC
+        filtered.sort((a, b) => {
+          const bestA = a.bestAttempt || a.firstAttempt;
+          const bestB = b.bestAttempt || b.firstAttempt;
+          if (bestB.score !== bestA.score) return bestB.score - bestA.score;
+          return bestA.timeSec - bestB.timeSec;
+        });
+
+        return filtered;
+      },
+
+      clearAll() {
+        memoryFallbackRecords = [];
+        safeStorageRemove(STORAGE_KEYS.RECORDS);
+        safeStorageRemove(STORAGE_KEYS.ACTIVE_SESSION);
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 3. ORIGINAL WEB AUDIO API ENGINE (Detective Loop + Heroic Fanfare + SFX)
+     * =========================================================================
+     */
+    const AudioEngine = (() => {
+      let ctx = null;
+      let masterGain = null;
+      let isMuted = false;
+      let volume = 0.65;
+      let bgmTimer = null;
+      let bgmStep = 0;
+      let isBgmRunning = false;
+
+      try {
+        const saved = safeStorageGet(STORAGE_KEYS.AUDIO_PREFS);
+        if (saved) {
+          const prefs = JSON.parse(saved);
+          if (typeof prefs.isMuted === 'boolean') isMuted = prefs.isMuted;
+          if (typeof prefs.volume === 'number') volume = Math.min(1, Math.max(0, prefs.volume));
+        }
+      } catch (_) {}
+
+      function ensureContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return false;
+          ctx = new AudioCtx();
+          masterGain = ctx.createGain();
+          masterGain.gain.value = isMuted ? 0 : volume;
+          masterGain.connect(ctx.destination);
+        }
+        if (ctx.state === 'suspended') {
+          ctx.resume().catch(() => {});
+        }
+        return true;
+      }
+
+      function savePrefs() {
+        safeStorageSet(STORAGE_KEYS.AUDIO_PREFS, JSON.stringify({ isMuted, volume }));
+      }
+
+      function setVolume(val) {
+        volume = Math.min(1, Math.max(0, val));
+        if (masterGain && ctx) {
+          masterGain.gain.setTargetAtTime(isMuted ? 0 : volume, ctx.currentTime, 0.03);
+        }
+        savePrefs();
+      }
+
+      function toggleMute() {
+        isMuted = !isMuted;
+        if (masterGain && ctx) {
+          masterGain.gain.setTargetAtTime(isMuted ? 0 : volume, ctx.currentTime, 0.03);
+        }
+        savePrefs();
+        return isMuted;
+      }
+
+      function playTone(freq, duration, type = 'sine', gainPeak = 0.14, delay = 0) {
+        if (!ctx || !masterGain || isMuted) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+        osc.connect(gain);
+        gain.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + duration + 0.04);
+      }
+
+      // Original E-minor investigative lab loop
+      const bassSeq = [164.81, 164.81, 196.00, 185.00, 146.83, 146.83, 185.00, 164.81]; // E3 G3 F#3 D3
+      const arpSeq  = [329.63, 392.00, 493.88, 440.00, 587.33, 493.88, 392.00, 369.99]; // E4 G4 B4 A4 D5 B4 G4 F#4
+
+      function startInvestigationLoop() {
+        if (!ensureContext()) return;
+        stopInvestigationLoop();
+        isBgmRunning = true;
+        bgmStep = 0;
+
+        const tick = () => {
+          if (!isBgmRunning || !ctx) return;
+          const idx = bgmStep % 8;
+          if (bgmStep % 2 === 0) {
+            playTone(bassSeq[idx], 0.62, 'triangle', 0.075);
+          }
+          playTone(arpSeq[idx], 0.4, 'sine', 0.045);
+          if (bgmStep % 4 === 2) {
+            playTone(arpSeq[idx] * 2, 0.25, 'sine', 0.02, 0.16);
+          }
+          bgmStep++;
+        };
+
+        tick();
+        bgmTimer = setInterval(tick, 450);
+      }
+
+      function stopInvestigationLoop() {
+        isBgmRunning = false;
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+      }
+
+      // Heroic victory fanfare (stops investigation loop first)
+      function playVictoryFanfare() {
+        stopInvestigationLoop();
+        if (!ensureContext()) return;
+        const notes = [
+          { f: 392.00, d: 0.18, t: 0.00 }, // G4
+          { f: 523.25, d: 0.20, t: 0.16 }, // C5
+          { f: 659.25, d: 0.22, t: 0.34 }, // E5
+          { f: 783.99, d: 0.35, t: 0.52 }, // G5
+          { f: 659.25, d: 0.18, t: 0.84 }, // E5
+          { f: 1046.50, d: 0.90, t: 1.04 } // C6
+        ];
+        notes.forEach(n => {
+          playTone(n.f, n.d, 'triangle', 0.15, n.t);
+          playTone(n.f * 0.5, n.d, 'sine', 0.09, n.t);
+        });
+      }
+
+      function playSfxUnlock() {
+        if (!ensureContext()) return;
+        playTone(659.25, 0.11, 'sine', 0.13, 0);
+        playTone(987.77, 0.18, 'triangle', 0.12, 0.08);
+      }
+
+      function playSfxScan() {
+        if (!ensureContext()) return;
+        playTone(784.00, 0.15, 'sine', 0.09, 0);
+        playTone(1174.66, 0.24, 'sine', 0.07, 0.09);
+      }
+
+      function playSfxCorrect() {
+        if (!ensureContext()) return;
+        playTone(523.25, 0.15, 'triangle', 0.14, 0);
+        playTone(659.25, 0.16, 'triangle', 0.14, 0.09);
+        playTone(783.99, 0.28, 'sine', 0.15, 0.18);
+      }
+
+      function playSfxWrong() {
+        if (!ensureContext()) return;
+        playTone(220, 0.16, 'sawtooth', 0.085, 0);
+        playTone(174.61, 0.22, 'sawtooth', 0.085, 0.13);
+      }
+
+      return {
+        getPrefs: () => ({ isMuted, volume }),
+        setVolume,
+        toggleMute,
+        startInvestigationLoop,
+        stopInvestigationLoop,
+        playVictoryFanfare,
+        playSfxUnlock,
+        playSfxScan,
+        playSfxCorrect,
+        playSfxWrong
+      };
+    })();
+
+    /**
+     * =========================================================================
+     * 4. END-GAME CONFETTI ENGINE (Respects prefers-reduced-motion)
+     * =========================================================================
+     */
+    const ConfettiEngine = (() => {
+      const canvas = document.getElementById('confettiCanvas');
+      const ctx = canvas.getContext('2d');
+      let particles = [];
+      let rafId = null;
+
+      function resize() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      }
+
+      function stop() {
+        if (rafId) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+        particles = [];
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+
+      function launch() {
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          return;
+        }
+        stop();
+        resize();
+        const colors = ['#00f0d0', '#f5c542', '#38bdf8', '#10e59a', '#fef08a'];
+        for (let i = 0; i < 110; i++) {
+          particles.push({
+            x: Math.random() * canvas.width,
+            y: -20 - Math.random() * canvas.height * 0.45,
+            w: 6 + Math.random() * 6,
+            h: 4 + Math.random() * 6,
+            vx: (Math.random() - 0.5) * 3.2,
+            vy: 2.2 + Math.random() * 3.6,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.16,
+            color: colors[i % colors.length],
+            alpha: 1
+          });
+        }
+
+        const startTs = performance.now();
+        function frame(now) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const elapsed = now - startTs;
+          let alive = 0;
+
+          particles.forEach(p => {
+            p.x += p.vx;
+            p.y += p.vy;
+            p.rot += p.vrot;
+            if (elapsed > 3200) p.alpha = Math.max(0, p.alpha - 0.02);
+            if (p.y < canvas.height + 30 && p.alpha > 0.02) {
+              alive++;
+              ctx.save();
+              ctx.globalAlpha = p.alpha;
+              ctx.translate(p.x, p.y);
+              ctx.rotate(p.rot);
+              ctx.fillStyle = p.color;
+              ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+              ctx.restore();
+            }
+          });
+
+          if (alive > 0 && elapsed < 5200) {
+            rafId = requestAnimationFrame(frame);
+          } else {
+            stop();
+          }
+        }
+        rafId = requestAnimationFrame(frame);
+      }
+
+      window.addEventListener('resize', resize);
+      return { launch, stop };
+    })();
+
+    /**
+     * =========================================================================
+     * 5. GAME STATE & CONTROLLER
+     * =========================================================================
+     */
+    const state = {
+      selectedGroup: '11A3',
+      playerName: '',
+      isGuest: false,
+      currentIndex: 0,
+      score: 0,
+      firstTryCorrectCount: 0,
+      unlockedClues: 0,
+      wrongAttemptsCurrent: 0,
+      wrongKeysCurrent: [],
+      questionSolved: false,
+      elapsedSec: 0,
+      timerInterval: null,
+      isPlaying: false,
+      activeLeaderboardTab: 'ALL_CLASSES'
+    };
+
+    const views = {
+      start: document.getElementById('viewStart'),
+      game: document.getElementById('viewGame'),
+      result: document.getElementById('viewResult')
+    };
+
+    function showView(key) {
+      Object.entries(views).forEach(([k, el]) => {
+        el.classList.toggle('hidden', k !== key);
+      });
+      if (key !== 'result') ConfettiEngine.stop();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function persistActiveSession() {
+      if (!state.isPlaying) {
+        safeStorageRemove(STORAGE_KEYS.ACTIVE_SESSION);
+        return;
+      }
+      safeStorageSet(STORAGE_KEYS.ACTIVE_SESSION, JSON.stringify({
+        selectedGroup: state.selectedGroup,
+        playerName: state.playerName,
+        isGuest: state.isGuest,
+        currentIndex: state.currentIndex,
+        score: state.score,
+        firstTryCorrectCount: state.firstTryCorrectCount,
+        unlockedClues: state.unlockedClues,
+        wrongAttemptsCurrent: state.wrongAttemptsCurrent,
+        wrongKeysCurrent: state.wrongKeysCurrent,
+        questionSolved: state.questionSolved,
+        elapsedSec: state.elapsedSec
+      }));
+    }
+
+    function checkSavedSession() {
+      const raw = safeStorageGet(STORAGE_KEYS.ACTIVE_SESSION);
+      const box = document.getElementById('resumeBox');
+      const meta = document.getElementById('resumeMeta');
+      if (!raw) {
+        box.classList.add('hidden');
+        return null;
+      }
+      try {
+        const snap = JSON.parse(raw);
+        if (!snap || !snap.playerName || typeof snap.currentIndex !== 'number') {
+          box.classList.add('hidden');
+          return null;
+        }
+        const groupLabel = snap.isGuest ? 'Khách tự do' : `Lớp ${snap.selectedGroup}`;
+        meta.textContent = `${snap.playerName} (${groupLabel}) • Hồ sơ ${snap.currentIndex + 1}/10 • ${snap.score} điểm • ${formatTime(snap.elapsedSec)}`;
+        box.classList.remove('hidden');
+        return snap;
+      } catch (_) {
+        box.classList.add('hidden');
+        return null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      updateTimerDisplay();
+      state.timerInterval = setInterval(() => {
+        state.elapsedSec++;
+        updateTimerDisplay();
+        if (state.elapsedSec % 5 === 0) persistActiveSession();
+      }, 1000);
+    }
+
+    function stopTimer() {
+      if (state.timerInterval) {
+        clearInterval(state.timerInterval);
+        state.timerInterval = null;
+      }
+    }
+
+    function updateTimerDisplay() {
+      const el = document.getElementById('hudTimer');
+      if (el) el.textContent = formatTime(state.elapsedSec);
+    }
+
+    function updateGroupButtonsUI() {
+      document.querySelectorAll('.group-btn').forEach(btn => {
+        const active = btn.dataset.group === state.selectedGroup;
+        if (active) {
+          btn.className = 'group-btn py-3 px-3 rounded-xl text-sm font-bold border transition bg-amber-400/20 border-amber-400 text-amber-200 ring-2 ring-amber-400/30 ' +
+            (btn.dataset.group === 'GUEST' ? 'col-span-2' : '');
+        } else {
+          btn.className = 'group-btn py-3 px-3 rounded-xl text-sm font-bold border transition bg-slate-900/75 border-teal-400/30 text-slate-200 hover:border-amber-400/70 ' +
+            (btn.dataset.group === 'GUEST' ? 'col-span-2' : '');
+        }
+      });
+
+      const label = document.getElementById('nameInputLabel');
+      const input = document.getElementById('playerNameInput');
+      const helper = document.getElementById('nameHelperText');
+
+      if (state.selectedGroup === 'GUEST') {
+        label.textContent = '2. Nhập bí danh khách tự do';
+        input.placeholder = 'Ví dụ: Thám tử O2, BioHunter...';
+        helper.textContent = 'Khách tự do được tách riêng thống kê khỏi các lớp 11A3–11A6.';
+      } else {
+        label.textContent = '2. Họ và tên học sinh';
+        input.placeholder = 'Ví dụ: Nguyễn Minh Anh';
+        helper.textContent = 'Bảng công khai chỉ hiển thị tên viết tắt (VD: N. M. Anh).';
+      }
+    }
+
+    function beginNewInvestigation(name, group) {
+      state.playerName = name.trim();
+      state.selectedGroup = group;
+      state.isGuest = group === 'GUEST';
+      state.currentIndex = 0;
+      state.score = 0;
+      state.firstTryCorrectCount = 0;
+      state.unlockedClues = 0;
+      state.wrongAttemptsCurrent = 0;
+      state.wrongKeysCurrent = [];
+      state.questionSolved = false;
+      state.elapsedSec = 0;
+      state.isPlaying = true;
+
+      persistActiveSession();
+      AudioEngine.startInvestigationLoop();
+      AudioEngine.playSfxScan();
+      startTimer();
+      renderCurrentCase();
+      showView('game');
+    }
+
+    function resumeSavedInvestigation() {
+      const snap = checkSavedSession();
+      if (!snap) return;
+
+      state.playerName = snap.playerName;
+      state.selectedGroup = snap.selectedGroup;
+      state.isGuest = Boolean(snap.isGuest);
+      state.currentIndex = Math.min(CASES.length - 1, Math.max(0, snap.currentIndex));
+      state.score = snap.score || 0;
+      state.firstTryCorrectCount = snap.firstTryCorrectCount || 0;
+      state.unlockedClues = snap.unlockedClues || 0;
+      state.wrongAttemptsCurrent = snap.wrongAttemptsCurrent || 0;
+      state.wrongKeysCurrent = Array.isArray(snap.wrongKeysCurrent) ? snap.wrongKeysCurrent : [];
+      state.questionSolved = Boolean(snap.questionSolved);
+      state.elapsedSec = snap.elapsedSec || 0;
+      state.isPlaying = true;
+
+      AudioEngine.startInvestigationLoop();
+      AudioEngine.playSfxScan();
+      startTimer();
+      renderCurrentCase();
+      showView('game');
+    }
+
+    function renderCurrentCase() {
+      const item = CASES[state.currentIndex];
+      if (!item) return;
+
+      document.getElementById('hudPlayerName').textContent = state.playerName;
+      document.getElementById('hudPlayerGroup').textContent = state.isGuest ? 'Khách tự do' : `Lớp ${state.selectedGroup}`;
+      document.getElementById('hudScore').textContent = `${state.score}/100`;
+      document.getElementById('hudProgress').textContent = `${state.currentIndex + 1}/${CASES.length}`;
+      const pct = ((state.currentIndex + (state.questionSolved ? 1 : 0.2)) / CASES.length) * 100;
+      document.getElementById('hudProgressBar').style.width = `${Math.min(100, pct)}%`;
+
+      document.getElementById('caseCodeBadge').textContent = item.code.toUpperCase();
+      const lvlBadge = document.getElementById('caseLevelBadge');
+      lvlBadge.textContent = item.levelLabel;
+      lvlBadge.className = 'text-xs font-bold px-2.5 py-1 rounded-lg border ' + (
+        item.level === 'NB'
+          ? 'bg-emerald-400/15 text-emerald-200 border-emerald-400/35'
+          : item.level === 'TH'
+            ? 'bg-cyan-400/15 text-cyan-200 border-cyan-400/35'
+            : 'bg-purple-400/15 text-purple-200 border-purple-400/35'
+      );
+
+      document.getElementById('caseTitle').textContent = item.title;
+      document.getElementById('caseScenario').textContent = item.scenario;
+
+      const pointPill = document.getElementById('casePointPill');
+      if (state.questionSolved) {
+        if (state.wrongAttemptsCurrent === 0) {
+          pointPill.textContent = '✓ Đã ghi +10 điểm';
+          pointPill.className = 'text-xs font-bold px-3 py-1.5 rounded-full bg-emerald-400/20 text-emerald-200 border border-emerald-400/45';
+        } else {
+          pointPill.textContent = '✓ Hoàn thành (0 điểm do thử lại)';
+          pointPill.className = 'text-xs font-semibold px-3 py-1.5 rounded-full bg-slate-700/60 text-slate-300 border border-slate-500/40';
+        }
+      } else if (state.wrongAttemptsCurrent > 0) {
+        pointPill.textContent = 'Đang thử lại (0 điểm)';
+        pointPill.className = 'text-xs font-semibold px-3 py-1.5 rounded-full bg-rose-500/15 text-rose-200 border border-rose-400/35';
+      } else {
+        pointPill.textContent = 'Đúng lần đầu: +10 điểm';
+        pointPill.className = 'text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-400/15 text-emerald-300 border border-emerald-400/35';
+      }
+
+      renderClues(item);
+      renderQuestionAndOptions(item);
+    }
+
+    function renderClues(item) {
+      const container = document.getElementById('cluesContainer');
+      document.getElementById('clueCounterText').textContent = `${state.unlockedClues}/3 đã mở`;
+      container.innerHTML = '';
+
+      item.clues.forEach((clueText, idx) => {
+        const isUnlocked = idx < state.unlockedClues;
+        const isReady = idx === state.unlockedClues;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = !isReady;
+        btn.className = 'text-left rounded-2xl p-4 transition min-h-[92px] flex flex-col justify-between ' +
+          (isUnlocked ? 'clue-btn-unlocked cursor-default' : isReady ? 'clue-btn-ready cursor-pointer hover:brightness-110' : 'clue-btn-locked cursor-not-allowed');
+
+        if (isUnlocked) {
+          btn.innerHTML = `
+            <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-teal-300 mb-1.5">
+              <span>🔓 Manh mối ${idx + 1}</span>
+              <span class="text-emerald-300">Đã mở</span>
+            </div>
+            <div class="text-sm sm:text-base text-white font-semibold leading-snug">${clueText}</div>
+          `;
+        } else if (isReady) {
+          btn.innerHTML = `
+            <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-amber-300 mb-1.5">
+              <span>🔑 Manh mối ${idx + 1}</span>
+              <span class="font-mono-tech">[Phím ${idx + 1}]</span>
+            </div>
+            <div class="text-xs sm:text-sm text-amber-100 font-semibold">Bấm để mở chứng cứ ${idx + 1}</div>
+          `;
+          btn.addEventListener('click', () => handleUnlockClue(idx));
+        } else {
+          btn.innerHTML = `
+            <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">
+              <span>🔒 Manh mối ${idx + 1}</span>
+              <span>Đang khoá</span>
+            </div>
+            <div class="text-xs text-slate-400">Mở manh mối ${idx} trước</div>
+          `;
+        }
+
+        container.appendChild(btn);
+      });
+    }
+
+    function handleUnlockClue(idx) {
+      if (idx !== state.unlockedClues) return;
+      state.unlockedClues++;
+      AudioEngine.playSfxUnlock();
+      persistActiveSession();
+      renderCurrentCase();
+    }
+
+    function renderQuestionAndOptions(item) {
+      const lockedBanner = document.getElementById('optionsLockedBanner');
+      const unlockedWrap = document.getElementById('optionsUnlockedWrap');
+
+      if (state.unlockedClues < 3) {
+        lockedBanner.classList.remove('hidden');
+        unlockedWrap.classList.add('hidden');
+        return;
+      }
+
+      lockedBanner.classList.add('hidden');
+      unlockedWrap.classList.remove('hidden');
+      document.getElementById('caseQuestion').textContent = item.question;
+
+      const grid = document.getElementById('optionsGrid');
+      grid.innerHTML = '';
+
+      item.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const isCorrectKey = opt.key === item.answer;
+        const wasTriedWrong = state.wrongKeysCurrent.includes(opt.key);
+
+        let extraClass = '';
+        if (state.questionSolved && isCorrectKey) extraClass = 'is-correct';
+        else if (wasTriedWrong) extraClass = 'is-wrong opacity-75';
+
+        btn.disabled = state.questionSolved || wasTriedWrong;
+        btn.className = `option-card rounded-2xl p-4 text-left flex items-start gap-3 min-h-[64px] ${extraClass} ${btn.disabled ? 'cursor-default' : 'cursor-pointer'}`;
+
+        const badgeColor = (state.questionSolved && isCorrectKey)
+          ? 'bg-emerald-400 text-slate-950'
+          : wasTriedWrong
+            ? 'bg-rose-500 text-white'
+            : 'bg-teal-400/20 text-teal-200 border border-teal-400/45';
+
+        btn.innerHTML = `
+          <span class="w-8 h-8 rounded-lg font-mono-tech font-bold text-sm flex items-center justify-center shrink-0 ${badgeColor}">
+            ${opt.key}
+          </span>
+          <span class="text-sm sm:text-base text-slate-100 font-medium leading-snug pt-0.5">${opt.text}</span>
+        `;
+
+        if (!btn.disabled) {
+          btn.addEventListener('click', () => handleSelectOption(opt.key));
+        }
+        grid.appendChild(btn);
+      });
+
+      const feedbackBox = document.getElementById('feedbackBox');
+      const feedbackTitle = document.getElementById('feedbackTitle');
+      const feedbackBody = document.getElementById('feedbackBody');
+      const nextBtnWrap = document.getElementById('nextBtnWrap');
+      const nextBtnLabel = document.getElementById('nextBtnLabel');
+
+      if (state.questionSolved) {
+        feedbackBox.classList.remove('hidden');
+        feedbackBox.className = 'rounded-2xl p-4 border space-y-1.5 bg-emerald-500/15 border-emerald-400/50';
+        const earned = state.wrongAttemptsCurrent === 0 ? '+10 điểm' : '0 điểm (thử lại)';
+        feedbackTitle.className = 'font-bold text-sm sm:text-base text-emerald-300 flex items-center gap-2';
+        feedbackTitle.innerHTML = `<span>✅</span> Kết luận chính xác! (${earned})`;
+        feedbackBody.innerHTML = `<strong>Giải thích:</strong> ${item.explanation}`;
+
+        nextBtnWrap.classList.remove('hidden');
+        nextBtnLabel.textContent = state.currentIndex === CASES.length - 1
+          ? 'Hoàn thành điều tra & Nhận danh hiệu'
+          : `Chuyển sang ${CASES[state.currentIndex + 1].code}`;
+      } else if (state.wrongAttemptsCurrent > 0) {
+        feedbackBox.classList.remove('hidden');
+        feedbackBox.className = 'rounded-2xl p-4 border space-y-1.5 bg-rose-500/15 border-rose-400/45';
+        feedbackTitle.className = 'font-bold text-sm sm:text-base text-rose-300 flex items-center gap-2';
+        feedbackTitle.innerHTML = `<span>💡</span> Chưa khớp chứng cứ!`;
+        feedbackBody.textContent = 'Hãy xem lại 3 manh mối phía trên và thử chọn lại phương án đúng để xem giải thích (không cộng điểm câu này).';
+        nextBtnWrap.classList.add('hidden');
+      } else {
+        feedbackBox.classList.add('hidden');
+        nextBtnWrap.classList.add('hidden');
+      }
+    }
+
+    function handleSelectOption(chosenKey) {
+      // Prevent duplicate scoring on rapid clicks
+      if (state.questionSolved) return;
+      if (state.wrongKeysCurrent.includes(chosenKey)) return;
+
+      const item = CASES[state.currentIndex];
+      if (chosenKey === item.answer) {
+        state.questionSolved = true;
+        if (state.wrongAttemptsCurrent === 0) {
+          state.score += 10;
+          state.firstTryCorrectCount += 1;
+        }
+        AudioEngine.playSfxCorrect();
+      } else {
+        state.wrongAttemptsCurrent += 1;
+        state.wrongKeysCurrent.push(chosenKey);
+        AudioEngine.playSfxWrong();
+      }
+
+      persistActiveSession();
+      renderCurrentCase();
+    }
+
+    function handleNextCase() {
+      if (!state.questionSolved) return;
+      if (state.currentIndex < CASES.length - 1) {
+        state.currentIndex += 1;
+        state.unlockedClues = 0;
+        state.wrongAttemptsCurrent = 0;
+        state.wrongKeysCurrent = [];
+        state.questionSolved = false;
+        AudioEngine.playSfxScan();
+        persistActiveSession();
+        renderCurrentCase();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        finishInvestigation();
+      }
+    }
+
+    function finishInvestigation() {
+      state.isPlaying = false;
+      stopTimer();
+      safeStorageRemove(STORAGE_KEYS.ACTIVE_SESSION);
+
+      // Stop investigation loop BEFORE playing victory melody
+      AudioEngine.playVictoryFanfare();
+      ConfettiEngine.launch();
+
+      const saveOutcome = DataStore.saveAttempt({
+        fullName: state.playerName,
+        group: state.selectedGroup,
+        isGuest: state.isGuest,
+        score: state.score,
+        elapsedSec: state.elapsedSec
+      });
+
+      const rank = getRankInfo(state.score);
+      document.getElementById('resultRankIcon').textContent = rank.icon;
+      document.getElementById('resultRankTitle').textContent = rank.title;
+      const groupText = state.isGuest ? 'Khách tự do' : `Lớp ${state.selectedGroup}`;
+      document.getElementById('resultPlayerSummary').textContent =
+        `Chúc mừng ${state.playerName} (${groupText}) đã hoàn thành 10 hồ sơ truy tìm dấu vết oxygen!`;
+
+      document.getElementById('resultScore').textContent = `${state.score}/100`;
+      document.getElementById('resultFirstTryCount').textContent = `${state.firstTryCorrectCount}/10 câu đúng ngay lần đầu`;
+      document.getElementById('resultTime').textContent = formatTime(state.elapsedSec);
+
+      const mins = state.elapsedSec / 60;
+      document.getElementById('resultTimeNote').textContent =
+        mins >= 7 && mins <= 10
+          ? 'Đạt đúng mục tiêu 7–10 phút'
+          : mins < 7
+            ? 'Hoàn thành nhanh hơn mục tiêu 7–10 phút'
+            : 'Hoàn thành cẩn thận (mục tiêu gợi ý 7–10 phút)';
+
+      const recStatus = document.getElementById('resultRecordStatus');
+      const recDetail = document.getElementById('resultRecordDetail');
+      if (!saveOutcome.saved) {
+        recStatus.textContent = 'Chỉ lưu tạm RAM';
+        recStatus.className = 'text-sm font-bold text-rose-300 mt-2';
+        recDetail.textContent = 'Trình duyệt chặn localStorage';
+      } else if (saveOutcome.isFirstRecord) {
+        recStatus.textContent = 'Đã lưu lượt đầu';
+        recStatus.className = 'text-sm font-bold text-emerald-300 mt-2';
+        recDetail.textContent = 'Dùng để đánh giá & xếp hạng cục bộ';
+      } else if (saveOutcome.isNewBest) {
+        recStatus.textContent = 'Kỷ lục mới!';
+        recStatus.className = 'text-sm font-bold text-amber-300 mt-2';
+        recDetail.textContent = 'Giữ nguyên lượt đầu để đánh giá';
+      } else {
+        recStatus.textContent = 'Đã ghi nhận lượt chơi';
+        recStatus.className = 'text-sm font-bold text-teal-300 mt-2';
+        recDetail.textContent = 'Giữ nguyên kỷ lục tốt nhất trước đó';
+      }
+
+      showView('result');
+    }
+
+    /**
+     * =========================================================================
+     * 6. LEADERBOARD, TEACHER ROSTER & CSV EXPORT
+     * =========================================================================
+     */
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function renderLeaderboard(tabKey) {
+      state.activeLeaderboardTab = tabKey;
+
+      document.querySelectorAll('.lb-tab').forEach(btn => {
+        if (btn.dataset.lbTab === tabKey) {
+          btn.className = 'lb-tab px-3 py-2 rounded-xl text-xs font-bold shrink-0 bg-amber-400 text-slate-950';
+        } else {
+          btn.className = 'lb-tab px-3 py-2 rounded-xl text-xs font-bold shrink-0 bg-slate-900/80 text-slate-300 border border-teal-400/25 hover:text-white';
+        }
+      });
+
+      const listEl = document.getElementById('leaderboardList');
+      const items = DataStore.getSortedLeaderboard(tabKey);
+
+      if (items.length === 0) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-slate-950/60 border border-dashed border-teal-400/25 p-8 text-center text-slate-400 text-sm">
+            Chưa có lượt hoàn thành nào trong mục này trên trình duyệt hiện tại.
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = items.map((rec, idx) => {
+        const best = rec.bestAttempt || rec.firstAttempt;
+        const rank = getRankInfo(best.score);
+        const medal = idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : `#${idx + 1}`;
+        const groupBadge = rec.isGuest ? 'Khách' : rec.group;
+
+        return `
+          <div class="rounded-2xl bg-slate-950/75 border border-teal-400/20 px-4 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-9 h-9 rounded-xl bg-slate-900 border border-amber-400/30 flex items-center justify-center font-mono-tech font-bold text-sm shrink-0">
+                ${medal}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="font-bold text-white text-sm sm:text-base truncate">${escapeHtml(rec.shortName)}</span>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-teal-400/15 text-teal-200 border border-teal-400/30">${groupBadge}</span>
+                </div>
+                <div class="text-xs ${rank.colorClass} mt-0.5">${rank.icon} ${rank.title}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-mono-tech text-base sm:text-lg font-extrabold text-amber-300">${best.score} đ</div>
+              <div class="font-mono-tech text-xs text-slate-400">⏱️ ${formatTime(best.timeSec)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function handleCompareRoster() {
+      const cls = document.getElementById('rosterClassSelect').value;
+      const rawText = document.getElementById('rosterTextarea').value;
+      const outEl = document.getElementById('rosterCompareResult');
+
+      const lines = rawText.split('\n').map(s => s.trim()).filter(Boolean);
+      if (lines.length === 0) {
+        outEl.classList.remove('hidden');
+        outEl.innerHTML = `<span class="text-rose-300">Vui lòng dán ít nhất 1 họ tên học sinh vào ô danh sách để đối chiếu.</span>`;
+        return;
+      }
+
+      const records = DataStore.loadAll().filter(r => {
+        if (cls === 'GUEST') return r.isGuest;
+        if (cls === 'ALL_CLASSES') return !r.isGuest;
+        return !r.isGuest && r.group === cls;
+      });
+      const recordMap = new Map(records.map(r => [normalizeKey(r.fullName), r]));
+
+      const played = [];
+      const notPlayed = [];
+
+      lines.forEach(name => {
+        const rec = recordMap.get(normalizeKey(name));
+        if (rec) {
+          played.push({
+            name,
+            firstScore: rec.firstAttempt.score,
+            firstTime: formatTime(rec.firstAttempt.timeSec),
+            bestScore: rec.bestAttempt.score,
+            bestTime: formatTime(rec.bestAttempt.timeSec)
+          });
+        } else {
+          notPlayed.push(name);
+        }
+      });
+
+      outEl.classList.remove('hidden');
+      outEl.innerHTML = `
+        <div class="font-bold text-teal-200">
+          Đối chiếu cục bộ (${cls}): Đã tham gia ${played.length}/${lines.length} • Chưa tham gia ${notPlayed.length}
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div class="rounded-xl bg-emerald-500/10 border border-emerald-400/25 p-2.5">
+            <div class="font-bold text-emerald-300 mb-1">✓ Đã hoàn thành (${played.length})</div>
+            ${played.length
+              ? `<ul class="space-y-1 text-slate-200">${played.map(p => `<li>• ${escapeHtml(p.name)} — Lần đầu: <strong>${p.firstScore}đ</strong> (${p.firstTime}) | Tốt nhất: ${p.bestScore}đ (${p.bestTime})</li>`).join('')}</ul>`
+              : `<div class="text-slate-400">Chưa có học sinh nào trong danh sách hoàn thành trên máy này.</div>`}
+          </div>
+          <div class="rounded-xl bg-rose-500/10 border border-rose-400/25 p-2.5">
+            <div class="font-bold text-rose-300 mb-1">⏳ Chưa tham gia (${notPlayed.length})</div>
+            ${notPlayed.length
+              ? `<ul class="space-y-1 text-slate-200">${notPlayed.map(n => `<li>• ${escapeHtml(n)}</li>`).join('')}</ul>`
+              : `<div class="text-emerald-300">100% danh sách đã hoàn thành!</div>`}
+          </div>
+        </div>
+      `;
+    }
+
+    function handleExportCsv() {
+      const cls = document.getElementById('rosterClassSelect').value;
+      const outEl = document.getElementById('rosterCompareResult');
+      const items = DataStore.getSortedLeaderboard(cls);
+
+      if (items.length === 0) {
+        outEl.classList.remove('hidden');
+        outEl.innerHTML = `<span class="text-amber-300">Chưa có dữ liệu cục bộ cho mục "${cls}" để xuất CSV.</span>`;
+        return;
+      }
+
+      const headers = [
+        'Hạng',
+        'Họ và tên (Cục bộ)',
+        'Tên viết tắt',
+        'Đơn vị',
+        'Điểm lần đầu',
+        'Thời gian lần đầu (giây)',
+        'Điểm tốt nhất',
+        'Thời gian tốt nhất (giây)',
+        'Số lượt chơi',
+        'Danh hiệu tốt nhất'
+      ];
+
+      const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const rows = items.map((rec, i) => {
+        const best = rec.bestAttempt || rec.firstAttempt;
+        const first = rec.firstAttempt;
+        return [
+          i + 1,
+          rec.fullName,
+          rec.shortName,
+          rec.isGuest ? 'Khách tự do' : rec.group,
+          first.score,
+          first.timeSec,
+          best.score,
+          best.timeSec,
+          rec.attemptsCount || 1,
+          getRankInfo(best.score).title
+        ].map(csvEscape).join(',');
+      });
+
+      // UTF-8 BOM for proper Vietnamese display in Excel
+      const csvContent = '\uFEFF' + [headers.map(csvEscape).join(','), ...rows].join('\r\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `BIO_LAB_AI_Bai09_TC03_${cls}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      outEl.classList.remove('hidden');
+      outEl.innerHTML = `<span class="text-emerald-300">✓ Đã tải xuống tệp CSV (${items.length} bản ghi cục bộ cho mục ${cls}).</span>`;
+    }
+
+    /**
+     * =========================================================================
+     * 7. KEYBOARD SUPPORT & INITIALIZATION
+     * =========================================================================
+     */
+    function syncAudioControlsUI() {
+      const prefs = AudioEngine.getPrefs();
+      document.getElementById('volumeSlider').value = Math.round(prefs.volume * 100);
+      document.getElementById('iconSoundOn').classList.toggle('hidden', prefs.isMuted);
+      document.getElementById('iconSoundOff').classList.toggle('hidden', !prefs.isMuted);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      syncAudioControlsUI();
+      updateGroupButtonsUI();
+      checkSavedSession();
+
+      // Group selector
+      document.querySelectorAll('.group-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedGroup = btn.dataset.group;
+          updateGroupButtonsUI();
+          document.getElementById('startErrorMsg').classList.add('hidden');
+        });
+      });
+
+      // Start button
+      document.getElementById('btnStartGame').addEventListener('click', () => {
+        const input = document.getElementById('playerNameInput');
+        const errBox = document.getElementById('startErrorMsg');
+        const val = input.value.trim();
+
+        if (val.length < 2) {
+          errBox.textContent = state.selectedGroup === 'GUEST'
+            ? 'Vui lòng nhập bí danh (tối thiểu 2 ký tự) trước khi bắt đầu.'
+            : 'Vui lòng nhập họ và tên học sinh (tối thiểu 2 ký tự) trước khi bắt đầu.';
+          errBox.classList.remove('hidden');
+          input.focus();
+          return;
+        }
+        errBox.classList.add('hidden');
+        beginNewInvestigation(val, state.selectedGroup);
+      });
+
+      document.getElementById('playerNameInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('btnStartGame').click();
+        }
+      });
+
+      // Resume / Discard
+      document.getElementById('btnResumeSession').addEventListener('click', resumeSavedInvestigation);
+      document.getElementById('btnDiscardSession').addEventListener('click', () => {
+        safeStorageRemove(STORAGE_KEYS.ACTIVE_SESSION);
+        document.getElementById('resumeBox').classList.add('hidden');
+      });
+
+      // Next Case
+      document.getElementById('btnNextCase').addEventListener('click', handleNextCase);
+
+      // Result actions
+      document.getElementById('btnResultLeaderboard').addEventListener('click', () => {
+        renderLeaderboard(state.isGuest ? 'GUEST' : state.selectedGroup);
+        document.getElementById('modalLeaderboard').classList.remove('hidden');
+      });
+      document.getElementById('btnPlayAgain').addEventListener('click', () => {
+        beginNewInvestigation(state.playerName, state.selectedGroup);
+      });
+      document.getElementById('btnSwitchPlayer').addEventListener('click', () => {
+        AudioEngine.stopInvestigationLoop();
+        ConfettiEngine.stop();
+        document.getElementById('playerNameInput').value = '';
+        checkSavedSession();
+        showView('start');
+      });
+
+      // Audio controls
+      document.getElementById('btnMuteToggle').addEventListener('click', () => {
+        AudioEngine.toggleMute();
+        syncAudioControlsUI();
+      });
+      document.getElementById('volumeSlider').addEventListener('input', (e) => {
+        AudioEngine.setVolume(Number(e.target.value) / 100);
+      });
+
+      // Modals
+      document.getElementById('btnOpenLeaderboard').addEventListener('click', () => {
+        renderLeaderboard(state.isGuest ? 'GUEST' : 'ALL_CLASSES');
+        document.getElementById('modalLeaderboard').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseLeaderboard').addEventListener('click', () => {
+        document.getElementById('modalLeaderboard').classList.add('hidden');
+      });
+      document.querySelectorAll('.lb-tab').forEach(btn => {
+        btn.addEventListener('click', () => renderLeaderboard(btn.dataset.lbTab));
+      });
+
+      document.getElementById('btnOpenTeacher').addEventListener('click', () => {
+        document.getElementById('btnClearLocalConfirm').classList.add('hidden');
+        document.getElementById('modalTeacher').classList.remove('hidden');
+      });
+      document.getElementById('btnCloseTeacher').addEventListener('click', () => {
+        document.getElementById('modalTeacher').classList.add('hidden');
+      });
+      document.getElementById('btnCompareRoster').addEventListener('click', handleCompareRoster);
+      document.getElementById('btnExportCsv').addEventListener('click', handleExportCsv);
+
+      // Two-step inline clear confirmation
+      document.getElementById('btnClearLocal').addEventListener('click', () => {
+        document.getElementById('btnClearLocalConfirm').classList.remove('hidden');
+      });
+      document.getElementById('btnClearLocalConfirm').addEventListener('click', () => {
+        DataStore.clearAll();
+        document.getElementById('btnClearLocalConfirm').classList.add('hidden');
+        document.getElementById('rosterCompareResult').classList.add('hidden');
+        checkSavedSession();
+        renderLeaderboard(state.activeLeaderboardTab);
+      });
+
+      document.getElementById('btnCloseStorageAlert').addEventListener('click', () => {
+        document.getElementById('storageAlert').classList.add('hidden');
+      });
+
+      ['modalLeaderboard', 'modalTeacher'].forEach(id => {
+        const modal = document.getElementById(id);
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) modal.classList.add('hidden');
+        });
+      });
+
+      // Keyboard shortcuts during gameplay (1-3 for clues, A-D for options, Enter for next, Esc for modals)
+      window.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+        if (e.key === 'Escape') {
+          document.getElementById('modalLeaderboard').classList.add('hidden');
+          document.getElementById('modalTeacher').classList.add('hidden');
+          return;
+        }
+
+        const anyModalOpen = !document.getElementById('modalLeaderboard').classList.contains('hidden') ||
+                             !document.getElementById('modalTeacher').classList.contains('hidden');
+        if (anyModalOpen || !state.isPlaying) return;
+
+        if (e.key === '1' || e.key === '2' || e.key === '3') {
+          const idx = Number(e.key) - 1;
+          if (idx === state.unlockedClues) handleUnlockClue(idx);
+        } else if (state.unlockedClues >= 3 && !state.questionSolved) {
+          const upper = e.key.toUpperCase();
+          if (['A', 'B', 'C', 'D'].includes(upper)) {
+            handleSelectOption(upper);
+          }
+        } else if (state.questionSolved && e.key === 'Enter') {
+          e.preventDefault();
+          handleNextCase();
+        }
+      });
+    });
+  </script>
+</body>
+</html>

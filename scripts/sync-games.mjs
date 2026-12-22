@@ -1,4 +1,4 @@
-import { readFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
 const root = process.cwd();
@@ -11,6 +11,11 @@ for (const game of games) {
   const thumbnail = join(root, 'public/video-thumbnails', game.thumbnail);
   if (!existsSync(input)) throw new Error(`Không tìm thấy game: ${game.file}`);
   if (!existsSync(thumbnail)) throw new Error(`Không tìm thấy thumbnail: ${game.thumbnail}`);
-  copyFileSync(input, join(output, `${game.id}.html`));
+  const html = readFileSync(input, 'utf8');
+  const page = html.replace('</head>', '  <link rel="stylesheet" href="/games/lobby.css" />\n</head>')
+    .replace('</body>', '  <script src="/games/lobby.js" defer></script>\n</body>');
+  if (page === html) throw new Error(`Game thiếu cấu trúc HTML hợp lệ: ${game.file}`);
+  const target = join(output, `${game.id}.html`);
+  writeFileSync(target, page);
 }
 console.log(`Đã đồng bộ ${games.length} game vào public/games.`);

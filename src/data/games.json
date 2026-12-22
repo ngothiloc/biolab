@@ -1,13 +1,19 @@
 [
   {"id":"bai-8-giai-ma","lesson":8,"type":"Giải mã bức tranh","title":"Bức tranh dinh dưỡng và tiêu hóa","file":"gi_i_m_b_c_tranh_s_s_ng_b_i_8_sinh_h_c_11.html","thumbnail":"Bài 8 Khởi động - Bí mật hành trình của thức ăn.jpg"},
   {"id":"bai-8-ghep-noi","lesson":8,"type":"Ghép nối khoa học","title":"Ghép nối hệ tiêu hóa","file":"gh_p_n_i_khoa_h_c_b_i_8_sinh_h_c_11.html","thumbnail":"Bài 8 Hình thành kiến thức - Muôn kiểu tiêu hóa.jpg"},
+  {"id":"bai-8-tham-tu","lesson":8,"type":"Thám tử sinh học","title":"Bí ẩn trong hệ tiêu hóa","file":"th_m_t_sinh_h_c_b_n_trong_h_ti_u_ho.html","thumbnail":"Bài 8 Vận dụng - Khi hệ tiêu hóa lên tiếng cầu cứu (1).jpg"},
   {"id":"bai-9-giai-ma","lesson":9,"type":"Giải mã bức tranh","title":"Bức tranh hô hấp ở động vật","file":"gi_i_m_b_c_tranh_s_s_ng_b_i_9_sinh_h_c_11.html","thumbnail":"Bài 9 Khởi động - Nếu thế giới thiếu oxygen.jpg"},
   {"id":"bai-9-ghep-noi","lesson":9,"type":"Ghép nối khoa học","title":"Ghép nối các kiểu hô hấp","file":"gh_p_n_i_khoa_h_c_b_i_9_sinh_h_c_11.html","thumbnail":"Bài 9 Hình thành kiến thức - Bốn cách thở kì diệu.jpg"},
+  {"id":"bai-9-tham-tu","lesson":9,"type":"Thám tử sinh học","title":"Truy tìm dấu vết oxygen","file":"th_m_t_sinh_h_c_truy_t_m_d_u_v_t_oxygen.html","thumbnail":"Bài 9 Vận dụng - Lá phổi lên tiếng.jpg"},
   {"id":"bai-10-giai-ma","lesson":10,"type":"Giải mã bức tranh","title":"Bức tranh tuần hoàn ở động vật","file":"gi_i_m_b_c_tranh_s_s_ng_b_i_10_sinh_h_c_11.html","thumbnail":"Bài 10 Khởi động - Trái tim chiếc máy bơm không biết nghỉ.jpg"},
   {"id":"bai-10-ghep-noi","lesson":10,"type":"Ghép nối khoa học","title":"Ghép nối hệ tuần hoàn","file":"bio_lab_ai_b_i_10_tu_n_ho_n_ng_v_t.html","thumbnail":"Bài 10 Hình thành kiến thức - Trái tim hoạt động như thế nào.jpg"},
+  {"id":"bai-10-tham-tu","lesson":10,"type":"Thám tử sinh học","title":"Vụ án những nhịp tim","file":"th_m_t_sinh_h_c_v_n_nh_ng_nh_p_tim.html","thumbnail":"Bài 10 Vận dụng - Khi trái tim lên tiếng cầu cứu.jpg"},
   {"id":"bai-11-ghep-noi","lesson":11,"type":"Ghép nối khoa học","title":"Thí nghiệm về hệ tuần hoàn","file":"bio_lab_ai_gh_p_n_i_khoa_h_c_b_i_11.html","thumbnail":"Bài 11 Hướng dẫn thực hành - Phòng thí nghiệm trái tim.jpg"},
+  {"id":"bai-11-tham-tu","lesson":11,"type":"Thám tử sinh học","title":"Giải mã những chỉ số sống","file":"th_m_t_sinh_h_c_gi_i_m_nh_ng_ch_s_s_ng.html","thumbnail":"Bài 11 Vận dụng - Giải mã những con số biết nói (1).jpg"},
   {"id":"bai-12-giai-ma","lesson":12,"type":"Giải mã bức tranh","title":"Bức tranh hệ miễn dịch","file":"gi_i_m_b_c_tranh_s_s_ng_bio_lab_ai_b_i_12.html","thumbnail":"Bài 12 Khởi động - Cuộc chiến vô hình bên trong cơ thể.jpg"},
   {"id":"bai-12-ghep-noi","lesson":12,"type":"Ghép nối khoa học","title":"Ghép nối kiến thức miễn dịch","file":"bio_lab_ai_gh_p_n_i_khoa_h_c_b_i_12.html","thumbnail":"Bài 12 Hình thành kiến thức - Biệt đội miễn dịch (1).jpg"},
+  {"id":"bai-12-tham-tu","lesson":12,"type":"Thám tử sinh học","title":"Cuộc truy tìm kẻ xâm nhập","file":"bio_lab_ai_th_m_t_sinh_h_c_b_i_12.html","thumbnail":"Bài 12 Vận dụng - Vaccine và trí nhớ kì diệu của hệ miễn dịch.jpg"},
   {"id":"bai-13-giai-ma","lesson":13,"type":"Giải mã bức tranh","title":"Bức tranh bài tiết và nội môi","file":"gi_i_m_b_c_tranh_s_s_ng_bio_lab_ai_b_i_13.html","thumbnail":"Bài 13 Khởi động - Chuyện gì xảy ra khi cơ thể mất cân bằng.jpg"},
-  {"id":"bai-13-ghep-noi","lesson":13,"type":"Ghép nối khoa học","title":"Ghép nối bài tiết và cân bằng nội môi","file":"gh_p_n_i_khoa_h_c_b_i_13_sinh_h_c_11.html","thumbnail":"Bài 13 Hình thành kiến thức - Nhà máy lọc máu và cân bằng nội môi.jpg"}
+  {"id":"bai-13-ghep-noi","lesson":13,"type":"Ghép nối khoa học","title":"Ghép nối bài tiết và cân bằng nội môi","file":"gh_p_n_i_khoa_h_c_b_i_13_sinh_h_c_11.html","thumbnail":"Bài 13 Hình thành kiến thức - Nhà máy lọc máu và cân bằng nội môi.jpg"},
+  {"id":"bai-13-tham-tu","lesson":13,"type":"Thám tử sinh học","title":"Bí mật của sự cân bằng","file":"th_m_t_sinh_h_c_b_m_t_c_a_s_c_n_b_ng.html","thumbnail":"Bài 13 Vận dụng - Thận ơi đừng kiệt sức.jpg"}
 ]

@@ -1,0 +1,83 @@
+/* Chỉ áp dụng cho màn hình mở đầu; màn chơi và kết quả giữ nguyên. */
+:is(#view-lobby, #lobbyPanel, #viewSetup, #view-home, #screenStart, #screenIntro, #viewStart) {
+  --entry-green: #17633a;
+  --entry-border: #dce8df;
+  --entry-ink: #17261e;
+  --entry-muted: #607267;
+}
+:is(#view-lobby, #lobbyPanel, #viewSetup, #view-home, #screenStart, #screenIntro, #viewStart) [hidden] { display: none !important; }
+
+:is(#view-lobby, #lobbyPanel, #viewSetup, #view-home, #screenStart, #screenIntro, #viewStart) h1,
+:is(#view-lobby, #lobbyPanel, #viewSetup, #view-home, #screenStart, #screenIntro, #viewStart) h2,
+:is(#view-lobby, #lobbyPanel, #viewSetup, #view-home, #screenStart, #screenIntro, #viewStart) h3 {
+  letter-spacing: -.025em !important;
+  line-height: 1.17 !important;
+}
+
+/* Bỏ các khối giải thích dài ở màn hình vào game; quy tắc chơi vẫn ở trong game. */
+#lobbyPanel > :nth-child(2),
+#viewSetup > div > :nth-child(2),
+#view-lobby > div > :nth-child(2),
+#view-home > div:nth-child(n+2),
+#screenStart > div > :last-child:not(:first-child) { display: none !important; }
+
+#lobbyPanel, #viewSetup > div, #view-lobby > div,
+#viewStart > div:first-child { grid-template-columns: minmax(0, 1fr) !important; max-width: 760px; margin-inline: auto; }
+#lobbyPanel > :first-child, #viewSetup > div > :first-child,
+#view-lobby > div > :first-child { grid-column: 1 / -1 !important; }
+
+:is(#lobbyPanel, #viewSetup, #view-lobby, #view-home, #screenStart, #screenIntro, #viewStart) :is(form, input, select) {
+  font-family: inherit;
+}
+:is(#lobbyPanel, #viewSetup, #view-lobby, #view-home, #screenStart, #screenIntro, #viewStart) :is(input[type="text"], select) {
+  min-height: 44px;
+  border-radius: 12px !important;
+}
+:is(#lobbyPanel, #viewSetup, #view-lobby, #view-home, #screenStart, #screenIntro, #viewStart) :is(button[type="submit"], #btnStartGame, #btnCreateCard) {
+  background: var(--entry-green) !important;
+  border-color: var(--entry-green) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  border-radius: 12px !important;
+  min-height: 46px;
+  font-weight: 750 !important;
+}
+
+/* Các game cũ có ô biệt danh không bắt buộc. Giữ dữ liệu, thu gọn sau nút mở rộng. */
+.biolab-entry-optional { display: none !important; }
+.biolab-entry-optional.biolab-entry-open { display: block !important; }
+.biolab-entry-more { color: var(--entry-green) !important; font-size: 13px !important; font-weight: 700 !important; margin: 4px 0 0; text-decoration: underline; }
+#setupModal #privacyHint { display: none !important; }
+#setupModal .biolab-entry-more { display: block; }
+#setupModal .biolab-entry-optional.biolab-entry-open { display: block !important; }
+#setupModal > div { border-radius: 18px !important; box-shadow: 0 12px 38px rgb(0 0 0 / 16%) !important; }
+#setupModal button[onclick="startGameFromModal()"] { background: #17633a !important; color: #fff !important; box-shadow: none !important; }
+#screenStart > div:first-child { max-width: 760px; margin-inline: auto; }
+
+/* Thám tử: vẫn giữ hình/giới thiệu, nhưng đưa form lên rõ ràng và giảm khoảng trống. */
+#viewStart > div:first-child { max-width: 1060px; grid-template-columns: repeat(12, minmax(0, 1fr)) !important; }
+#viewStart > div:first-child > :first-child { grid-column: span 5 !important; }
+#viewStart > div:first-child > :nth-child(2) { grid-column: span 7 !important; }
+#viewStart .holo-panel, #viewStart .holo-panel-gold,
+#screenIntro .glass-panel, #screenStart .glass-panel {
+  border-radius: 18px !important;
+  box-shadow: 0 8px 28px rgb(0 0 0 / 9%) !important;
+}
+#viewStart .holo-panel > div:last-child,
+#screenStart .glass-panel > div:last-child:not(form) { margin-top: 10px !important; }
+#screenIntro > div:first-child > div { min-height: 0 !important; }
+
+/* Thông báo cấu hình là nội dung dành cho quản trị, không thuộc màn hình vào game. */
+:is(#backendStatusBar, #local-mode-banner, #storageBanner, #modeBanner) { display: none !important; }
+body:has(#view-lobby:not(.hidden)) header a[href*="biolablop11.vercel.app"],
+body:has(#viewSetup:not(.hidden)) header a[href*="biolablop11.vercel.app"],
+body:has(#viewStart:not(.hidden)) header a[href*="biolablop11.vercel.app"] { display: none !important; }
+
+@media (max-width: 720px) {
+  #viewStart > div:first-child > :first-child,
+  #viewStart > div:first-child > :nth-child(2) { grid-column: 1 / -1 !important; }
+  #viewStart > div:first-child { grid-template-columns: minmax(0, 1fr) !important; }
+  #viewStart > div:first-child > :first-child { padding-block: 18px !important; }
+  #screenIntro .glass-panel > div { grid-template-columns: minmax(0, 1fr) !important; }
+  #screenIntro .glass-panel > div > :first-child { min-height: 170px !important; }
+}
