@@ -23,8 +23,10 @@ function startEmbeddedGame(frame,name,playerToken) {
   if (!doc) return;
   const q=selector => doc.querySelector(selector);
   doc.body.classList.add('biolab-live');
-  q('#roleGuestBtn, #tab-role-guest, #tabModeGuest, #tabRoleGuest, #tabGuest, [data-class="Thí sinh tự do"], [data-group="GUEST"]')?.click();
-  if (q('#studentCodeInput')) q('[data-class="Khách tự do"]')?.click();
+  // Each standalone game has its own registration rules. A room entrant has
+  // already supplied their name and class, so use the game's free-play path.
+  // The real class remains on the room leaderboard, not in the game's local UI.
+  q('#roleGuestBtn, #tab-role-guest, #tabModeGuest, #tabRoleGuest, #tabGuest, [data-class="Thí sinh tự do"], [data-class="Khách tự do"], [data-group="GUEST"]')?.click();
   fill(q('#playerNameInput, #guestName, #input-guest-name, #inputAlias, #inputGuestAlias'),name);
   fill(q('#studentCodeInput'),`LIVE-${playerToken.slice(0,8).toUpperCase()}`);
   if (q('#setupModal')) {
