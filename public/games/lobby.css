@@ -1,4 +1,6 @@
 /* Chỉ áp dụng cho màn hình mở đầu; màn chơi và kết quả giữ nguyên. */
+/* Giữ nguyên mã header trong từng game để có thể bật lại sau; bản nhúng dùng tiêu đề và phòng thi của BIO LAB AI. */
+body header { display: none !important; }
 :is(#view-lobby, #lobbyPanel, #viewSetup, #view-home, #screenStart, #screenIntro, #viewStart) {
   --entry-green: #17633a;
   --entry-border: #dce8df;
