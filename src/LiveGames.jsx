@@ -74,29 +74,16 @@ export default function LiveGame({game,frame}) {
   const lastProgress=useRef('');
   useEffect(() => {
     if (!session) return;
-    let active=true, retry;
-    const controller=new AbortController();
-    const connect=async () => {
+    let active=true;
+    const refresh=async () => {
       try {
-        const response=await fetch(`/api/live/rooms/${session.code}/stream`,{headers:{Authorization:`Bearer ${session.token}`},signal:controller.signal});
-        if (!response.ok) throw new Error('Mất kết nối phòng thi');
-        const reader=response.body.getReader(), decoder=new TextDecoder();
-        let buffer='';
-        while (active) {
-          const {value,done}=await reader.read(); if(done) break;
-          buffer+=decoder.decode(value,{stream:true});
-          let boundary;
-          while ((boundary=buffer.indexOf('\n\n'))>=0) {
-            const event=buffer.slice(0,boundary);buffer=buffer.slice(boundary+2);
-            const line=event.split('\n').find(x=>x.startsWith('data: '));
-            if (line&&active) {setRoom(JSON.parse(line.slice(6)));setError('');}
-          }
-        }
-      } catch(e) {if(active)setError('Đang kết nối lại với phòng thi…');}
-      if(active) retry=setTimeout(connect,1800);
+        const current=await api(`/rooms/${session.code}`,{token:session.token});
+        if(active){setRoom(current);setError('');}
+      } catch(e) {if(active)setError(e.message);}
     };
-    connect();
-    return () => {active=false;controller.abort();clearTimeout(retry);};
+    refresh();
+    const timer=setInterval(refresh,2000);
+    return () => {active=false;clearInterval(timer);};
   },[session]);
   useEffect(() => {
     if (mode!=='student'||room?.status!=='playing'||!session) return;
@@ -121,6 +108,7 @@ export default function LiveGame({game,frame}) {
   return <>
     {mode==='choose'&&<div className="live-choice"><div><span className="section-kicker">BÀI {game.lesson} · {game.type.toUpperCase()}</span><h2>{game.title}</h2><p>Chọn cách tham gia để bắt đầu.</p></div><div className="live-choice-actions"><button className="live-primary" onClick={()=>setMode('solo')}><Play size={18}/> Chơi một mình</button><a href="#game/live"><Users size={18}/> Nhập mã phòng</a><button onClick={()=>setMode('create')}><Crown size={18}/> Giáo viên tạo phòng</button></div></div>}
     {mode==='create'&&<div className="live-choice"><div><span className="section-kicker">DÀNH CHO GIÁO VIÊN</span><h2>Tạo trận đấu</h2><p>{game.title}</p></div><form className="live-create-form" onSubmit={create}><label>Mã giáo viên<input type="password" value={teacherKey} onChange={e=>setTeacherKey(e.target.value)} placeholder="Nhập mã quản trị" required/></label>{error&&<p className="live-error" role="alert">{error}</p>}<div><button type="button" onClick={()=>setMode('choose')}>Quay lại</button><button className="live-primary" disabled={busy}>Tạo phòng <ArrowRight size={17}/></button></div></form></div>}
+    {session&&!room&&<div className="live-wait"><h2>Đang tải phòng thi…</h2>{error&&<p className="live-error" role="alert">{error}</p>}<button onClick={leave}>Rời phòng</button></div>}
     {mode==='host'&&<div className="live-host"><div className="live-room-head"><div><span className="section-kicker">PHÒNG THI · {game.title}</span><h2>Mã phòng <strong>{session.code}</strong></h2><p>Học sinh mở biolab.manlab.vn/#game/live để tham gia.</p></div><button onClick={()=>navigator.clipboard?.writeText(`${location.origin}/#game/live`)}><Copy size={16}/> Sao chép liên kết</button></div><div className="live-host-stats"><span><Users size={19}/> {room?.players||0} người chơi</span><span>{room?.status==='waiting'?'Đang chờ':room?.status==='playing'?'Đang thi đấu':'Đã kết thúc'}</span></div><div className="live-host-actions">{room?.status==='waiting'&&<button className="live-primary" disabled={busy||!room.players} onClick={()=>command('start')}>Bắt đầu trận đấu <Play size={17}/></button>}{room?.status==='playing'&&<button onClick={()=>command('finish')} disabled={busy}>Kết thúc trận</button>}<button onClick={leave}>Rời màn hình quản lý</button></div><h3>Bảng xếp hạng trực tiếp</h3><div className="live-leaderboard">{room?.leaderboard?.length?room.leaderboard.map(p=><div key={p.id}><b>#{p.rank}</b><strong>{p.name}</strong><span>{p.progress}/10</span><em>{p.score} điểm</em></div>):<p>Chưa có học sinh tham gia.</p>}</div></div>}
     {mode==='student'&&room?.status==='waiting'&&<div className="live-wait"><span>PHÒNG {session.code}</span><h2>Chào {session.name}!</h2><p>Đã có {room.players} người tham gia. Trò chơi sẽ bắt đầu khi giáo viên bấm “Bắt đầu trận đấu”.</p><button onClick={leave}>Rời phòng</button></div>}
     {mode==='student'&&room?.status==='finished'&&<div className="live-wait"><span>TRẬN ĐẤU ĐÃ KẾT THÚC</span><h2>Hạng #{room.self?.rank || '—'}</h2><p>{room.self?.score || 0} điểm · {room.self?.progress || 0}/10 câu</p><button onClick={leave}>Về trò chơi</button></div>}

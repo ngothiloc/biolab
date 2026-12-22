@@ -6,7 +6,7 @@ import { dirname } from 'node:path';
 const port = Number(process.env.PORT || 8080);
 const dataFile = process.env.LIVE_DATA_FILE || '/data/rooms.json';
 const teacherKey = process.env.LIVE_TEACHER_KEY || '';
-if (teacherKey.length < 16) throw new Error('LIVE_TEACHER_KEY phải có ít nhất 16 ký tự');
+if (teacherKey.length < 6) throw new Error('LIVE_TEACHER_KEY phải có ít nhất 6 ký tự');
 const gameIds = new Set(JSON.parse(readFileSync(new URL('../src/data/games.json', import.meta.url))).map(g => g.id));
 const rooms = existsSync(dataFile) ? JSON.parse(readFileSync(dataFile, 'utf8')) : {};
 const subscribers = new Map();

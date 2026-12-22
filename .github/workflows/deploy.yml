@@ -70,9 +70,11 @@ jobs:
             git reset --hard FETCH_HEAD
             command -v git-lfs >/dev/null || { echo 'Server chưa cài git-lfs'; exit 1; }
             git lfs pull
-            if ! grep -q '^LIVE_TEACHER_KEY=' .env 2>/dev/null; then
-              umask 077
-              printf 'LIVE_TEACHER_KEY=%s\n' "$(openssl rand -hex 24)" >> .env
+            # Mã giáo viên tạm thời cho giai đoạn thử nghiệm.
+            if grep -q '^LIVE_TEACHER_KEY=' .env 2>/dev/null; then
+              sed -i 's/^LIVE_TEACHER_KEY=.*/LIVE_TEACHER_KEY=123456/' .env
+            else
+              printf 'LIVE_TEACHER_KEY=123456\n' >> .env
             fi
             docker compose up -d --build --force-recreate biolab-web biolab-live
             PORT=$(sed -n 's/^APP_PORT=//p' .env 2>/dev/null | tail -n 1 || true)
