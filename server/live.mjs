@@ -21,7 +21,7 @@ const safeEqual = (a, b) => {
 const token = req => (req.headers.authorization || '').replace(/^Bearer /i, '');
 const persist = () => { mkdirSync(dirname(dataFile), {recursive:true}); const tmp = `${dataFile}.tmp`; writeFileSync(tmp, JSON.stringify(rooms)); renameSync(tmp, dataFile); };
 const activeRoom = value => value && Date.now() - value.createdAt < 24 * 60 * 60 * 1000;
-const ranking = room => Object.values(room.players).sort((a,b) => b.score-a.score || b.progress-a.progress || a.joinedAt-b.joinedAt).map((p,i) => ({id:p.id,name:p.name,score:p.score,progress:p.progress,finished:p.finished,rank:i+1}));
+const ranking = room => Object.values(room.players).sort((a,b) => b.score-a.score || b.progress-a.progress || a.joinedAt-b.joinedAt).map((p,i) => ({id:p.id,name:p.name,className:p.className || '',score:p.score,progress:p.progress,finished:p.finished,rank:i+1}));
 const snapshot = (room, viewer) => {
   const rows = ranking(room);
   const base = {code:room.code,gameId:room.gameId,status:room.status,players:rows.length,createdAt:room.createdAt};
@@ -58,9 +58,11 @@ http.createServer(async (req,res) => {
     if (action === 'join' && req.method === 'POST') {
       if (room.status === 'finished') return send(res,409,{error:'Trận đấu đã kết thúc'});
       const input=await body(req); const name=String(input.name || '').trim().replace(/\s+/g,' ');
+      const className=String(input.className || '').trim().replace(/\s+/g,' ');
       if (name.length < 2 || name.length > 60) return send(res,400,{error:'Vui lòng nhập tên từ 2 đến 60 ký tự'});
+      if (className.length < 2 || className.length > 30) return send(res,400,{error:'Vui lòng nhập lớp từ 2 đến 30 ký tự'});
       if (Object.keys(room.players).length >= 100) return send(res,409,{error:'Phòng đã đủ 100 người chơi'});
-      const player={id:id(12),token:id(),name,score:0,progress:0,finished:false,joinedAt:Date.now()};
+      const player={id:id(12),token:id(),name,className,score:0,progress:0,finished:false,joinedAt:Date.now()};
       room.players[player.id]=player; persist(); publish(room);
       return send(res,201,{playerToken:player.token,room:snapshot(room,player.id)});
     }
