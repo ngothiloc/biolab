@@ -3,5 +3,19 @@ services:
     build: .
     container_name: biolab-web
     restart: unless-stopped
+    depends_on:
+      - biolab-live
     ports:
       - "127.0.0.1:${APP_PORT:-8084}:80"
+  biolab-live:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    container_name: biolab-live
+    restart: unless-stopped
+    environment:
+      LIVE_TEACHER_KEY: ${LIVE_TEACHER_KEY:?Set LIVE_TEACHER_KEY in .env}
+    volumes:
+      - biolab-live-data:/data
+volumes:
+  biolab-live-data:

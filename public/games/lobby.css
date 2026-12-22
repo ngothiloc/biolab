@@ -69,6 +69,9 @@
 
 /* Thông báo cấu hình là nội dung dành cho quản trị, không thuộc màn hình vào game. */
 :is(#backendStatusBar, #local-mode-banner, #storageBanner, #modeBanner) { display: none !important; }
+a[href*="biolablop11.vercel.app"], #btnOpenBackendInfo, #btnConfigBackendFromAuth { display: none !important; }
+body.biolab-live :is(#btnGoLeaderboard,#navLeaderboardBtn,#navTeacherBtn,#btn-nav-leaderboard,#btn-nav-teacher,#btnOpenLeaderboard,#btnOpenTeacher,#btnNavLeaderboard,#btnNavTeacher,#btnLeaderboard,#btnTeacher) { display: none !important; }
+body.biolab-live [data-nav="leaderboard"], body.biolab-live [data-nav="dashboard"], body.biolab-live [data-nav="admin"] { display: none !important; }
 body:has(#view-lobby:not(.hidden)) header a[href*="biolablop11.vercel.app"],
 body:has(#viewSetup:not(.hidden)) header a[href*="biolablop11.vercel.app"],
 body:has(#viewStart:not(.hidden)) header a[href*="biolablop11.vercel.app"] { display: none !important; }

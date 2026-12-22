@@ -70,7 +70,11 @@ jobs:
             git reset --hard FETCH_HEAD
             command -v git-lfs >/dev/null || { echo 'Server chưa cài git-lfs'; exit 1; }
             git lfs pull
-            docker compose up -d --build --force-recreate biolab-web
+            if ! grep -q '^LIVE_TEACHER_KEY=' .env 2>/dev/null; then
+              umask 077
+              printf 'LIVE_TEACHER_KEY=%s\n' "$(openssl rand -hex 24)" >> .env
+            fi
+            docker compose up -d --build --force-recreate biolab-web biolab-live
             PORT=$(sed -n 's/^APP_PORT=//p' .env 2>/dev/null | tail -n 1 || true)
             PORT=${PORT:-8084}
             case "$PORT" in *[!0-9]*|'') echo "APP_PORT không hợp lệ: $PORT"; exit 1;; esac
@@ -86,5 +90,6 @@ jobs:
               docker compose logs --tail=100 biolab-web
               exit 1
             fi
+            docker compose exec -T biolab-live wget -q -O /dev/null http://127.0.0.1:8080/healthz
             docker compose ps
             git rev-parse --short HEAD
