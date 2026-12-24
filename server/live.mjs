@@ -9,7 +9,8 @@ const dataFile = process.env.LIVE_DATA_FILE || '/data/rooms.json';
 const soloDataFile = process.env.SOLO_DATA_FILE || '/data/solo.sqlite';
 const teacherKey = process.env.LIVE_TEACHER_KEY || '';
 if (teacherKey.length < 6) throw new Error('LIVE_TEACHER_KEY phải có ít nhất 6 ký tự');
-const gameIds = new Set(JSON.parse(readFileSync(new URL('../src/data/games.json', import.meta.url))).map(g => g.id));
+const games = JSON.parse(readFileSync(new URL('../src/data/games.json', import.meta.url)));
+const gameIds = new Set(games.map(g => g.id));
 mkdirSync(dirname(soloDataFile), {recursive:true});
 const soloDb = new DatabaseSync(soloDataFile);
 soloDb.exec(`PRAGMA journal_mode=WAL;
@@ -17,13 +18,17 @@ soloDb.exec(`PRAGMA journal_mode=WAL;
     id TEXT PRIMARY KEY,
     game_id TEXT NOT NULL,
     player_name TEXT NOT NULL,
+    school_name TEXT NOT NULL DEFAULT '',
     class_name TEXT NOT NULL,
     score INTEGER CHECK (score BETWEEN 0 AND 100),
     started_at TEXT NOT NULL DEFAULT (datetime('now')),
     finished_at TEXT
   );
   CREATE INDEX IF NOT EXISTS solo_attempts_game_finished ON solo_attempts(game_id, finished_at);`);
-const createSolo = soloDb.prepare('INSERT INTO solo_attempts (id, game_id, player_name, class_name) VALUES (?, ?, ?, ?)');
+if (!soloDb.prepare('PRAGMA table_info(solo_attempts)').all().some(column => column.name === 'school_name')) {
+  soloDb.exec("ALTER TABLE solo_attempts ADD COLUMN school_name TEXT NOT NULL DEFAULT ''");
+}
+const createSolo = soloDb.prepare('INSERT INTO solo_attempts (id, game_id, player_name, school_name, class_name) VALUES (?, ?, ?, ?, ?)');
 const finishSolo = soloDb.prepare("UPDATE solo_attempts SET score = ?, finished_at = datetime('now') WHERE id = ? AND finished_at IS NULL");
 const findSolo = soloDb.prepare('SELECT game_id AS gameId, score, finished_at AS finishedAt FROM solo_attempts WHERE id = ?');
 const rooms = existsSync(dataFile) ? JSON.parse(readFileSync(dataFile, 'utf8')) : {};
@@ -64,12 +69,35 @@ http.createServer(async (req,res) => {
       const input = await body(req);
       const gameId = String(input.gameId || '');
       const name = String(input.name || '').trim().replace(/\s+/g,' ');
+      const schoolName = String(input.schoolName || '').trim().replace(/\s+/g,' ');
       const className = String(input.className || '').trim().replace(/\s+/g,' ');
       if (!gameIds.has(gameId)) return send(res,400,{error:'Trò chơi không hợp lệ'});
-      if (name.length < 2 || name.length > 60 || className.length < 2 || className.length > 30) return send(res,400,{error:'Họ tên hoặc lớp không hợp lệ'});
+      if (name.length < 2 || name.length > 60 || schoolName.length < 2 || schoolName.length > 100 || className.length < 2 || className.length > 30) return send(res,400,{error:'Họ tên, trường hoặc lớp không hợp lệ'});
       const attemptId = id(24);
-      createSolo.run(attemptId,gameId,name,className);
+      createSolo.run(attemptId,gameId,name,schoolName,className);
       return send(res,201,{attemptId});
+    }
+    if (req.method === 'GET' && url.pathname === '/api/live/solo-results') {
+      if (!safeEqual(token(req),teacherKey)) return send(res,403,{error:'Mã giáo viên không đúng'});
+      const from=url.searchParams.get('from') || '', to=url.searchParams.get('to') || '';
+      const school=url.searchParams.get('school') || '', className=url.searchParams.get('class') || '';
+      const gameId=url.searchParams.get('game') || '', name=url.searchParams.get('name') || '';
+      if ([from,to].some(value => value && (value.length > 30 || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/.test(value) || Number.isNaN(Date.parse(value)))) || from && to && from > to) return send(res,400,{error:'Khoảng thời gian không hợp lệ'});
+      if (school.length > 100 || className.length > 30 || name.length > 60 || gameId && !gameIds.has(gameId)) return send(res,400,{error:'Bộ lọc không hợp lệ'});
+      const where=["finished_at IS NOT NULL"], params=[];
+      if (from) {where.push('finished_at >= datetime(?)');params.push(from);}
+      if (to) {where.push('finished_at <= datetime(?)');params.push(to);}
+      if (school) {where.push('school_name = ?');params.push(school === '__missing__' ? '' : school);}
+      if (className) {where.push('class_name = ?');params.push(className);}
+      if (gameId) {where.push('game_id = ?');params.push(gameId);}
+      if (name) {where.push('player_name LIKE ?');params.push(`%${name}%`);}
+      const clause=where.join(' AND ');
+      const summary=soloDb.prepare(`SELECT COUNT(*) AS total, ROUND(AVG(score), 1) AS averageScore FROM solo_attempts WHERE ${clause}`).get(...params);
+      const rows=soloDb.prepare(`SELECT id, game_id AS gameId, player_name AS name, school_name AS schoolName, class_name AS className, score, started_at AS startedAt, finished_at AS finishedAt FROM solo_attempts WHERE ${clause} ORDER BY finished_at DESC, id DESC LIMIT 500`).all(...params);
+      const groups=soloDb.prepare(`SELECT school_name AS schoolName, class_name AS className, COUNT(*) AS attempts, ROUND(AVG(score), 1) AS averageScore FROM solo_attempts WHERE ${clause} GROUP BY school_name, class_name ORDER BY school_name, class_name`).all(...params);
+      const schools=soloDb.prepare("SELECT DISTINCT school_name AS name FROM solo_attempts WHERE finished_at IS NOT NULL ORDER BY school_name").all();
+      const classes=soloDb.prepare("SELECT DISTINCT school_name AS schoolName, class_name AS className FROM solo_attempts WHERE finished_at IS NOT NULL ORDER BY school_name, class_name").all();
+      return send(res,200,{summary,rows,groups,schools,classes,games:games.map(({id,title,lesson}) => ({id,title,lesson})),limit:500});
     }
     const soloMatch = url.pathname.match(/^\/api\/live\/solo\/([A-Za-z0-9_-]{32})\/complete$/);
     if (req.method === 'POST' && soloMatch) {

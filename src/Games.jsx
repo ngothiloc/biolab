@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Expand, Gamepad2, LayoutGrid } from 'lucide-react';
 import games from './data/games.json';
 import LiveGame, { LiveJoinPage } from './LiveGames.jsx';
+import SoloResultsAdmin from './SoloResultsAdmin.jsx';
 
 const lessons = [8, 9, 10, 11, 12, 13];
 const thumbnail = (game) => `/video-thumbnails/${encodeURIComponent(game.thumbnail)}`;
@@ -18,6 +19,7 @@ export default function GamesScreen({ gameId }) {
   const frame = useRef(null);
   const current = games.find((game) => game.id === gameId);
   if (gameId === 'live') return <LiveJoinPage/>;
+  if (gameId === 'admin') return <SoloResultsAdmin/>;
   if (current) {
     const related = [...games.filter((game) => game.lesson === current.lesson && game.id !== current.id), ...games.filter((game) => game.lesson !== current.lesson)].slice(0, 6);
     return <div className="screen games-page">
@@ -34,7 +36,7 @@ export default function GamesScreen({ gameId }) {
   }
   const visible = lesson === 'all' ? games : games.filter((game) => game.lesson === Number(lesson));
   return <div className="screen games-page">
-    <div className="screen-heading"><div className="screen-icon"><Gamepad2/></div><div><span className="section-kicker">TRÒ CHƠI HỌC TẬP</span><h1>Kho trò chơi Sinh học</h1><p>Chọn một trò chơi để luyện tập kiến thức theo từng bài.</p></div><a className="live-join-link" href="#game/live">Nhập mã phòng <ArrowRight size={17}/></a></div>
+    <div className="screen-heading"><div className="screen-icon"><Gamepad2/></div><div><span className="section-kicker">TRÒ CHƠI HỌC TẬP</span><h1>Kho trò chơi Sinh học</h1><p>Chọn một trò chơi để luyện tập kiến thức theo từng bài.</p></div><div className="game-heading-links"><a className="live-join-link" href="#game/live">Nhập mã phòng <ArrowRight size={17}/></a><a className="live-join-link" href="#game/admin">Quản lý điểm</a></div></div>
     <div className="game-filter" aria-label="Lọc trò chơi theo bài"><button className={lesson === 'all' ? 'selected' : ''} onClick={() => setLesson('all')}><LayoutGrid size={16}/> Tất cả <span>{games.length}</span></button>{lessons.map((number) => <button key={number} className={lesson === String(number) ? 'selected' : ''} onClick={() => setLesson(String(number))}>Bài {number} <span>{games.filter((game) => game.lesson === number).length}</span></button>)}</div>
     <div className="game-grid">{visible.map((game) => <GameCard key={game.id} game={game}/>)}</div>
   </div>;
