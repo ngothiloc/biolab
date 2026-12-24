@@ -55,6 +55,18 @@ function readProgress(frame) {
   return {score:Math.min(100,Math.max(0,score)),progress:Math.min(10,Math.max(0,progress)),finished};
 }
 
+function readSoloResult(frame) {
+  const doc=frame?.contentDocument;
+  if (!doc) return null;
+  const result=['summaryBox','summaryPanel','viewResult','view-result','screenResult','screenEnd']
+    .map(id => doc.getElementById(id)).find(el => el && el.getClientRects().length > 0);
+  if (!result) return null;
+  const scoreElement=['sumScore','resScore','res-score','resultScore','endScore','hudScore','hud-score','gameScore']
+    .map(id => doc.getElementById(id)).find(Boolean);
+  const score=Number(scoreElement?.textContent?.match(/\d+/)?.[0]);
+  return Number.isInteger(score) && score >= 0 && score <= 100 ? score : null;
+}
+
 export function LiveJoinPage() {
   const [code,setCode]=useState(''); const [name,setName]=useState(''); const [className,setClassName]=useState(''); const [busy,setBusy]=useState(false); const [error,setError]=useState('');
   const join=async event => {
@@ -73,7 +85,28 @@ export default function LiveGame({game,frame}) {
   const [session,setSession]=useState(() => {const saved=readSession(); return saved?.gameId===game.id ? saved : null;});
   const [room,setRoom]=useState(null); const [mode,setMode]=useState(() => session ? session.role : 'choose');
   const [teacherKey,setTeacherKey]=useState(''); const [busy,setBusy]=useState(false); const [error,setError]=useState('');
+  const [soloName,setSoloName]=useState(''); const [soloClass,setSoloClass]=useState('');
+  const [soloAttempt,setSoloAttempt]=useState(null); const [soloSave,setSoloSave]=useState(null);
   const lastProgress=useRef('');
+  const soloSavePending=useRef(false);
+  const saveSoloResult=async score => {
+    if (!soloAttempt || soloSavePending.current) return;
+    soloSavePending.current=true; setSoloSave({status:'saving',score});
+    try {
+      await api(`/solo/${soloAttempt.id}/complete`,{method:'POST',data:{score}});
+      setSoloSave({status:'saved',score});
+    } catch(e) {setSoloSave({status:'error',score,message:e.message});}
+    finally {soloSavePending.current=false;}
+  };
+  useEffect(() => {
+    if (mode!=='solo' || !soloAttempt) return;
+    const timer=setInterval(() => {
+      if (soloSave) return;
+      const score=readSoloResult(frame.current);
+      if (score !== null) saveSoloResult(score);
+    },1000);
+    return () => clearInterval(timer);
+  },[mode,soloAttempt,soloSave,frame]);
   useEffect(() => {
     if (!session) return;
     let active=true;
@@ -104,17 +137,26 @@ export default function LiveGame({game,frame}) {
     try {const result=await api('/rooms',{method:'POST',token:teacherKey,data:{gameId:game.id}}); const value={role:'host',code:result.room.code,token:result.hostToken,gameId:game.id};saveSession(value);setSession(value);setRoom(result.room);setMode('host');setTeacherKey('');}
     catch(e){setError(e.message);} finally{setBusy(false);}
   };
+  const startSolo=async event => {
+    event.preventDefault(); setBusy(true);setError('');
+    try {
+      const result=await api('/solo',{method:'POST',data:{gameId:game.id,name:soloName.trim(),className:soloClass.trim()}});
+      setSoloAttempt({id:result.attemptId,name:soloName.trim(),className:soloClass.trim()});
+      setSoloSave(null); setMode('solo');
+    } catch(e) {setError(e.message);} finally {setBusy(false);}
+  };
   const command=async action => {setBusy(true);setError('');try {setRoom(await api(`/rooms/${session.code}/${action}`,{method:'POST',token:session.token}));}catch(e){setError(e.message);}finally{setBusy(false);}};
   const leave=() => {sessionStorage.removeItem(sessionKey);setSession(null);setRoom(null);setMode('choose');};
   const playing=mode==='solo'||(mode==='student'&&room?.status==='playing');
   return <>
-    {mode==='choose'&&<div className="live-choice"><div><span className="section-kicker">BÀI {game.lesson} · {game.type.toUpperCase()}</span><h2>{game.title}</h2><p>Chọn cách tham gia để bắt đầu.</p></div><div className="live-choice-actions"><button className="live-primary" onClick={()=>setMode('solo')}><Play size={18}/> Chơi một mình</button><a href="#game/live"><Users size={18}/> Nhập mã phòng</a><button onClick={()=>setMode('create')}><Crown size={18}/> Giáo viên tạo phòng</button></div></div>}
+    {mode==='choose'&&<div className="live-choice"><div><span className="section-kicker">BÀI {game.lesson} · {game.type.toUpperCase()}</span><h2>{game.title}</h2><p>Chọn cách tham gia để bắt đầu.</p></div><div className="live-choice-actions"><button className="live-primary" onClick={()=>setMode('solo-setup')}><Play size={18}/> Chơi một mình</button><a href="#game/live"><Users size={18}/> Nhập mã phòng</a><button onClick={()=>setMode('create')}><Crown size={18}/> Giáo viên tạo phòng</button></div></div>}
+    {mode==='solo-setup'&&<div className="live-choice"><div><span className="section-kicker">CHƠI MỘT MÌNH · BÀI {game.lesson}</span><h2>{game.title}</h2><p>Nhập thông tin một lần để lưu điểm khi hoàn thành trò chơi.</p></div><form className="live-create-form" onSubmit={startSolo}><label>Họ và tên<input value={soloName} onChange={e=>setSoloName(e.target.value)} placeholder="Họ và tên" required maxLength={60}/></label><label>Lớp<input value={soloClass} onChange={e=>setSoloClass(e.target.value)} placeholder="VD: 11A3" required maxLength={30}/></label>{error&&<p className="live-error" role="alert">{error}</p>}<div><button type="button" onClick={()=>setMode('choose')}>Quay lại</button><button className="live-primary" disabled={busy||soloName.trim().length<2||soloClass.trim().length<2}>Bắt đầu <Play size={17}/></button></div></form></div>}
     {mode==='create'&&<div className="live-choice"><div><span className="section-kicker">DÀNH CHO GIÁO VIÊN</span><h2>Tạo trận đấu</h2><p>{game.title}</p></div><form className="live-create-form" onSubmit={create}><label>Mã giáo viên<input type="password" value={teacherKey} onChange={e=>setTeacherKey(e.target.value)} placeholder="Nhập mã quản trị" required/></label>{error&&<p className="live-error" role="alert">{error}</p>}<div><button type="button" onClick={()=>setMode('choose')}>Quay lại</button><button className="live-primary" disabled={busy}>Tạo phòng <ArrowRight size={17}/></button></div></form></div>}
     {session&&!room&&<div className="live-wait"><h2>Đang tải phòng thi…</h2>{error&&<p className="live-error" role="alert">{error}</p>}<button onClick={leave}>Rời phòng</button></div>}
     {mode==='host'&&<div className="live-host"><div className="live-room-head"><div><span className="section-kicker">PHÒNG THI · {game.title}</span><h2>Mã phòng <strong>{session.code}</strong></h2><p>Học sinh mở biolab.manlab.vn/#game/live để tham gia.</p></div><button onClick={()=>navigator.clipboard?.writeText(`${location.origin}/#game/live`)}><Copy size={16}/> Sao chép liên kết</button></div><div className="live-host-stats"><span><Users size={19}/> {room?.players||0} người chơi</span><span>{room?.status==='waiting'?'Đang chờ':room?.status==='playing'?'Đang thi đấu':'Đã kết thúc'}</span></div><div className="live-host-actions">{room?.status==='waiting'&&<button className="live-primary" disabled={busy||!room.players} onClick={()=>command('start')}>Bắt đầu trận đấu <Play size={17}/></button>}{room?.status==='playing'&&<button onClick={()=>command('finish')} disabled={busy}>Kết thúc trận</button>}<button onClick={leave}>Rời màn hình quản lý</button></div><h3>Bảng xếp hạng trực tiếp</h3><div className="live-leaderboard">{room?.leaderboard?.length?room.leaderboard.map(p=><div key={p.id}><b>#{p.rank}</b><strong>{p.name}<small className="live-player-class">{p.className || "Chưa khai báo lớp"}</small></strong><span>{p.progress}/10</span><em>{p.score} điểm</em></div>):<p>Chưa có học sinh tham gia.</p>}</div></div>}
     {mode==='student'&&room?.status==='waiting'&&<div className="live-wait"><span>PHÒNG {session.code}</span><h2>Chào {session.name}!</h2><p>Đã có {room.players} người tham gia. Trò chơi sẽ bắt đầu khi giáo viên bấm “Bắt đầu trận đấu”.</p><button onClick={leave}>Rời phòng</button></div>}
     {mode==='student'&&room?.status==='finished'&&<div className="live-wait"><span>TRẬN ĐẤU ĐÃ KẾT THÚC</span><h2>Hạng #{room.self?.rank || '—'}</h2><p>{room.self?.score || 0} điểm · {room.self?.progress || 0}/10 câu</p><button onClick={leave}>Về trò chơi</button></div>}
-    {playing&&<div className="game-stage"><div className="game-frame-wrap"><iframe ref={frame} key={`${game.id}-${mode}`} src={`/games/${game.id}.html`} title={game.title} allow="fullscreen; autoplay" allowFullScreen onLoad={() => {if(mode==='student') startEmbeddedGame(frame.current,session.name,session.token);}}/>{mode==='student'&&<div className="live-rank-badge">Hạng <strong>#{room?.self?.rank||'—'}</strong><span>{room?.self?.score||0} điểm</span></div>}</div>{mode==='student'&&<div className="live-playing-status">Phòng {session.code} · {room?.players||0} người chơi · {room?.self?.progress||0}/10 câu</div>}</div>}
+    {playing&&<div className="game-stage"><div className="game-frame-wrap"><iframe ref={frame} key={`${game.id}-${mode}`} src={`/games/${game.id}.html`} title={game.title} allow="fullscreen; autoplay" allowFullScreen onLoad={() => {if(mode==='student') startEmbeddedGame(frame.current,session.name,session.token);if(mode==='solo'&&soloAttempt) startEmbeddedGame(frame.current,soloAttempt.name,soloAttempt.id);}}/>{mode==='student'&&<div className="live-rank-badge">Hạng <strong>#{room?.self?.rank||'—'}</strong><span>{room?.self?.score||0} điểm</span></div>}</div>{mode==='student'&&<div className="live-playing-status">Phòng {session.code} · {room?.players||0} người chơi · {room?.self?.progress||0}/10 câu</div>}{mode==='solo'&&soloSave?.status==='saving'&&<div className="live-playing-status">Đang lưu kết quả…</div>}{mode==='solo'&&soloSave?.status==='saved'&&<div className="live-playing-status" role="status">Đã lưu {soloSave.score} điểm cho {soloAttempt.name} · {soloAttempt.className}</div>}{mode==='solo'&&soloSave?.status==='error'&&<div className="live-error" role="alert">Chưa lưu được điểm: {soloSave.message} <button type="button" onClick={()=>saveSoloResult(soloSave.score)}>Thử lại</button></div>}</div>}
     {error&&mode!=='create'&&<p className="live-error" role="alert">{error}</p>}
   </>;
 }

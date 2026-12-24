@@ -2,12 +2,30 @@ import http from 'node:http';
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, renameSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 
 const port = Number(process.env.PORT || 8080);
 const dataFile = process.env.LIVE_DATA_FILE || '/data/rooms.json';
+const soloDataFile = process.env.SOLO_DATA_FILE || '/data/solo.sqlite';
 const teacherKey = process.env.LIVE_TEACHER_KEY || '';
 if (teacherKey.length < 6) throw new Error('LIVE_TEACHER_KEY phải có ít nhất 6 ký tự');
 const gameIds = new Set(JSON.parse(readFileSync(new URL('../src/data/games.json', import.meta.url))).map(g => g.id));
+mkdirSync(dirname(soloDataFile), {recursive:true});
+const soloDb = new DatabaseSync(soloDataFile);
+soloDb.exec(`PRAGMA journal_mode=WAL;
+  CREATE TABLE IF NOT EXISTS solo_attempts (
+    id TEXT PRIMARY KEY,
+    game_id TEXT NOT NULL,
+    player_name TEXT NOT NULL,
+    class_name TEXT NOT NULL,
+    score INTEGER CHECK (score BETWEEN 0 AND 100),
+    started_at TEXT NOT NULL DEFAULT (datetime('now')),
+    finished_at TEXT
+  );
+  CREATE INDEX IF NOT EXISTS solo_attempts_game_finished ON solo_attempts(game_id, finished_at);`);
+const createSolo = soloDb.prepare('INSERT INTO solo_attempts (id, game_id, player_name, class_name) VALUES (?, ?, ?, ?)');
+const finishSolo = soloDb.prepare("UPDATE solo_attempts SET score = ?, finished_at = datetime('now') WHERE id = ? AND finished_at IS NULL");
+const findSolo = soloDb.prepare('SELECT game_id AS gameId, score, finished_at AS finishedAt FROM solo_attempts WHERE id = ?');
 const rooms = existsSync(dataFile) ? JSON.parse(readFileSync(dataFile, 'utf8')) : {};
 const subscribers = new Map();
 const id = (bytes = 24) => randomBytes(bytes).toString('base64url');
@@ -42,6 +60,28 @@ http.createServer(async (req,res) => {
   if (url.pathname === '/healthz') return send(res,200,{ok:true});
   if (!url.pathname.startsWith('/api/live/')) return send(res,404,{error:'Không tìm thấy'});
   try {
+    if (req.method === 'POST' && url.pathname === '/api/live/solo') {
+      const input = await body(req);
+      const gameId = String(input.gameId || '');
+      const name = String(input.name || '').trim().replace(/\s+/g,' ');
+      const className = String(input.className || '').trim().replace(/\s+/g,' ');
+      if (!gameIds.has(gameId)) return send(res,400,{error:'Trò chơi không hợp lệ'});
+      if (name.length < 2 || name.length > 60 || className.length < 2 || className.length > 30) return send(res,400,{error:'Họ tên hoặc lớp không hợp lệ'});
+      const attemptId = id(24);
+      createSolo.run(attemptId,gameId,name,className);
+      return send(res,201,{attemptId});
+    }
+    const soloMatch = url.pathname.match(/^\/api\/live\/solo\/([A-Za-z0-9_-]{32})\/complete$/);
+    if (req.method === 'POST' && soloMatch) {
+      const input = await body(req);
+      const score = Number(input.score);
+      if (!Number.isInteger(score) || score < 0 || score > 100) return send(res,400,{error:'Điểm không hợp lệ'});
+      const attempt = findSolo.get(soloMatch[1]);
+      if (!attempt) return send(res,404,{error:'Lượt chơi không tồn tại'});
+      if (!attempt.finishedAt) finishSolo.run(score,soloMatch[1]);
+      const saved = findSolo.get(soloMatch[1]);
+      return send(res,200,{saved:true,score:saved.score});
+    }
     if (req.method === 'POST' && url.pathname === '/api/live/rooms') {
       if (!safeEqual(token(req),teacherKey)) return send(res,403,{error:'Mã giáo viên không đúng'});
       const input = await body(req);
