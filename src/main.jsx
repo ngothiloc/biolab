@@ -310,12 +310,24 @@ function Resources() {
 function App() {
   const [page, setPage] = useState(location.hash.slice(1) || "top");
   useEffect(() => {
+    const checkForUpdate = async () => {
+      try {
+        const response = await fetch('/', {cache:'no-store'});
+        if (!response.ok) return;
+        const html = await response.text();
+        const latest = new DOMParser().parseFromString(html, 'text/html').querySelector('script[type="module"][src]')?.getAttribute('src');
+        const current = document.querySelector('script[type="module"][src]')?.getAttribute('src');
+        if (latest && current && latest !== current) window.location.reload();
+      } catch { /* Keep the open page usable while offline. */ }
+    };
     const update = () => {
       setPage(location.hash.slice(1) || "top");
       window.scrollTo(0, 0);
+      checkForUpdate();
     };
     window.addEventListener("hashchange", update);
-    return () => window.removeEventListener("hashchange", update);
+    window.addEventListener('focus', checkForUpdate);
+    return () => {window.removeEventListener("hashchange", update);window.removeEventListener('focus', checkForUpdate);};
   }, []);
   const screen =
     {
