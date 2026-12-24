@@ -23,6 +23,7 @@ jobs:
           node-version: '22'
           cache: npm
       - run: npm ci
+      - run: npm ci --prefix server
       - name: Kiểm tra lưu kết quả chơi một mình
         run: node --test server/live.test.mjs
       - name: Kiểm tra dữ liệu video bắt buộc
