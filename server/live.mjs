@@ -3,6 +3,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync, renameSync, existsSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+import { sendWorkbook } from './excel.mjs';
 
 const port = Number(process.env.PORT || 8080);
 const dataFile = process.env.LIVE_DATA_FILE || '/data/rooms.json';
@@ -77,7 +78,7 @@ http.createServer(async (req,res) => {
       createSolo.run(attemptId,gameId,name,schoolName,className);
       return send(res,201,{attemptId});
     }
-    if (req.method === 'GET' && url.pathname === '/api/live/solo-results') {
+    if (req.method === 'GET' && (url.pathname === '/api/live/solo-results' || url.pathname === '/api/live/solo-results/export')) {
       if (!safeEqual(token(req),teacherKey)) return send(res,403,{error:'Mã giáo viên không đúng'});
       const from=url.searchParams.get('from') || '', to=url.searchParams.get('to') || '';
       const school=url.searchParams.get('school') || '', className=url.searchParams.get('class') || '';
@@ -92,6 +93,11 @@ http.createServer(async (req,res) => {
       if (gameId) {where.push('game_id = ?');params.push(gameId);}
       if (name) {where.push('player_name LIKE ?');params.push(`%${name}%`);}
       const clause=where.join(' AND ');
+      if (url.pathname.endsWith('/export')) {
+        const results=soloDb.prepare(`SELECT game_id AS gameId, player_name AS name, school_name AS schoolName, class_name AS className, score, started_at AS startedAt, finished_at AS finishedAt FROM solo_attempts WHERE ${clause} ORDER BY finished_at DESC, id DESC`).all(...params);
+        const titles=Object.fromEntries(games.map(game => [game.id,`Bài ${game.lesson} · ${game.title}`]));
+        return await sendWorkbook(res,`biolab-diem-choi-mot-minh-${new Date().toISOString().slice(0,10)}.xlsx`,[{name:'Kết quả chơi một mình',columns:[['Hoàn thành (UTC)','finishedAt',22],['Họ và tên','name',28],['Trường','schoolName',34],['Lớp','className',16],['Trò chơi','gameTitle',42],['Điểm','score',12]],rows:results.map(row => ({...row,gameTitle:titles[row.gameId] || row.gameId}))}]);
+      }
       const summary=soloDb.prepare(`SELECT COUNT(*) AS total, ROUND(AVG(score), 1) AS averageScore FROM solo_attempts WHERE ${clause}`).get(...params);
       const rows=soloDb.prepare(`SELECT id, game_id AS gameId, player_name AS name, school_name AS schoolName, class_name AS className, score, started_at AS startedAt, finished_at AS finishedAt FROM solo_attempts WHERE ${clause} ORDER BY finished_at DESC, id DESC LIMIT 500`).all(...params);
       const groups=soloDb.prepare(`SELECT school_name AS schoolName, class_name AS className, COUNT(*) AS attempts, ROUND(AVG(score), 1) AS averageScore FROM solo_attempts WHERE ${clause} GROUP BY school_name, class_name ORDER BY school_name, class_name`).all(...params);
@@ -119,7 +125,7 @@ http.createServer(async (req,res) => {
       rooms[roomCode]=room; persist();
       return send(res,201,{hostToken:room.hostToken,room:snapshot(room,'host')});
     }
-    const match = url.pathname.match(/^\/api\/live\/rooms\/([A-Z0-9]{6})(?:\/(join|start|finish|progress|stream))?$/);
+    const match = url.pathname.match(/^\/api\/live\/rooms\/([A-Z0-9]{6})(?:\/(join|start|finish|progress|stream|export))?$/);
     if (!match) return send(res,404,{error:'Không tìm thấy'});
     const room=rooms[match[1]], action=match[2] || '';
     if (!activeRoom(room)) return send(res,404,{error:'Mã phòng không tồn tại hoặc đã hết hạn'});
@@ -136,6 +142,11 @@ http.createServer(async (req,res) => {
     }
     const viewer=viewerFor(room,token(req));
     if (!viewer) return send(res,403,{error:'Bạn chưa tham gia phòng này'});
+    if (action === 'export' && req.method === 'GET') {
+      if (viewer !== 'host') return send(res,403,{error:'Chỉ giáo viên được xuất bảng xếp hạng'});
+      const game=games.find(item => item.id === room.gameId);
+      return await sendWorkbook(res,`biolab-phong-${room.code}.xlsx`,[{name:'Bảng xếp hạng',columns:[['Hạng','rank',10],['Họ và tên','name',28],['Lớp','className',16],['Trò chơi','gameTitle',42],['Mã phòng','roomCode',14],['Điểm','score',12],['Tiến độ','progress',12],['Hoàn thành','finished',16]],rows:ranking(room).map(row => ({...row,gameTitle:game?.title || room.gameId,roomCode:room.code,finished:row.finished?'Có':'Chưa'}))}]);
+    }
     if (action === 'stream' && req.method === 'GET') {
       res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache, no-transform','Connection':'keep-alive','X-Accel-Buffering':'no'});
       res.write(`data: ${JSON.stringify(snapshot(room,viewer))}\n\n`);

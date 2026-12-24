@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { DatabaseSync } from 'node:sqlite';
+import ExcelJS from 'exceljs';
 
 test('solo results survive a server restart and cannot be overwritten', async () => {
   const dir=mkdtempSync(join(tmpdir(),'biolab-solo-'));
@@ -51,6 +52,24 @@ test('solo results survive a server restart and cannot be overwritten', async ()
     assert.equal(all.rows.find(row=>row.id===created.data.attemptId).schoolName,'THPT Lương Tài số 2');
     const filtered=await list('?school=THPT%20L%C6%B0%C6%A1ng%20T%C3%A0i%20s%E1%BB%91%202&class=11A3');
     assert.equal(filtered.summary.total,1);
+    const soloExport=await fetch(`${base}/api/live/solo-results/export?school=THPT%20L%C6%B0%C6%A1ng%20T%C3%A0i%20s%E1%BB%91%202`,{headers:{Authorization:'Bearer 123456'}});
+    assert.equal(soloExport.status,200);
+    const soloBook=new ExcelJS.Workbook();
+    await soloBook.xlsx.load(Buffer.from(await soloExport.arrayBuffer()));
+    assert.equal(soloBook.worksheets[0].rowCount,2);
+    assert.equal(soloBook.worksheets[0].getRow(2).getCell(2).value,'Nguyễn Văn An');
+    assert.equal((await fetch(`${base}/api/live/solo-results/export`)).status,403);
+    const roomResponse=await fetch(`${base}/api/live/rooms`,{method:'POST',headers:{Authorization:'Bearer 123456','Content-Type':'application/json'},body:JSON.stringify({gameId:'bai-8-giai-ma'})});
+    const createdRoom=await roomResponse.json();
+    const roomCode=createdRoom.room.code;
+    const joined=await post(`/api/live/rooms/${roomCode}/join`,{name:'Học sinh A',className:'11A4'});
+    assert.equal(joined.status,201);
+    const roomExport=await fetch(`${base}/api/live/rooms/${roomCode}/export`,{headers:{Authorization:`Bearer ${createdRoom.hostToken}`}});
+    assert.equal(roomExport.status,200);
+    const roomBook=new ExcelJS.Workbook();
+    await roomBook.xlsx.load(Buffer.from(await roomExport.arrayBuffer()));
+    assert.equal(roomBook.worksheets[0].getRow(2).getCell(3).value,'11A4');
+    assert.equal((await fetch(`${base}/api/live/rooms/${roomCode}/export`,{headers:{Authorization:`Bearer ${joined.data.playerToken}`}})).status,403);
     assert.equal((await list('?school=__missing__')).summary.total,1);
     assert.equal((await list('?from=2020-01-01T00%3A00%3A00.000Z&to=2099-01-01T00%3A00%3A00.000Z')).summary.total,2);
     assert.equal((await list('?from=2099-01-01T00%3A00%3A00.000Z')).summary.total,0);

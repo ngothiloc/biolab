@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowLeft, BarChart3, Search } from 'lucide-react';
+import { ArrowLeft, BarChart3, Download, Search } from 'lucide-react';
+import { downloadExcel } from './downloadExcel.js';
 
 const vietnamTime = value => value ? new Intl.DateTimeFormat('vi-VN', {
   timeZone:'Asia/Ho_Chi_Minh', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'
@@ -13,9 +14,7 @@ export default function SoloResultsAdmin() {
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const update=(field,value) => setFilters(current => ({...current,[field]:value,...(field==='school'?{className:''}:{})}));
-  const load=async (event,key=teacherKey) => {
-    event?.preventDefault(); setBusy(true); setError('');
-    try {
+  const query=() => {
       const params=new URLSearchParams();
       Object.entries(filters).forEach(([field,value]) => {
         if (!value) return;
@@ -25,12 +24,22 @@ export default function SoloResultsAdmin() {
           params.set(field,date.toISOString());
         } else params.set(field==='className'?'class':field,value);
       });
-      const response=await fetch(`/api/live/solo-results?${params}`,{headers:{Authorization:`Bearer ${key}`}});
+      return params;
+  };
+  const load=async (event,key=teacherKey) => {
+    event?.preventDefault(); setBusy(true); setError('');
+    try {
+      const response=await fetch(`/api/live/solo-results?${query()}`,{headers:{Authorization:`Bearer ${key}`}});
       const result=await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || 'Không tải được kết quả');
       setData(result); setAuthorized(true);
     } catch(e) {setError(e.message);}
     finally {setBusy(false);}
+  };
+  const exportResults=async () => {
+    setBusy(true);setError('');
+    try {await downloadExcel(`/api/live/solo-results/export?${query()}`,teacherKey,`biolab-diem-choi-mot-minh-${new Date().toISOString().slice(0,10)}.xlsx`);}
+    catch(e){setError(e.message);}finally{setBusy(false);}
   };
   const logout=() => {setTeacherKey('');setAuthorized(false);setData(null);setError('');};
   const schoolClasses=data?.classes?.filter(item => !filters.school || item.schoolName === (filters.school==='__missing__'?'':filters.school)) || [];
@@ -46,7 +55,7 @@ export default function SoloResultsAdmin() {
         <label>Lớp<select value={filters.className} onChange={e=>update('className',e.target.value)}><option value="">Tất cả lớp</option>{[...new Set(schoolClasses.map(item=>item.className))].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
         <label>Trò chơi<select value={filters.game} onChange={e=>update('game',e.target.value)}><option value="">Tất cả trò chơi</option>{data?.games?.map(game=><option key={game.id} value={game.id}>Bài {game.lesson} · {game.title}</option>)}</select></label>
         <label>Họ tên<input type="search" value={filters.name} onChange={e=>update('name',e.target.value)} placeholder="Tìm học sinh" maxLength={60}/></label>
-        <div className="solo-admin-actions"><button className="live-primary" disabled={busy}><Search size={16}/> Lọc kết quả</button><button type="button" onClick={logout}>Đăng xuất</button></div>
+        <div className="solo-admin-actions"><button className="live-primary" disabled={busy}><Search size={16}/> Lọc kết quả</button><button type="button" disabled={busy} onClick={exportResults}><Download size={16}/> Xuất Excel</button><button type="button" onClick={logout}>Đăng xuất</button></div>
       </form>
       {error&&<p className="live-error" role="alert">{error}</p>}
       <div className="solo-admin-stats"><div><span>Số lượt hoàn thành</span><strong>{data?.summary?.total || 0}</strong></div><div><span>Điểm trung bình</span><strong>{data?.summary?.averageScore ?? '—'}</strong></div></div>
