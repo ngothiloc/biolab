@@ -551,15 +551,58 @@ export function VideoScreen({ initialLesson = 8, initialVideoFileName = null }) 
     </div>
   );
 }
+const labVideoFiles = import.meta.glob("../data/thiNghiem/*.mp4", {
+  query: "?url", import: "default", eager: true,
+});
+const labVideoTitles = {
+  "Video 12 - Bai 11 Huong dan thuc hanh - Phong thi nghiem trai tim (1).mp4": "Hướng dẫn thực hành: Phòng thí nghiệm trái tim",
+  "Video 12B - Bai 11 Thi nghiem tinh tu dong cua tim ech.mp4": "Thí nghiệm tính tự động của tim ếch",
+  "TN ao 02 - Bai 12 Xac dinh nhom mau ABO.mp4": "Xác định nhóm máu ABO",
+  "TN ao 03 - Bai 13 Tham thau hong cau va can bang noi moi.mp4": "Thẩm thấu hồng cầu và cân bằng nội môi",
+};
+const labVideos = Object.entries(labVideoFiles).map(([path,url]) => {
+  const fileName=path.split('/').at(-1);
+  const lesson=Number(fileName.match(/Bai\s*(\d+)/i)?.[1]);
+  return {fileName,url,lesson,title:labVideoTitles[fileName] || fileName.replace(/\.mp4$/i,'').replace(/^.*?Bai\s*\d+\s*/i,'').replace(/[-_]+/g,' ').trim(),poster:`/lab-video-thumbnails/${encodeURIComponent(fileName.replace(/\.mp4$/i,'.jpg'))}`};
+}).filter(video => Number.isFinite(video.lesson)).sort((a,b) => a.lesson-b.lesson || a.fileName.localeCompare(b.fileName,'vi'));
 export function LabScreen() {
+  const [lesson,setLesson]=useState(labVideos[0]?.lesson || 11);
+  const [selectedUrl,setSelectedUrl]=useState(null);
+  const [watched,setWatched]=useState(() => {try{return JSON.parse(localStorage.getItem('bio-lab-video-watched') || '[]');}catch{return [];}});
+  const playlist=labVideos.filter(video => video.lesson===lesson);
+  const current=playlist.find(video => video.url===selectedUrl) || playlist[0];
+  const currentIndex=labVideos.findIndex(video => video.url===current?.url);
+  const lessonTitle=videoLessons.find(([number]) => number===lesson)?.[1] || '';
+  const seenCount=playlist.filter(video => watched.includes(video.fileName)).length;
+  const selectVideo=video => {if(video){setLesson(video.lesson);setSelectedUrl(video.url);}};
+  const markWatched=() => {if(!current || watched.includes(current.fileName)) return;const next=[...watched,current.fileName];setWatched(next);try{localStorage.setItem('bio-lab-video-watched',JSON.stringify(next));}catch{}};
   return (
-    <div className="screen lab-page">
+    <div className="screen lab-page video-page">
       <Heading
         icon={FlaskConical}
         eyebrow="THỰC HÀNH"
         title="Phòng thí nghiệm ảo"
-        description="Chọn một phòng để quan sát mô hình và thực hiện hoạt động học tập."
+        description="Quan sát video thí nghiệm và thực hành theo từng bài học."
       />
+      <div className="video-lesson-strip" aria-label="Chọn bài thực hành">
+        {[...new Set(labVideos.map(video => video.lesson))].map(number => {
+          const items=labVideos.filter(video => video.lesson===number);
+          const seen=items.filter(video => watched.includes(video.fileName)).length;
+          return <button key={number} className={lesson===number?'selected':''} onClick={()=>{setLesson(number);setSelectedUrl(null);}} aria-pressed={lesson===number}><strong>Bài {number}</strong><span className="video-lesson-progress"><i style={{width:`${seen/items.length*100}%`}}/></span><small>{seen}/{items.length}</small></button>;
+        })}
+      </div>
+      <div className="video-watch-layout">
+        <div className="video-main-column">
+          <div className="video-featured-player">{current?<video key={current.url} src={current.url} poster={current.poster} controls playsInline preload="metadata" onEnded={markWatched}/>:<p>Chưa có video thí nghiệm.</p>}</div>
+          {current&&<div className="video-featured-details"><span className="section-kicker">BÀI {lesson} · THÍ NGHIỆM ẢO</span><h2>{current.title}</h2><p>{lessonTitle}</p></div>}
+        </div>
+        <aside className="video-queue" aria-label={`Danh sách thí nghiệm Bài ${lesson}`}>
+          <div className="video-queue-head"><span className="section-kicker">DANH SÁCH PHÁT</span><h2>Bài {lesson}: {lessonTitle}</h2><p>Đã xem {seenCount}/{playlist.length} video</p><div className="video-progress-track"><span style={{width:`${playlist.length?seenCount/playlist.length*100:0}%`}}/></div></div>
+          <div className="video-queue-items">{playlist.map((video,index)=><button key={video.url} className={`video-queue-item ${current?.url===video.url?'selected':''}`} onClick={()=>setSelectedUrl(video.url)} aria-current={current?.url===video.url?'true':undefined}><div className="video-queue-thumb"><img src={video.poster} alt="" loading="lazy"/><span>{String(index+1).padStart(2,'0')}</span></div><div><small>Thí nghiệm ảo · Bài {lesson}</small><strong>{video.title}</strong></div><span className="video-watched-mark" aria-label={watched.includes(video.fileName)?'Đã xem':'Chưa xem'}>{watched.includes(video.fileName)?'✓':''}</span></button>)}</div>
+          <div className="video-queue-nav"><button onClick={()=>selectVideo(labVideos[currentIndex-1])} disabled={currentIndex<=0}>← Video trước</button><button onClick={()=>selectVideo(labVideos[currentIndex+1])} disabled={currentIndex<0||currentIndex===labVideos.length-1}>Video tiếp theo →</button></div>
+        </aside>
+      </div>
+      {/* Giữ mã hai phòng mô hình 3D để có thể bật lại khi cần.
       <div className="lab-rooms">
         <article className="lab-room">
           <div className="lab-room-cover lab-room-cover-anatomy" role="img" aria-label="Mô hình giải phẫu cơ thể người" />
@@ -591,6 +634,7 @@ export function LabScreen() {
         </article>
       </div>
       <p className="lab-image-credits">Ảnh mô hình: <a href="https://github.com/MervinR07/open-anatomy-3d" target="_blank" rel="noreferrer">Open Anatomy 3D</a> (CC BY 4.0) · <a href="https://sketchfab.com/3d-models/beating-heart-d9845afb1ee64ad094adc96320c67d98" target="_blank" rel="noreferrer">Beating-heart trên Sketchfab</a> (CC BY 4.0).</p>
+      */}
     </div>
   );
 }
