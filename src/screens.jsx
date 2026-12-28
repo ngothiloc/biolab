@@ -3,6 +3,7 @@ import DOMPurify from "dompurify";
 import videoNameMigration from "./data/videoNameMigration.json";
 import videoQuestions from "./data/videoQuestions.json";
 import { readVideoProgress, VIDEO_PROGRESS_KEY } from "./videoProgress.js";
+import useVideoViews from "./useVideoViews.js";
 import {
   BookOpen,
   CirclePlay,
@@ -320,6 +321,7 @@ const videos = Object.entries(videoFiles)
       a.title.localeCompare(b.title, "vi"),
   );
 export function VideoScreen({ initialLesson = 8, initialVideoFileName = null }) {
+  const {views,recordView}=useVideoViews();
   const [lesson, setLesson] = useState(initialLesson);
   const [selectedUrl, setSelectedUrl] = useState(() =>
     videos.find((video) => video.number === initialLesson && video.fileName === initialVideoFileName)?.url || null,
@@ -460,6 +462,7 @@ export function VideoScreen({ initialLesson = 8, initialVideoFileName = null }) 
                 controls
                 playsInline
                 preload="metadata"
+                onPlay={() => recordView(`lesson:${current.fileName}`)}
                 onLoadedMetadata={(event) => {
                   const progress = readVideoProgress();
                   if (progress?.fileName === current.fileName && progress.time > 1 && progress.time < event.currentTarget.duration - 1) {
@@ -482,6 +485,7 @@ export function VideoScreen({ initialLesson = 8, initialVideoFileName = null }) 
               </span>
               <h2>{current.title}</h2>
               <p>{lessonTitle}</p>
+              <p className="video-view-count">{(views[`lesson:${current.fileName}`]||0).toLocaleString('vi-VN')} lượt xem</p>
             </div>
           )}
         </div>
@@ -518,7 +522,7 @@ export function VideoScreen({ initialLesson = 8, initialVideoFileName = null }) 
                   <span>{String(index + 1).padStart(2, "0")}</span>
                 </div>
                 <div>
-                  <small>{video.stage}</small>
+                  <small>{video.stage} · {(views[`lesson:${video.fileName}`]||0).toLocaleString('vi-VN')} lượt xem</small>
                   <strong>{video.title}</strong>
                 </div>
                 <span
@@ -556,6 +560,7 @@ const labVideoFiles = import.meta.glob("../data/thiNghiem/*.mp4", {
 });
 const labVideoTitles = {
   "Video 12 - Bai 11 Huong dan thuc hanh - Phong thi nghiem trai tim (1).mp4": "Hướng dẫn thực hành: Phòng thí nghiệm trái tim",
+  "Video 12 - Bai 11 Huong dan thuc hanh - Phong thi nghiem trai tim.mp4": "Hướng dẫn thực hành: Phòng thí nghiệm trái tim (bản sao)",
   "Video 12B - Bai 11 Thi nghiem tinh tu dong cua tim ech.mp4": "Thí nghiệm tính tự động của tim ếch",
   "TN ao 02 - Bai 12 Xac dinh nhom mau ABO.mp4": "Xác định nhóm máu ABO",
   "TN ao 03 - Bai 13 Tham thau hong cau va can bang noi moi.mp4": "Thẩm thấu hồng cầu và cân bằng nội môi",
@@ -566,16 +571,11 @@ const labVideos = Object.entries(labVideoFiles).map(([path,url]) => {
   return {fileName,url,lesson,title:labVideoTitles[fileName] || fileName.replace(/\.mp4$/i,'').replace(/^.*?Bai\s*\d+\s*/i,'').replace(/[-_]+/g,' ').trim(),poster:`/lab-video-thumbnails/${encodeURIComponent(fileName.replace(/\.mp4$/i,'.jpg'))}`};
 }).filter(video => Number.isFinite(video.lesson)).sort((a,b) => a.lesson-b.lesson || a.fileName.localeCompare(b.fileName,'vi'));
 export function LabScreen() {
-  const [lesson,setLesson]=useState(labVideos[0]?.lesson || 11);
-  const [selectedUrl,setSelectedUrl]=useState(null);
+  const {views,recordView}=useVideoViews();
+  const [current,setCurrent]=useState(null);
   const [watched,setWatched]=useState(() => {try{return JSON.parse(localStorage.getItem('bio-lab-video-watched') || '[]');}catch{return [];}});
-  const playlist=labVideos.filter(video => video.lesson===lesson);
-  const current=playlist.find(video => video.url===selectedUrl) || playlist[0];
-  const currentIndex=labVideos.findIndex(video => video.url===current?.url);
-  const lessonTitle=videoLessons.find(([number]) => number===lesson)?.[1] || '';
-  const seenCount=playlist.filter(video => watched.includes(video.fileName)).length;
-  const selectVideo=video => {if(video){setLesson(video.lesson);setSelectedUrl(video.url);}};
   const markWatched=() => {if(!current || watched.includes(current.fileName)) return;const next=[...watched,current.fileName];setWatched(next);try{localStorage.setItem('bio-lab-video-watched',JSON.stringify(next));}catch{}};
+  useEffect(()=>{if(!current)return;const close=event=>{if(event.key==='Escape')setCurrent(null);};window.addEventListener('keydown',close);return()=>window.removeEventListener('keydown',close);},[current]);
   return (
     <div className="screen lab-page video-page">
       <Heading
@@ -584,25 +584,6 @@ export function LabScreen() {
         title="Phòng thí nghiệm ảo"
         description="Quan sát video thí nghiệm và thực hành theo từng bài học."
       />
-      <div className="video-lesson-strip" aria-label="Chọn bài thực hành">
-        {[...new Set(labVideos.map(video => video.lesson))].map(number => {
-          const items=labVideos.filter(video => video.lesson===number);
-          const seen=items.filter(video => watched.includes(video.fileName)).length;
-          return <button key={number} className={lesson===number?'selected':''} onClick={()=>{setLesson(number);setSelectedUrl(null);}} aria-pressed={lesson===number}><strong>Bài {number}</strong><span className="video-lesson-progress"><i style={{width:`${seen/items.length*100}%`}}/></span><small>{seen}/{items.length}</small></button>;
-        })}
-      </div>
-      <div className="video-watch-layout">
-        <div className="video-main-column">
-          <div className="video-featured-player">{current?<video key={current.url} src={current.url} poster={current.poster} controls playsInline preload="metadata" onEnded={markWatched}/>:<p>Chưa có video thí nghiệm.</p>}</div>
-          {current&&<div className="video-featured-details"><span className="section-kicker">BÀI {lesson} · THÍ NGHIỆM ẢO</span><h2>{current.title}</h2><p>{lessonTitle}</p></div>}
-        </div>
-        <aside className="video-queue" aria-label={`Danh sách thí nghiệm Bài ${lesson}`}>
-          <div className="video-queue-head"><span className="section-kicker">DANH SÁCH PHÁT</span><h2>Bài {lesson}: {lessonTitle}</h2><p>Đã xem {seenCount}/{playlist.length} video</p><div className="video-progress-track"><span style={{width:`${playlist.length?seenCount/playlist.length*100:0}%`}}/></div></div>
-          <div className="video-queue-items">{playlist.map((video,index)=><button key={video.url} className={`video-queue-item ${current?.url===video.url?'selected':''}`} onClick={()=>setSelectedUrl(video.url)} aria-current={current?.url===video.url?'true':undefined}><div className="video-queue-thumb"><img src={video.poster} alt="" loading="lazy"/><span>{String(index+1).padStart(2,'0')}</span></div><div><small>Thí nghiệm ảo · Bài {lesson}</small><strong>{video.title}</strong></div><span className="video-watched-mark" aria-label={watched.includes(video.fileName)?'Đã xem':'Chưa xem'}>{watched.includes(video.fileName)?'✓':''}</span></button>)}</div>
-          <div className="video-queue-nav"><button onClick={()=>selectVideo(labVideos[currentIndex-1])} disabled={currentIndex<=0}>← Video trước</button><button onClick={()=>selectVideo(labVideos[currentIndex+1])} disabled={currentIndex<0||currentIndex===labVideos.length-1}>Video tiếp theo →</button></div>
-        </aside>
-      </div>
-      {/* Giữ mã hai phòng mô hình 3D để có thể bật lại khi cần.
       <div className="lab-rooms">
         <article className="lab-room">
           <div className="lab-room-cover lab-room-cover-anatomy" role="img" aria-label="Mô hình giải phẫu cơ thể người" />
@@ -632,9 +613,23 @@ export function LabScreen() {
             </a>
           </div>
         </article>
+        {labVideos.map(video=><article className="lab-room" key={video.url}>
+          <img className="lab-room-cover" src={video.poster} alt="" loading="lazy" />
+          <div className="lab-room-body">
+            <span className="section-kicker">BÀI {video.lesson} · VIDEO THÍ NGHIỆM</span>
+            <h2>{video.title}</h2>
+            <p>{(views[`lab:${video.fileName}`]||0).toLocaleString('vi-VN')} lượt xem{watched.includes(video.fileName)?' · Đã xem':''}</p>
+            <button className="primary-button" onClick={()=>setCurrent(video)}>Xem video <CirclePlay /></button>
+          </div>
+        </article>)}
       </div>
-      <p className="lab-image-credits">Ảnh mô hình: <a href="https://github.com/MervinR07/open-anatomy-3d" target="_blank" rel="noreferrer">Open Anatomy 3D</a> (CC BY 4.0) · <a href="https://sketchfab.com/3d-models/beating-heart-d9845afb1ee64ad094adc96320c67d98" target="_blank" rel="noreferrer">Beating-heart trên Sketchfab</a> (CC BY 4.0).</p>
-      */}
+      {current&&<div className="lab-video-overlay" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setCurrent(null);}}>
+        <div className="lab-video-dialog" role="dialog" aria-modal="true" aria-label={current.title}>
+          <div className="lab-video-dialog-head"><div><span className="section-kicker">BÀI {current.lesson} · VIDEO THÍ NGHIỆM</span><h2>{current.title}</h2></div><button type="button" onClick={()=>setCurrent(null)} aria-label="Đóng video">×</button></div>
+          <video key={current.url} src={current.url} poster={current.poster} controls autoPlay playsInline preload="metadata" onPlay={()=>recordView(`lab:${current.fileName}`)} onEnded={markWatched}/>
+          <p>{(views[`lab:${current.fileName}`]||0).toLocaleString('vi-VN')} lượt xem</p>
+        </div>
+      </div>}
     </div>
   );
 }

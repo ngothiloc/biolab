@@ -37,6 +37,10 @@ test('game and assessment results survive restart and cannot be overwritten', as
   };
   try {
     await start();
+    const videoId='lab:TN ao 02 - Bai 12 Xac dinh nhom mau ABO.mp4';
+    assert.equal((await post('/api/live/video-views',{id:'lab:unknown.mp4'})).status,400);
+    assert.deepEqual((await post('/api/live/video-views',{id:videoId})).data,{id:videoId,views:1});
+    assert.equal((await (await fetch(`${base}/api/live/video-views`)).json()).views[videoId],1);
     const created=await post('/api/live/solo',{gameId:'bai-8-giai-ma',name:'Nguyễn Văn An',schoolName:'THPT Lương Tài số 2',className:'11A3'});
     assert.equal(created.status,201);
     const path=`/api/live/solo/${created.data.attemptId}/complete`;
@@ -117,6 +121,7 @@ test('game and assessment results survive restart and cannot be overwritten', as
     assert.equal(assessmentBook.worksheets[0].getRow(2).getCell(2).value,'Nguyễn Văn An');
     child.kill(); await new Promise(resolve => child.once('exit',resolve));
     await start();
+    assert.equal((await (await fetch(`${base}/api/live/video-views`)).json()).views[videoId],1);
     assert.deepEqual((await post(path,{score:10})).data,{saved:true,score:80});
     assert.equal((await list('')).summary.total,2);
     assert.equal((await post(assessmentPath,{answers:{}})).data.score,10);

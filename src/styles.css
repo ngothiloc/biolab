@@ -127,17 +127,24 @@
 /* Let the playlist end immediately after its last video. */
 .video-queue{min-height:0;height:auto;align-self:start}
 .video-queue-nav{margin-top:12px}
-/* Compact, scrollable virtual lab cards. */
-.lab-page .lab-rooms{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(290px,340px);grid-template-columns:none;justify-content:start;gap:16px;overflow-x:auto;overscroll-behavior-inline:contain;scroll-snap-type:x mandatory;padding:0 0 12px}
-.lab-page .lab-room{height:360px;min-height:0;display:flex;flex-direction:column;scroll-snap-align:start}
+/* Show the two simulations and all five experiment videos together. */
+.lab-page .lab-rooms{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.lab-page .lab-room{min-height:350px;display:flex;flex-direction:column}
 .lab-page .lab-room-cover{width:100%;height:150px;aspect-ratio:auto;flex:none;background-size:cover}
+.lab-page img.lab-room-cover{display:block;object-fit:cover}
 .lab-page .lab-room-body{flex:1;display:flex;flex-direction:column;padding:17px 18px 18px}
 .lab-page .lab-room h2{font-size:18px;line-height:1.3;margin:7px 0 5px}
 .lab-page .lab-room p{font-size:13px;line-height:1.45;margin:0 0 10px}
 .lab-page .lab-room .primary-button{margin-top:auto}
+.lab-video-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgb(10 26 19 / 78%)}
+.lab-video-dialog{width:min(100%,1100px);max-height:calc(100vh - 40px);overflow:auto;padding:20px;background:var(--surface);border-radius:var(--radius-lg)}
+.lab-video-dialog-head{display:flex;justify-content:space-between;gap:20px;align-items:start;margin-bottom:14px}.lab-video-dialog-head h2{margin:5px 0 0;font-size:23px}.lab-video-dialog-head button{border:0;background:transparent;color:var(--foreground);font-size:32px;line-height:1;cursor:pointer}
+.lab-video-dialog video{display:block;width:100%;max-height:70vh;aspect-ratio:16/9;background:#000;border-radius:var(--radius-md)}.lab-video-dialog>p{margin:10px 0 0;color:var(--muted);font-size:13px}
 .lab-image-credits{margin:2px 0 0;color:#6b7b73;font-size:11px;line-height:1.4}
 .lab-image-credits a{color:inherit;text-decoration:underline}
-@media(max-width:768px){.lab-page .lab-rooms{grid-auto-columns:minmax(260px,82vw)}.lab-page .lab-room{height:350px}.lab-page .lab-room-cover{height:145px}}
+@media(max-width:1200px){.lab-page .lab-rooms{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:768px){.lab-page .lab-rooms{grid-template-columns:repeat(2,minmax(0,1fr))}.lab-page .lab-room{min-height:350px}.lab-page .lab-room-cover{height:145px}}
+@media(max-width:520px){.lab-page .lab-rooms{grid-template-columns:1fr}}
 /* Game library and wide play view. */
 .screen-shell:has(.games-page){max-width:none;width:calc(100% - 248px)}
 .games-page{max-width:none;width:100%;margin:0;padding-bottom:48px}
@@ -197,6 +204,7 @@
 @media(max-width:700px){.admin-login-page{grid-template-columns:1fr;gap:25px}.admin-overview{grid-template-columns:1fr}.admin-heading a{display:none}.admin-room-layout{grid-template-columns:1fr}.admin-room-list{max-height:260px}.admin-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.admin-topbar{padding:0 16px}.admin-workspace{padding:22px 14px}.admin-login-card{padding:22px}.admin-filters{grid-template-columns:1fr}.admin-room-detail-head{align-items:start;flex-direction:column}}
 .multi-filter{display:grid;gap:7px;min-width:0;font-size:13px;font-weight:800;color:#25382d}.multi-filter details{position:relative;min-width:0}.multi-filter summary{display:flex;align-items:center;justify-content:space-between;min-height:42px;padding:8px 10px;border:1px solid #c8d8cc;border-radius:9px;background:#fff;color:#24382c;font-size:14px;font-weight:500;cursor:pointer;list-style:none}.multi-filter summary::-webkit-details-marker{display:none}.multi-filter summary:after{content:'⌄';color:#567062}.multi-filter-menu{position:absolute;top:calc(100% + 5px);left:0;z-index:20;width:max(100%,230px);max-width:310px;max-height:260px;overflow:auto;padding:7px;border:1px solid #c8d8cc;border-radius:10px;background:#fff;box-shadow:0 12px 30px #123d1d24}.multi-filter-menu label{display:flex!important;align-items:center;gap:9px;padding:8px!important;font-size:13px!important;font-weight:600!important;cursor:pointer}.multi-filter-menu input{width:16px!important;min-height:16px!important;height:16px;accent-color:#17633a}.multi-filter-menu button{width:100%;padding:8px;border:0;background:#eef7f0;color:#17633a;text-align:left;font:inherit;cursor:pointer}
+.assessment-entry-fields select,.live-entry-form select,.live-create-form select{width:100%;min-height:46px;border:1px solid #c8d8cc;border-radius:10px;padding:10px 12px;background:#fff;color:#24382c;font:inherit;font-size:15px;outline:none}
 @media(max-width:1100px){.solo-admin-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:620px){.solo-admin-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.solo-admin-stats{flex-wrap:wrap}.game-heading-links{width:100%;margin-left:0}}
 .game-stage:fullscreen{background:#f8fbf8}.game-stage:fullscreen .game-frame-wrap{height:100vh;min-height:0;border:0;border-radius:0}.game-stage:fullscreen .live-rank-badge{top:16px;right:16px}.game-stage:fullscreen .live-playing-status{display:none}
 @media(max-width:850px){.live-join-page{grid-template-columns:1fr}.live-choice{flex-direction:column;align-items:stretch}.live-choice-actions{grid-template-columns:repeat(3,minmax(0,1fr))}.live-choice-actions>*{min-width:0}}

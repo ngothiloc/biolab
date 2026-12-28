@@ -6,6 +6,7 @@ import respiration from "./data/respirationBank.json";
 import circulation from "./data/circulationBank.json";
 import immunity from "./data/immunityBank.json";
 import { makeAssessmentExam, gradeAssessmentExam } from "./assessmentLogic.js";
+import SchoolClassFields, { DEFAULT_SCHOOL } from "./SchoolClassFields.jsx";
 
 const topics = {
   digestion: {
@@ -135,7 +136,7 @@ export function AssessmentTest({ topic, number }) {
     [result, setResult] = useState(null),
     [message, setMessage] = useState("");
   const [name,setName]=useState("");
-  const [schoolName,setSchoolName]=useState("");
+  const [schoolName,setSchoolName]=useState(DEFAULT_SCHOOL);
   const [className,setClassName]=useState("");
   const [attempt,setAttempt]=useState(null);
   const attemptId=attempt?.topic===topic && attempt?.examNumber===number ? attempt.id : null;
@@ -210,8 +211,7 @@ export function AssessmentTest({ topic, number }) {
         <h2>Bắt đầu bài kiểm tra</h2>
         <div className="assessment-entry-fields">
           <label>Họ và tên<input value={name} onChange={event=>setName(event.target.value)} placeholder="Họ và tên" required minLength={2} maxLength={60}/></label>
-          <label>Trường<input value={schoolName} onChange={event=>setSchoolName(event.target.value)} placeholder="VD: THPT Lương Tài số 2" required minLength={2} maxLength={100}/></label>
-          <label>Lớp<input value={className} onChange={event=>setClassName(event.target.value)} placeholder="VD: 11A3" required minLength={2} maxLength={30}/></label>
+          <SchoolClassFields schoolName={schoolName} setSchoolName={setSchoolName} className={className} setClassName={setClassName}/>
         </div>
         {message&&<p className="assessment-entry-error" role="alert">{message}</p>}
         <button className="primary-button" disabled={busy||name.trim().length<2||schoolName.trim().length<2||className.trim().length<2}>Vào làm bài <ArrowRight /></button>

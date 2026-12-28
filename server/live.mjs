@@ -13,6 +13,7 @@ const teacherKey = process.env.LIVE_TEACHER_KEY || '';
 if (teacherKey.length < 6) throw new Error('LIVE_TEACHER_KEY phải có ít nhất 6 ký tự');
 const games = JSON.parse(readFileSync(new URL('../src/data/games.json', import.meta.url)));
 const gameIds = new Set(games.map(g => g.id));
+const videoIds = new Set(JSON.parse(readFileSync(new URL('../src/data/videoCatalog.json', import.meta.url))));
 const assessmentBanks = Object.fromEntries(Object.entries({
   digestion:'assessmentBank', respiration:'respirationBank', circulation:'circulationBank',
   immunity:'immunityBank', balance:'balanceBank'
@@ -24,6 +25,9 @@ const schoolKey=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036
 const classKey=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toUpperCase().replace(/[^A-Z0-9]/g,'');
 soloDb.function('school_key',{deterministic:true},schoolKey);
 soloDb.function('class_key',{deterministic:true},classKey);
+soloDb.exec('CREATE TABLE IF NOT EXISTS video_views (video_id TEXT PRIMARY KEY, views INTEGER NOT NULL DEFAULT 0)');
+const addVideoView=soloDb.prepare('INSERT INTO video_views (video_id,views) VALUES (?,1) ON CONFLICT(video_id) DO UPDATE SET views=views+1');
+const getVideoView=soloDb.prepare('SELECT views FROM video_views WHERE video_id = ?');
 const schoolOptions=rows=>{
   const options=new Map();
   for(const row of rows){const key=schoolKey(row.name);const current=options.get(key);if(!current || /^(trường\s+)?(THPT|THCS)\b/i.test(row.name) && !/^(trường\s+)?(THPT|THCS)\b/i.test(current.name))options.set(key,{key,name:row.name||'Chưa khai báo trường'});}
@@ -81,7 +85,7 @@ const safeEqual = (a, b) => {
 const token = req => (req.headers.authorization || '').replace(/^Bearer /i, '');
 const persist = () => { mkdirSync(dirname(dataFile), {recursive:true}); const tmp = `${dataFile}.tmp`; writeFileSync(tmp, JSON.stringify(rooms)); renameSync(tmp, dataFile); };
 const activeRoom = value => value && Date.now() - value.createdAt < 24 * 60 * 60 * 1000;
-const ranking = room => Object.values(room.players).sort((a,b) => b.score-a.score || b.progress-a.progress || a.joinedAt-b.joinedAt).map((p,i) => ({id:p.id,name:p.name,className:p.className || '',score:p.score,progress:p.progress,finished:p.finished,rank:i+1}));
+const ranking = room => Object.values(room.players).sort((a,b) => b.score-a.score || b.progress-a.progress || a.joinedAt-b.joinedAt).map((p,i) => ({id:p.id,name:p.name,schoolName:p.schoolName || '',className:p.className || '',score:p.score,progress:p.progress,finished:p.finished,rank:i+1}));
 const snapshot = (room, viewer) => {
   const rows = ranking(room);
   const base = {code:room.code,gameId:room.gameId,status:room.status,players:rows.length,createdAt:room.createdAt};
@@ -102,6 +106,16 @@ http.createServer(async (req,res) => {
   if (url.pathname === '/healthz') return send(res,200,{ok:true});
   if (!url.pathname.startsWith('/api/live/')) return send(res,404,{error:'Không tìm thấy'});
   try {
+    if (url.pathname === '/api/live/video-views' && req.method === 'GET') {
+      const rows=soloDb.prepare('SELECT video_id AS id, views FROM video_views').all();
+      return send(res,200,{views:Object.fromEntries(rows.map(row=>[row.id,row.views]))});
+    }
+    if (url.pathname === '/api/live/video-views' && req.method === 'POST') {
+      const input=await body(req),videoId=String(input.id||'');
+      if(!videoIds.has(videoId))return send(res,400,{error:'Video không hợp lệ'});
+      addVideoView.run(videoId);
+      return send(res,200,{id:videoId,views:getVideoView.get(videoId).views});
+    }
     if (req.method === 'GET' && url.pathname.startsWith('/api/live/admin/')) {
       if (!safeEqual(token(req),teacherKey)) return send(res,403,{error:'Mã giáo viên không đúng'});
       if (url.pathname === '/api/live/admin/overview') {
@@ -250,16 +264,18 @@ http.createServer(async (req,res) => {
       const game=games.find(item=>item.id===room.gameId);
       const classes=url.searchParams.getAll('class').filter(Boolean).map(classKey),name=url.searchParams.get('name')||'';
       if(classes.length>30||classes.some(value=>value.length>30)||name.length>60)return send(res,400,{error:'Bộ lọc không hợp lệ'});
-      return await sendWorkbook(res,`biolab-phong-${room.code}.xlsx`,[{name:'Bảng xếp hạng',columns:[['Hạng','rank',10],['Họ và tên','name',28],['Lớp','className',16],['Trò chơi','gameTitle',42],['Mã phòng','roomCode',14],['Điểm','score',12],['Tiến độ','progress',12],['Hoàn thành','finished',16]],rows:ranking(room).filter(row=>(!classes.length||classes.includes(classKey(row.className)))&&(!name||row.name.toLocaleLowerCase('vi').includes(name.toLocaleLowerCase('vi')))).map(row=>({...row,className:classKey(row.className),gameTitle:game?.title || room.gameId,roomCode:room.code,finished:row.finished?'Có':'Chưa'}))}]);
+      return await sendWorkbook(res,`biolab-phong-${room.code}.xlsx`,[{name:'Bảng xếp hạng',columns:[['Hạng','rank',10],['Họ và tên','name',28],['Lớp','className',16],['Trò chơi','gameTitle',42],['Mã phòng','roomCode',14],['Điểm','score',12],['Tiến độ','progress',12],['Hoàn thành','finished',16],['Trường','schoolName',34]],rows:ranking(room).filter(row=>(!classes.length||classes.includes(classKey(row.className)))&&(!name||row.name.toLocaleLowerCase('vi').includes(name.toLocaleLowerCase('vi')))).map(row=>({...row,className:classKey(row.className),gameTitle:game?.title || room.gameId,roomCode:room.code,finished:row.finished?'Có':'Chưa'}))}]);
     }
     if (action === 'join' && req.method === 'POST') {
       if (room.status === 'finished') return send(res,409,{error:'Trận đấu đã kết thúc'});
       const input=await body(req); const name=String(input.name || '').trim().replace(/\s+/g,' ');
       const className=String(input.className || '').trim().replace(/\s+/g,' ');
+      const schoolName=String(input.schoolName || '').trim().replace(/\s+/g,' ');
       if (name.length < 2 || name.length > 60) return send(res,400,{error:'Vui lòng nhập tên từ 2 đến 60 ký tự'});
       if (className.length < 2 || className.length > 30) return send(res,400,{error:'Vui lòng nhập lớp từ 2 đến 30 ký tự'});
+      if (schoolName.length > 100) return send(res,400,{error:'Tên trường quá dài'});
       if (Object.keys(room.players).length >= 100) return send(res,409,{error:'Phòng đã đủ 100 người chơi'});
-      const player={id:id(12),token:id(),name,className,score:0,progress:0,finished:false,joinedAt:Date.now()};
+      const player={id:id(12),token:id(),name,schoolName,className,score:0,progress:0,finished:false,joinedAt:Date.now()};
       room.players[player.id]=player; persist(); publish(room);
       return send(res,201,{playerToken:player.token,room:snapshot(room,player.id)});
     }
@@ -269,7 +285,7 @@ http.createServer(async (req,res) => {
     if (action === 'export' && req.method === 'GET') {
       if (viewer !== 'host') return send(res,403,{error:'Chỉ giáo viên được xuất bảng xếp hạng'});
       const game=games.find(item => item.id === room.gameId);
-      return await sendWorkbook(res,`biolab-phong-${room.code}.xlsx`,[{name:'Bảng xếp hạng',columns:[['Hạng','rank',10],['Họ và tên','name',28],['Lớp','className',16],['Trò chơi','gameTitle',42],['Mã phòng','roomCode',14],['Điểm','score',12],['Tiến độ','progress',12],['Hoàn thành','finished',16]],rows:ranking(room).map(row => ({...row,gameTitle:game?.title || room.gameId,roomCode:room.code,finished:row.finished?'Có':'Chưa'}))}]);
+      return await sendWorkbook(res,`biolab-phong-${room.code}.xlsx`,[{name:'Bảng xếp hạng',columns:[['Hạng','rank',10],['Họ và tên','name',28],['Lớp','className',16],['Trò chơi','gameTitle',42],['Mã phòng','roomCode',14],['Điểm','score',12],['Tiến độ','progress',12],['Hoàn thành','finished',16],['Trường','schoolName',34]],rows:ranking(room).map(row => ({...row,gameTitle:game?.title || room.gameId,roomCode:room.code,finished:row.finished?'Có':'Chưa'}))}]);
     }
     if (action === 'stream' && req.method === 'GET') {
       res.writeHead(200,{'Content-Type':'text/event-stream','Cache-Control':'no-cache, no-transform','Connection':'keep-alive','X-Accel-Buffering':'no'});
