@@ -36,6 +36,7 @@ import {
   LabScreen,
 } from "./screens.jsx";
 import GamesScreen from "./Games.jsx";
+import AdminDashboard from "./AdminDashboard.jsx";
 const AnatomyLab = React.lazy(() => import("./AnatomyLab.jsx"));
 const HeartLab = React.lazy(() => import("./HeartLab.jsx"));
 import { AssessmentScreen, AssessmentTest } from "./Assessment.jsx";
@@ -59,20 +60,25 @@ const stages = [
   [CirclePlay, "Xem video", "Học theo video Bài 8–13", "#videos"],
   [Gamepad2, "Chơi trò chơi", "Ôn kiến thức bằng trò chơi", "#games"],
   [FlaskConical, "Khám phá mô hình", "Quan sát cơ thể và tim 3D", "#lab"],
-  [SquareCheckBig, "Làm bài kiểm tra", "Luyện tập và xem kết quả", "#assessment"],
+  [
+    SquareCheckBig,
+    "Làm bài kiểm tra",
+    "Luyện tập và xem kết quả",
+    "#assessment",
+  ],
 ];
 const videoCount = Object.keys(import.meta.glob("../data/video/*.mp4")).length;
 
 function Header() {
   return (
     <header className="topbar" id="top">
-      <a className="brand" href="#top" aria-label="BIO 11 – Trang chủ">
+      <a className="brand" href="#top" aria-label="BIOLAB AI – Trang chủ">
         <span className="brandmark">
           <Dna />
           <b>11</b>
         </span>
         <span>
-          <strong>BIO 11</strong>
+          <strong>BIOLAB AI</strong>
           <small>Khám phá thế giới sống</small>
         </span>
       </a>
@@ -166,22 +172,49 @@ function Curriculum() {
           <h2 id="curriculum-title">Video theo bài học</h2>
         </div>
         <div className="chapter-controls">
-          <button type="button" aria-label="Xem bài trước" onClick={() => lessonStrip.current?.scrollBy({ left: -277, behavior: "smooth" })}><ArrowLeft /></button>
-          <button type="button" aria-label="Xem bài tiếp theo" onClick={() => lessonStrip.current?.scrollBy({ left: 277, behavior: "smooth" })}><ArrowRight /></button>
-          <a href="#videos">Xem kho video <ArrowRight /></a>
+          <button
+            type="button"
+            aria-label="Xem bài trước"
+            onClick={() =>
+              lessonStrip.current?.scrollBy({ left: -277, behavior: "smooth" })
+            }
+          >
+            <ArrowLeft />
+          </button>
+          <button
+            type="button"
+            aria-label="Xem bài tiếp theo"
+            onClick={() =>
+              lessonStrip.current?.scrollBy({ left: 277, behavior: "smooth" })
+            }
+          >
+            <ArrowRight />
+          </button>
+          <a href="#videos">
+            Xem kho video <ArrowRight />
+          </a>
         </div>
       </div>
       <div className="chapter-grid" ref={lessonStrip}>
         {lessonCards.map(([number, title, count]) => (
           <article className="chapter-card" key={number}>
-            <img src={`/home-lessons/bai-${number}.jpg`} alt="" loading="lazy" width="960" height="540" />
+            <img
+              src={`/home-lessons/bai-${number}.jpg`}
+              alt=""
+              loading="lazy"
+              width="960"
+              height="540"
+            />
             <div className="chapter-content">
               <div className="chapter-meta">
                 <span>Bài {number}</span>
                 <span>{count} video</span>
               </div>
               <h3>{title}</h3>
-              <a href={`#videos/${number}`} aria-label={`Xem video Bài ${number}`}>
+              <a
+                href={`#videos/${number}`}
+                aria-label={`Xem video Bài ${number}`}
+              >
                 Xem video <ChevronRight />
               </a>
             </div>
@@ -200,7 +233,7 @@ function Journey() {
       <div className="section-heading">
         <div>
           <span className="section-kicker">PHƯƠNG PHÁP HỌC</span>
-          <h2 id="journey-title">Học với BIO 11</h2>
+          <h2 id="journey-title">Học với BIOLAB AI</h2>
         </div>
       </div>
       <ol className="stage-list">
@@ -209,7 +242,11 @@ function Journey() {
             <span className="stage-index">0{i + 1}</span>
             <Icon />
             <div>
-              <h3><a href={href}>{title} <ArrowRight size={15} /></a></h3>
+              <h3>
+                <a href={href}>
+                  {title} <ArrowRight size={15} />
+                </a>
+              </h3>
               <p>{copy}</p>
             </div>
           </li>
@@ -220,15 +257,20 @@ function Journey() {
 }
 function LearningPanel() {
   const progress = readVideoProgress();
-  const video = progress && /^Bài\s+(8|9|10|11|12|13)\s/i.test(progress.fileName)
-    ? {
-        lesson: Number(progress.fileName.match(/^Bài\s+(\d+)/i)[1]),
-        title: progress.fileName.replace(/^Bài\s+\d+\s+.+?\s+-\s+/i, "").replace(/\s*\(\d+\)\.mp4$/i, "").replace(/\.mp4$/i, ""),
-      }
-    : null;
-  const percent = video && progress.duration > 0
-    ? Math.min(100, Math.round((progress.time / progress.duration) * 100))
-    : 0;
+  const video =
+    progress && /^Bài\s+(8|9|10|11|12|13)\s/i.test(progress.fileName)
+      ? {
+          lesson: Number(progress.fileName.match(/^Bài\s+(\d+)/i)[1]),
+          title: progress.fileName
+            .replace(/^Bài\s+\d+\s+.+?\s+-\s+/i, "")
+            .replace(/\s*\(\d+\)\.mp4$/i, "")
+            .replace(/\.mp4$/i, ""),
+        }
+      : null;
+  const percent =
+    video && progress.duration > 0
+      ? Math.min(100, Math.round((progress.time / progress.duration) * 100))
+      : 0;
   return (
     <section
       className="side-panel learning-status"
@@ -240,21 +282,48 @@ function LearningPanel() {
       </div>
       {video ? (
         <>
-          <img className="learning-video-thumb" src={`/video-thumbnails/${encodeURIComponent(progress.fileName.replace(/\.mp4$/i, ".jpg"))}?v=vn-titles`} alt="" />
-          <span className="section-kicker">BÀI {video.lesson} · ĐANG HỌC DỞ</span>
+          <img
+            className="learning-video-thumb"
+            src={`/video-thumbnails/${encodeURIComponent(progress.fileName.replace(/\.mp4$/i, ".jpg"))}?v=vn-titles`}
+            alt=""
+          />
+          <span className="section-kicker">
+            BÀI {video.lesson} · ĐANG HỌC DỞ
+          </span>
           <h3 className="learning-video-title">{video.title}</h3>
-          <p className="learning-video-time">Đã xem {formatVideoTime(progress.time)} / {formatVideoTime(progress.duration)} · {percent}%</p>
-          <div className="learning-video-track" role="progressbar" aria-label="Tiến độ xem video" aria-valuenow={percent} aria-valuemin="0" aria-valuemax="100"><span style={{ width: `${percent}%` }} /></div>
-          <a className="primary-button compact" href={`#videos/${video.lesson}?video=${encodeURIComponent(progress.fileName)}`}>Xem tiếp video <ArrowRight /></a>
+          <p className="learning-video-time">
+            Đã xem {formatVideoTime(progress.time)} /{" "}
+            {formatVideoTime(progress.duration)} · {percent}%
+          </p>
+          <div
+            className="learning-video-track"
+            role="progressbar"
+            aria-label="Tiến độ xem video"
+            aria-valuenow={percent}
+            aria-valuemin="0"
+            aria-valuemax="100"
+          >
+            <span style={{ width: `${percent}%` }} />
+          </div>
+          <a
+            className="primary-button compact"
+            href={`#videos/${video.lesson}?video=${encodeURIComponent(progress.fileName)}`}
+          >
+            Xem tiếp video <ArrowRight />
+          </a>
         </>
       ) : (
         <>
           <div className="empty-progress">
-            <span><BookOpen /></span>
+            <span>
+              <BookOpen />
+            </span>
             <h3>Chưa có video đang học dở</h3>
             <p>Video bạn đang xem sẽ xuất hiện ở đây.</p>
           </div>
-          <a className="primary-button compact" href="#videos">Khám phá kho video</a>
+          <a className="primary-button compact" href="#videos">
+            Khám phá kho video
+          </a>
         </>
       )}
     </section>
@@ -298,7 +367,9 @@ function Resources() {
           <li key={title}>
             <Icon />
             <div>
-              <a href={href}><strong>{title}</strong></a>
+              <a href={href}>
+                <strong>{title}</strong>
+              </a>
               <span>{description}</span>
             </div>
           </li>
@@ -312,13 +383,20 @@ function App() {
   useEffect(() => {
     const checkForUpdate = async () => {
       try {
-        const response = await fetch('/', {cache:'no-store'});
+        const response = await fetch("/", { cache: "no-store" });
         if (!response.ok) return;
         const html = await response.text();
-        const latest = new DOMParser().parseFromString(html, 'text/html').querySelector('script[type="module"][src]')?.getAttribute('src');
-        const current = document.querySelector('script[type="module"][src]')?.getAttribute('src');
+        const latest = new DOMParser()
+          .parseFromString(html, "text/html")
+          .querySelector('script[type="module"][src]')
+          ?.getAttribute("src");
+        const current = document
+          .querySelector('script[type="module"][src]')
+          ?.getAttribute("src");
         if (latest && current && latest !== current) window.location.reload();
-      } catch { /* Keep the open page usable while offline. */ }
+      } catch {
+        /* Keep the open page usable while offline. */
+      }
     };
     const update = () => {
       setPage(location.hash.slice(1) || "top");
@@ -326,9 +404,13 @@ function App() {
       checkForUpdate();
     };
     window.addEventListener("hashchange", update);
-    window.addEventListener('focus', checkForUpdate);
-    return () => {window.removeEventListener("hashchange", update);window.removeEventListener('focus', checkForUpdate);};
+    window.addEventListener("focus", checkForUpdate);
+    return () => {
+      window.removeEventListener("hashchange", update);
+      window.removeEventListener("focus", checkForUpdate);
+    };
   }, []);
+  if (window.location.pathname.replace(/\/$/, "") === "/admin") return <AdminDashboard />;
   const screen =
     {
       curriculum: <CurriculumScreen />,
@@ -357,7 +439,13 @@ function App() {
       "assessment-balance": <AssessmentScreen topic="balance" />,
     }[page] ||
     (/^videos\/(8|9|10|11|12|13)(\?video=.+)?$/.test(page) ? (
-      <VideoScreen key={page} initialLesson={Number(page.split(/[/?]/)[1])} initialVideoFileName={new URLSearchParams(page.split("?")[1] || "").get("video")} />
+      <VideoScreen
+        key={page}
+        initialLesson={Number(page.split(/[/?]/)[1])}
+        initialVideoFileName={new URLSearchParams(page.split("?")[1] || "").get(
+          "video",
+        )}
+      />
     ) : null) ||
     (page.startsWith("game/") ? (
       <GamesScreen key={page} gameId={page.slice(5)} />
@@ -365,7 +453,9 @@ function App() {
     (/^lesson-\d+$/.test(page) ? (
       <LessonReader index={Number(page.slice(7))} />
     ) : null) ||
-    (/^assessment-(digestion|respiration|circulation|immunity|balance)-[1-4]$/.test(page) ? (
+    (/^assessment-(digestion|respiration|circulation|immunity|balance)-[1-4]$/.test(
+      page,
+    ) ? (
       <AssessmentTest
         key={page}
         topic={page.split("-")[1]}

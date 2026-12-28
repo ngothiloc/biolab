@@ -1,10 +1,11 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { ArrowLeft, ArrowRight, RotateCcw, SquareCheckBig } from "lucide-react";
 import digestion from "./data/assessmentBank.json";
 import balance from "./data/balanceBank.json";
 import respiration from "./data/respirationBank.json";
 import circulation from "./data/circulationBank.json";
 import immunity from "./data/immunityBank.json";
+import { makeAssessmentExam, gradeAssessmentExam } from "./assessmentLogic.js";
 
 const topics = {
   digestion: {
@@ -34,53 +35,11 @@ const topics = {
   },
 };
 const letters = ["A", "B", "C", "D"];
-function shuffle(items, seed) {
-  const result = [...items];
-  let state = seed;
-  for (let i = result.length - 1; i > 0; i--) {
-    state = (state * 1664525 + 1013904223) >>> 0;
-    const j = state % (i + 1);
-    [result[i], result[j]] = [result[j], result[i]];
-  }
-  return result;
-}
 export function makeExam(topic, number) {
-  const bank = topics[topic].bank,
-    index = number - 1;
-  const mc = bank.multiple.slice(index * 5, index * 5 + 5).map((q, i) => {
-    const options = shuffle(
-      q.options.map((text, original) => ({ text, original })),
-      number * 101 + i * 17,
-    );
-    return {
-      ...q,
-      options: options.map((x) => x.text),
-      answer: options.findIndex((x) => x.original === q.answer),
-    };
-  });
-  const tf = bank.truefalse[index];
-  const short = bank.short.slice(index * 2, index * 2 + 2);
-  return shuffle([...mc, tf, ...short], number * 997);
+  return makeAssessmentExam(topics[topic].bank, number);
 }
 export function gradeExam(questions, answers) {
-  let points = 0;
-  const details = questions.map((q) => {
-    const value = answers[q.id];
-    let earned = 0,
-      max = q.type === "multiple" ? 0.8 : q.type === "short" ? 2 : 2;
-    if (q.type === "multiple") earned = value === q.answer ? 0.8 : 0;
-    else if (q.type === "short")
-      earned = String(value ?? "").trim() === q.answer ? 2 : 0;
-    else
-      earned = q.statements.reduce(
-        (sum, statement, i) =>
-          sum + (value?.[i] === statement.answer ? 0.5 : 0),
-        0,
-      );
-    points += earned;
-    return { id: q.id, earned, max };
-  });
-  return { score: Math.round(points * 10) / 10, details };
+  return gradeAssessmentExam(questions, answers);
 }
 function storedScores() {
   try {
@@ -175,6 +134,26 @@ export function AssessmentTest({ topic, number }) {
   const [answers, setAnswers] = useState({}),
     [result, setResult] = useState(null),
     [message, setMessage] = useState("");
+  const [name,setName]=useState("");
+  const [schoolName,setSchoolName]=useState("");
+  const [className,setClassName]=useState("");
+  const [attempt,setAttempt]=useState(null);
+  const attemptId=attempt?.topic===topic && attempt?.examNumber===number ? attempt.id : null;
+  const [busy,setBusy]=useState(false);
+  useEffect(() => {
+    setAnswers({});setResult(null);setMessage("");setAttempt(null);
+  },[topic,number]);
+  async function startExam(event) {
+    event.preventDefault();
+    setBusy(true);setMessage("");
+    try {
+      const response=await fetch('/api/live/assessment',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({topic,examNumber:number,name:name.trim(),schoolName:schoolName.trim(),className:className.trim()})});
+      const data=await response.json().catch(() => ({}));
+      if(!response.ok) throw new Error(data.error || 'Không bắt đầu được bài kiểm tra');
+      setAttempt({id:data.attemptId,topic,examNumber:number});
+      window.scrollTo({top:0,behavior:'smooth'});
+    } catch(error) {setMessage(error.message);} finally {setBusy(false);}
+  }
   const setAnswer = (id, value) => {
     setAnswers((prev) => ({ ...prev, [id]: value }));
     setMessage("");
@@ -193,28 +172,51 @@ export function AssessmentTest({ topic, number }) {
     (sum, q) => sum + (q.type === "truefalse" ? 4 : 1),
     0,
   );
-  function submit() {
+  async function submit() {
     if (filled < total) {
       setMessage(`Bạn còn ${total - filled} ý chưa trả lời.`);
       return;
     }
-    const graded = gradeExam(questions, answers);
-    setResult(graded);
+    setBusy(true);setMessage("");
     try {
-      const scores = storedScores();
-      scores[`${topic}-${number}`] = graded.score;
-      localStorage.setItem("bio11-assessment-scores", JSON.stringify(scores));
-    } catch {}
-    window.scrollTo({ top: 0, behavior: "smooth" });
+      const response=await fetch(`/api/live/assessment/${attemptId}/complete`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers})});
+      const graded=await response.json().catch(() => ({}));
+      if(!response.ok) throw new Error(graded.error || 'Không lưu được kết quả');
+      setResult(graded);
+      try {
+        const scores = storedScores();
+        scores[`${topic}-${number}`] = graded.score;
+        localStorage.setItem("bio11-assessment-scores", JSON.stringify(scores));
+      } catch {}
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    } catch(error) {setMessage(error.message);} finally {setBusy(false);}
   }
   function retry() {
     setAnswers({});
     setResult(null);
+    setAttempt(null);
     setMessage("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
   const details = Object.fromEntries(
     result?.details.map((d) => [d.id, d]) || [],
+  );
+  if (!attemptId) return (
+    <div className="screen assessment-page">
+      <a href={`#assessment-${topic}`} className="back-link"><ArrowLeft /> Các đề của chủ đề</a>
+      <Heading title={`${item.title} · Đề ${number}`} description="Nhập thông tin trước khi bắt đầu làm bài. Kết quả sẽ được lưu sau khi nộp." />
+      <form className="assessment-entry" onSubmit={startExam}>
+        <span className="section-kicker">THÔNG TIN HỌC SINH</span>
+        <h2>Bắt đầu bài kiểm tra</h2>
+        <div className="assessment-entry-fields">
+          <label>Họ và tên<input value={name} onChange={event=>setName(event.target.value)} placeholder="Họ và tên" required minLength={2} maxLength={60}/></label>
+          <label>Trường<input value={schoolName} onChange={event=>setSchoolName(event.target.value)} placeholder="VD: THPT Lương Tài số 2" required minLength={2} maxLength={100}/></label>
+          <label>Lớp<input value={className} onChange={event=>setClassName(event.target.value)} placeholder="VD: 11A3" required minLength={2} maxLength={30}/></label>
+        </div>
+        {message&&<p className="assessment-entry-error" role="alert">{message}</p>}
+        <button className="primary-button" disabled={busy||name.trim().length<2||schoolName.trim().length<2||className.trim().length<2}>Vào làm bài <ArrowRight /></button>
+      </form>
+    </div>
   );
   return (
     <div className="screen assessment-page">
@@ -374,8 +376,8 @@ export function AssessmentTest({ topic, number }) {
             </a>
           </>
         ) : (
-          <button className="primary-button" onClick={submit}>
-            Nộp bài và chấm điểm <ArrowRight />
+          <button className="primary-button" onClick={submit} disabled={busy}>
+            {busy?'Đang lưu kết quả…':'Nộp bài và chấm điểm'} <ArrowRight />
           </button>
         )}
       </div>

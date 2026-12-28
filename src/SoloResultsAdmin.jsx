@@ -1,23 +1,27 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowLeft, BarChart3, Download, Search } from 'lucide-react';
 import { downloadExcel } from './downloadExcel.js';
+import MultiFilter from './MultiFilter.jsx';
 
 const vietnamTime = value => value ? new Intl.DateTimeFormat('vi-VN', {
   timeZone:'Asia/Ho_Chi_Minh', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'
 }).format(new Date(`${value.replace(' ','T')}Z`)) : '—';
 
-export default function SoloResultsAdmin() {
-  const [teacherKey,setTeacherKey]=useState('');
-  const [authorized,setAuthorized]=useState(false);
-  const [filters,setFilters]=useState({from:'',to:'',school:'',className:'',game:'',name:''});
+export default function SoloResultsAdmin({accessKey,onUnauthorized}) {
+  const [manualKey,setManualKey]=useState('');
+  const [signedIn,setSignedIn]=useState(false);
+  const teacherKey=accessKey || manualKey;
+  const authorized=Boolean(accessKey || signedIn);
+  const [filters,setFilters]=useState({from:'',to:'',school:[],className:[],game:[],name:''});
   const [data,setData]=useState(null);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
-  const update=(field,value) => setFilters(current => ({...current,[field]:value,...(field==='school'?{className:''}:{})}));
+  const update=(field,value) => setFilters(current => ({...current,[field]:value,...(field==='school'?{className:[]}:{})}));
   const query=() => {
       const params=new URLSearchParams();
       Object.entries(filters).forEach(([field,value]) => {
-        if (!value) return;
+        if (!value || Array.isArray(value) && !value.length) return;
+        if (Array.isArray(value)) {value.forEach(item=>params.append(field==='className'?'class':field,item));return;}
         if (field==='from' || field==='to') {
           const date=new Date(value);
           if (field==='to') date.setTime(date.getTime()+59999);
@@ -32,30 +36,31 @@ export default function SoloResultsAdmin() {
       const response=await fetch(`/api/live/solo-results?${query()}`,{headers:{Authorization:`Bearer ${key}`}});
       const result=await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || 'Không tải được kết quả');
-      setData(result); setAuthorized(true);
-    } catch(e) {setError(e.message);}
+      setData(result); setSignedIn(true);
+    } catch(e) {if(accessKey && e.message==='Mã giáo viên không đúng') onUnauthorized?.();setError(e.message);}
     finally {setBusy(false);}
   };
+  useEffect(() => {if(accessKey) load(null,accessKey);},[accessKey]);
   const exportResults=async () => {
     setBusy(true);setError('');
     try {await downloadExcel(`/api/live/solo-results/export?${query()}`,teacherKey,`biolab-diem-choi-mot-minh-${new Date().toISOString().slice(0,10)}.xlsx`);}
     catch(e){setError(e.message);}finally{setBusy(false);}
   };
-  const logout=() => {setTeacherKey('');setAuthorized(false);setData(null);setError('');};
-  const schoolClasses=data?.classes?.filter(item => !filters.school || item.schoolName === (filters.school==='__missing__'?'':filters.school)) || [];
+  const logout=() => {setManualKey('');setSignedIn(false);setData(null);setError('');};
+  const schoolClasses=data?.classes?.filter(item => !filters.school.length || filters.school.includes(item.schoolKey)) || [];
   const gameNames=Object.fromEntries((data?.games || []).map(game => [game.id,`Bài ${game.lesson} · ${game.title}`]));
   return <div className="screen games-page solo-admin-page">
-    <a className="game-back" href="#games"><ArrowLeft size={17}/> Kho trò chơi</a>
-    <div className="screen-heading"><div className="screen-icon"><BarChart3/></div><div><span className="section-kicker">DÀNH CHO GIÁO VIÊN</span><h1>Quản lý điểm trò chơi</h1><p>Kết quả chơi một mình đã hoàn thành, lưu theo trường và lớp.</p></div></div>
-    {!authorized ? <form className="solo-admin-login" onSubmit={load}><h2>Đăng nhập quản trị</h2><label>Mã giáo viên<input type="password" autoComplete="off" value={teacherKey} onChange={e=>setTeacherKey(e.target.value)} required placeholder="Nhập mã giáo viên"/></label>{error&&<p className="live-error" role="alert">{error}</p>}<button className="live-primary" disabled={busy}>Xem kết quả</button></form> : <>
+    {!accessKey&&<a className="game-back" href="#games"><ArrowLeft size={17}/> Kho trò chơi</a>}
+    <div className="screen-heading"><div className="screen-icon"><BarChart3/></div><div><span className="section-kicker">KẾT QUẢ TRÒ CHƠI</span><h1>Chơi một mình</h1><p>Kết quả đã hoàn thành, lưu theo trường và lớp.</p></div></div>
+    {!authorized ? <form className="solo-admin-login" onSubmit={load}><h2>Đăng nhập quản trị</h2><label>Mã giáo viên<input type="password" autoComplete="off" value={manualKey} onChange={e=>setManualKey(e.target.value)} required placeholder="Nhập mã giáo viên"/></label>{error&&<p className="live-error" role="alert">{error}</p>}<button className="live-primary" disabled={busy}>Xem kết quả</button></form> : <>
       <form className="solo-admin-filters" onSubmit={load}>
         <label>Từ thời điểm<input type="datetime-local" value={filters.from} max={filters.to || undefined} onChange={e=>update('from',e.target.value)}/></label>
         <label>Đến thời điểm<input type="datetime-local" value={filters.to} min={filters.from || undefined} onChange={e=>update('to',e.target.value)}/></label>
-        <label>Trường<select value={filters.school} onChange={e=>update('school',e.target.value)}><option value="">Tất cả trường</option>{data?.schools?.map(item=><option key={item.name || '__missing__'} value={item.name || '__missing__'}>{item.name || 'Chưa khai báo trường'}</option>)}</select></label>
-        <label>Lớp<select value={filters.className} onChange={e=>update('className',e.target.value)}><option value="">Tất cả lớp</option>{[...new Set(schoolClasses.map(item=>item.className))].map(value=><option key={value} value={value}>{value}</option>)}</select></label>
-        <label>Trò chơi<select value={filters.game} onChange={e=>update('game',e.target.value)}><option value="">Tất cả trò chơi</option>{data?.games?.map(game=><option key={game.id} value={game.id}>Bài {game.lesson} · {game.title}</option>)}</select></label>
+        <MultiFilter label="Trường" value={filters.school} onChange={value=>update('school',value)} options={(data?.schools||[]).map(item=>({key:item.key||'__missing__',label:item.name}))} allLabel="Tất cả trường"/>
+        <MultiFilter label="Lớp" value={filters.className} onChange={value=>update('className',value)} options={[...new Set(schoolClasses.map(item=>item.key))].map(key=>({key,label:key}))} allLabel="Tất cả lớp"/>
+        <MultiFilter label="Trò chơi" value={filters.game} onChange={value=>update('game',value)} options={(data?.games||[]).map(game=>({key:game.id,label:`Bài ${game.lesson} · ${game.title}`}))} allLabel="Tất cả trò chơi"/>
         <label>Họ tên<input type="search" value={filters.name} onChange={e=>update('name',e.target.value)} placeholder="Tìm học sinh" maxLength={60}/></label>
-        <div className="solo-admin-actions"><button className="live-primary" disabled={busy}><Search size={16}/> Lọc kết quả</button><button type="button" disabled={busy} onClick={exportResults}><Download size={16}/> Xuất Excel</button><button type="button" onClick={logout}>Đăng xuất</button></div>
+        <div className="solo-admin-actions"><button className="live-primary" disabled={busy}><Search size={16}/> Lọc kết quả</button><button type="button" disabled={busy} onClick={exportResults}><Download size={16}/> Xuất Excel</button>{!accessKey&&<button type="button" onClick={logout}>Đăng xuất</button>}</div>
       </form>
       {error&&<p className="live-error" role="alert">{error}</p>}
       <div className="solo-admin-stats"><div><span>Số lượt hoàn thành</span><strong>{data?.summary?.total || 0}</strong></div><div><span>Điểm trung bình</span><strong>{data?.summary?.averageScore ?? '—'}</strong></div></div>
