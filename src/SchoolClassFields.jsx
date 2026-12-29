@@ -1,7 +1,7 @@
 import React from 'react';
 
 export const DEFAULT_SCHOOL = 'Trường THPT Lương Tài số 2';
-const classes = ['11A3', '11A4', '11A5', '11A6'];
+const classes = ['11A3', '11A4', '11A6'];
 
 export default function SchoolClassFields({schoolName,setSchoolName,className,setClassName}) {
   const isDefault=schoolName===DEFAULT_SCHOOL;

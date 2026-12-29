@@ -2,12 +2,13 @@ import React, { useEffect, useState } from 'react';
 import { ArrowLeft, BarChart3, Download, Search } from 'lucide-react';
 import { downloadExcel } from './downloadExcel.js';
 import MultiFilter from './MultiFilter.jsx';
+import { BulkDeleteActions, useBulkDelete } from './BulkDelete.jsx';
 
 const vietnamTime = value => value ? new Intl.DateTimeFormat('vi-VN', {
   timeZone:'Asia/Ho_Chi_Minh', day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'
 }).format(new Date(`${value.replace(' ','T')}Z`)) : '—';
 
-export default function SoloResultsAdmin({accessKey,onUnauthorized}) {
+export default function SoloResultsAdmin({accessKey,onUnauthorized,onDeleted}) {
   const [manualKey,setManualKey]=useState('');
   const [signedIn,setSignedIn]=useState(false);
   const teacherKey=accessKey || manualKey;
@@ -16,6 +17,7 @@ export default function SoloResultsAdmin({accessKey,onUnauthorized}) {
   const [data,setData]=useState(null);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
+  const bulk=useBulkDelete('solo',teacherKey,()=>load(),onUnauthorized,onDeleted);
   const update=(field,value) => setFilters(current => ({...current,[field]:value,...(field==='school'?{className:[]}:{})}));
   const query=() => {
       const params=new URLSearchParams();
@@ -36,7 +38,7 @@ export default function SoloResultsAdmin({accessKey,onUnauthorized}) {
       const response=await fetch(`/api/live/solo-results?${query()}`,{headers:{Authorization:`Bearer ${key}`}});
       const result=await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(result.error || 'Không tải được kết quả');
-      setData(result); setSignedIn(true);
+      setData(result); bulk.clear(); setSignedIn(true);
     } catch(e) {if(accessKey && e.message==='Mã giáo viên không đúng') onUnauthorized?.();setError(e.message);}
     finally {setBusy(false);}
   };
@@ -65,7 +67,7 @@ export default function SoloResultsAdmin({accessKey,onUnauthorized}) {
       {error&&<p className="live-error" role="alert">{error}</p>}
       <div className="solo-admin-stats"><div><span>Số lượt hoàn thành</span><strong>{data?.summary?.total || 0}</strong></div><div><span>Điểm trung bình</span><strong>{data?.summary?.averageScore ?? '—'}</strong></div></div>
       <section className="solo-admin-section"><h2>Theo trường và lớp</h2>{data?.groups?.length ? <div className="solo-admin-table-wrap"><table><thead><tr><th>Trường</th><th>Lớp</th><th>Số lượt</th><th>Điểm TB</th></tr></thead><tbody>{data.groups.map(group=><tr key={`${group.schoolName}-${group.className}`}><td>{group.schoolName || 'Chưa khai báo'}</td><td>{group.className}</td><td>{group.attempts}</td><td><strong>{group.averageScore}</strong></td></tr>)}</tbody></table></div> : <p>Chưa có kết quả phù hợp.</p>}</section>
-      <section className="solo-admin-section"><h2>Chi tiết từng lượt chơi</h2>{data?.rows?.length ? <><div className="solo-admin-table-wrap"><table><thead><tr><th>Hoàn thành</th><th>Họ và tên</th><th>Trường</th><th>Lớp</th><th>Trò chơi</th><th>Điểm</th></tr></thead><tbody>{data.rows.map(row=><tr key={row.id}><td>{vietnamTime(row.finishedAt)}</td><td>{row.name}</td><td>{row.schoolName || 'Chưa khai báo'}</td><td>{row.className}</td><td>{gameNames[row.gameId] || row.gameId}</td><td><strong>{row.score}</strong></td></tr>)}</tbody></table></div>{data.summary.total > data.limit&&<p>Đang hiển thị {data.limit} lượt mới nhất trong bộ lọc. Thu hẹp khoảng ngày để xem các lượt cũ hơn.</p>}</> : <p>Chưa có lượt chơi hoàn thành trong bộ lọc này.</p>}</section>
+      <section className="solo-admin-section"><h2>Chi tiết từng lượt chơi</h2><BulkDeleteActions bulk={bulk}/>{data?.rows?.length ? <><div className="solo-admin-table-wrap"><table><thead><tr><th><input type="checkbox" aria-label="Chọn tất cả kết quả đang hiển thị" checked={data.rows.every(row=>bulk.selected.includes(row.id))} onChange={()=>bulk.selectVisible(data.rows.map(row=>row.id))}/></th><th>Hoàn thành</th><th>Họ và tên</th><th>Trường</th><th>Lớp</th><th>Trò chơi</th><th>Điểm</th></tr></thead><tbody>{data.rows.map(row=><tr key={row.id}><td><input type="checkbox" aria-label={`Chọn kết quả của ${row.name}`} checked={bulk.selected.includes(row.id)} onChange={()=>bulk.toggle(row.id)}/></td><td>{vietnamTime(row.finishedAt)}</td><td>{row.name}</td><td>{row.schoolName || 'Chưa khai báo'}</td><td>{row.className}</td><td>{gameNames[row.gameId] || row.gameId}</td><td><strong>{row.score}</strong></td></tr>)}</tbody></table></div>{data.summary.total > data.limit&&<p>Đang hiển thị {data.limit} lượt mới nhất trong bộ lọc. Thu hẹp khoảng ngày để xem các lượt cũ hơn.</p>}</> : <p>Chưa có lượt chơi hoàn thành trong bộ lọc này.</p>}</section>
     </>}
   </div>;
 }

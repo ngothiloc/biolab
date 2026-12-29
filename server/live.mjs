@@ -97,7 +97,7 @@ const viewerFor = (room, key) => safeEqual(key, room.hostToken) ? 'host' : Objec
 const publish = room => { for (const client of subscribers.get(room.code) || []) { try { client.res.write(`data: ${JSON.stringify(snapshot(room,client.viewer))}\n\n`); } catch { client.res.end(); } } };
 const body = async req => {
   let value='';
-  for await (const chunk of req) { value += chunk; if (value.length > 4096) throw new Error('Dữ liệu quá dài'); }
+  for await (const chunk of req) { value += chunk; if (value.length > (req.method==='DELETE'?32768:4096)) throw new Error('Dữ liệu quá dài'); }
   return value ? JSON.parse(value) : {};
 };
 
@@ -106,6 +106,23 @@ http.createServer(async (req,res) => {
   if (url.pathname === '/healthz') return send(res,200,{ok:true});
   if (!url.pathname.startsWith('/api/live/')) return send(res,404,{error:'Không tìm thấy'});
   try {
+    if (req.method === 'DELETE' && url.pathname === '/api/live/admin/results') {
+      if (!safeEqual(token(req),teacherKey)) return send(res,403,{error:'Mã giáo viên không đúng'});
+      const input=await body(req),kind=input.kind,ids=input.ids;
+      if (!['solo','assessment','rooms'].includes(kind) || !Array.isArray(ids) || !ids.length || ids.length>500 || ids.some(value=>typeof value!=='string' || !/^[A-Za-z0-9_-]{6,64}$/.test(value)) || new Set(ids).size!==ids.length) return send(res,400,{error:'Danh sách xoá không hợp lệ'});
+      if (kind==='rooms') {
+        if (ids.some(value=>!rooms[value])) return send(res,409,{error:'Danh sách phòng đã thay đổi, vui lòng tải lại'});
+        for (const roomCode of ids) {const room=rooms[roomCode];for (const client of subscribers.get(roomCode)||[]) client.res.end();subscribers.delete(roomCode);delete rooms[roomCode];}
+        persist();
+      } else {
+        const table=kind==='solo'?'solo_attempts':'assessment_attempts';
+        const placeholders=ids.map(()=>'?').join(',');
+        const found=soloDb.prepare(`SELECT COUNT(*) AS total FROM ${table} WHERE finished_at IS NOT NULL AND id IN (${placeholders})`).get(...ids).total;
+        if(found!==ids.length)return send(res,409,{error:'Danh sách kết quả đã thay đổi, vui lòng tải lại'});
+        soloDb.prepare(`DELETE FROM ${table} WHERE finished_at IS NOT NULL AND id IN (${placeholders})`).run(...ids);
+      }
+      return send(res,200,{deleted:ids.length});
+    }
     if (url.pathname === '/api/live/video-views' && req.method === 'GET') {
       const rows=soloDb.prepare('SELECT video_id AS id, views FROM video_views').all();
       return send(res,200,{views:Object.fromEntries(rows.map(row=>[row.id,row.views]))});

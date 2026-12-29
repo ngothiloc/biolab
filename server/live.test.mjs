@@ -142,6 +142,17 @@ test('game and assessment results survive restart and cannot be overwritten', as
     const filteredRoomBook=new ExcelJS.Workbook();
     await filteredRoomBook.xlsx.load(Buffer.from(await filteredRoomExport.arrayBuffer()));
     assert.equal(filteredRoomBook.worksheets[0].rowCount,2);
+    const remove=async (kind,ids,key='123456')=>fetch(`${base}/api/live/admin/results`,{method:'DELETE',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json'},body:JSON.stringify({kind,ids})});
+    assert.equal((await remove('solo',[created.data.attemptId],'wrong-key')).status,403);
+    assert.equal((await remove('solo',[created.data.attemptId,'missing-result'])).status,409);
+    assert.equal((await list('')).summary.total,3);
+    assert.deepEqual(await (await remove('solo',[created.data.attemptId,variant.data.attemptId])).json(),{deleted:2});
+    assert.equal((await list('')).summary.total,1);
+    const assessmentIds=(await (await adminGet('assessment-results')).json()).rows.map(row=>row.id);
+    assert.deepEqual(await (await remove('assessment',assessmentIds.slice(0,2))).json(),{deleted:2});
+    assert.equal((await (await adminGet('assessment-results')).json()).summary.total,3);
+    assert.deepEqual(await (await remove('rooms',[roomCode])).json(),{deleted:1});
+    assert.equal((await (await adminGet('admin/rooms')).json()).total,0);
   } finally {
     child?.kill();
     rmSync(dir,{recursive:true,force:true});
